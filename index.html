@@ -21,7 +21,11 @@ button{border:0;border-radius:8px;padding:10px 13px;font-weight:bold;cursor:poin
 .auth{max-width:420px;margin:8vh auto}.auth h1{text-align:center;color:var(--blue)}
 .chatbox{height:280px;overflow:auto;background:#f7f8fa;padding:10px;border-radius:8px}.bubble{padding:9px 12px;background:#e4e6eb;border-radius:14px;margin:6px;max-width:80%;white-space:pre-wrap}.mine{margin-left:auto;background:#dbeafe}
 @media(max-width:700px){.wrap{grid-template-columns:1fr}.nav{position:static;display:flex;overflow:auto}.nav button{white-space:nowrap}.bar{flex-wrap:wrap}.logo{font-size:23px}}
-</style></head><body>
+</style><link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#075bff">
+</head><body>
 <header><div class="bar"><div class="logo">MP book</div><input id="search" placeholder="মানুষ খুঁজুন..."><button id="logout" class="hidden">Logout</button></div></header>
 <section id="auth" class="card auth"><h1>MP book</h1><div class="row"><button id="loginTab" class="primary">Login</button><button id="signupTab">Registration</button></div>
 <form id="authForm"><div id="nameBox" class="hidden"><p>নাম</p><input id="fullName" placeholder="তোমার নাম"></div><p>ইমেইল</p><input id="email" type="email" required><p>পাসওয়ার্ড</p><input id="password" type="password" minlength="6" required><button class="primary" style="width:100%;margin-top:12px">Login</button></form><p id="authMsg" class="status hidden"></p></section>
