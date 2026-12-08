@@ -29,10 +29,13 @@ jobs:
       - name: Prepare Capacitor
         run: |
           mkdir -p www
-          echo '<!doctype html><html><head><meta charset="utf-8"></head><body>MP book</body></html>' > www/index.html
+          echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>MP book</body></html>' > www/index.html
+
           npm init -y
           npm install @capacitor/core@6.2.1 @capacitor/cli@6.2.1 @capacitor/android@6.2.1
+
           npx cap init "MP book" "com.poranpur.mpbook" --web-dir www
+
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.poranpur.mpbook",
@@ -44,8 +47,25 @@ jobs:
             }
           }
           EOF
+
           npx cap add android
           npx cap sync android
+
+      - name: Add MP book App Icon
+        run: |
+          unzip -o MP-book-Android-Icons.zip -d /tmp/mpbook-icons
+
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p android/app/src/main/res/mipmap-$density
+
+            cp /tmp/mpbook-icons/mipmap-$density/ic_launcher.png \
+              android/app/src/main/res/mipmap-$density/ic_launcher.png
+
+            cp /tmp/mpbook-icons/mipmap-$density/ic_launcher.png \
+              android/app/src/main/res/mipmap-$density/ic_launcher_round.png
+          done
 
       - name: Build APK and AAB
         run: |
@@ -53,7 +73,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug bundleRelease
 
-      - name: Upload Android files
+      - name: Upload Android Files
         uses: actions/upload-artifact@v4
         with:
           name: MP-book-Android
