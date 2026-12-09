@@ -1,109 +1,605 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#075bff">
+<meta name="theme-color" content="#0b1424">
 <title>MP book</title>
 <link rel="icon" href="/favicon.png">
 <link rel="manifest" href="/manifest.json">
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f0f2f5;color:#1c1e21;font-family:Arial,"Noto Sans Bengali",sans-serif}
-header{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;z-index:3}
-.bar{max-width:1000px;margin:auto;padding:12px;display:flex;align-items:center;gap:12px}
-.logo{font-size:26px;font-weight:bold;color:#1877f2}main{max-width:1000px;margin:16px auto;padding:0 12px}
+*{box-sizing:border-box}
+:root{
+--bg:#0b1424;--card:#15243a;--panel:#101c30;
+--gold:#f5c85b;--gold2:#bd8b28;--text:#edf2fa;
+--muted:#a9b6c9;--line:#344763;
+}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif}
+header{position:sticky;top:0;background:#101c30;border-bottom:1px solid var(--gold2);z-index:10}
+.bar{max-width:1000px;margin:auto;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logoicon{width:43px;height:43px;border-radius:13px;background:linear-gradient(135deg,#f5c85b,#a87516);display:flex;align-items:center;justify-content:center;color:#101827;font-size:19px;font-weight:900}
+.logo{font-size:25px;font-weight:900;color:var(--gold)}
+main{max-width:1000px;margin:16px auto;padding:0 12px}
 .layout{display:grid;grid-template-columns:210px 1fr;gap:15px}
-.card{background:white;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px #0001}
-nav{position:sticky;top:70px;display:grid;gap:5px}
-nav a,nav button{display:block;padding:12px;border:0;border-radius:8px;background:transparent;text-align:left;text-decoration:none;color:#222;font-weight:bold;font-size:15px}
-nav a:hover,nav button:hover{background:#e7f3ff;color:#1877f2}
-input,textarea{font:inherit;width:100%;padding:11px;border:1px solid #ccd0d5;border-radius:9px;margin:5px 0 10px}
-textarea{min-height:80px}button,.btn{border:0;border-radius:8px;padding:10px 14px;background:#e4e6eb;font-weight:bold;cursor:pointer}
-.primary{background:#1877f2;color:white}.hidden{display:none!important}.muted{color:#65676b;font-size:13px}
-.row{display:flex;align-items:center;gap:10px}.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#e7f3ff}
-.postmedia{width:100%;max-height:480px;object-fit:contain;background:#111;border-radius:8px}
-.status{padding:10px;background:#e7f3ff;border-radius:8px;margin:10px 0}
-@media(max-width:700px){.layout{grid-template-columns:1fr}nav{position:static;display:flex;overflow:auto;gap:4px}nav a{white-space:nowrap;padding:10px}.bar{flex-wrap:wrap}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:13px;box-shadow:0 5px 18px #0003}
+nav{position:sticky;top:75px;display:grid;gap:5px}
+nav a{display:block;padding:12px;border-radius:9px;text-decoration:none;color:var(--text);font-weight:bold}
+nav a:hover{background:#293c58;color:var(--gold)}
+input,textarea{font:inherit;width:100%;padding:11px;border:1px solid #455773;border-radius:9px;margin:5px 0 10px;background:var(--panel);color:white}
+textarea{min-height:80px}
+button,.btn{border:1px solid #455773;border-radius:9px;padding:10px 14px;background:#293c58;color:var(--gold);font-weight:bold;cursor:pointer}
+.primary{background:linear-gradient(135deg,#f5c85b,#bd8b28)!important;color:#101827!important;border:0}
+.hidden{display:none!important}
+.row{display:flex;align-items:center;gap:10px}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#293c58}
+.postmedia{width:100%;max-height:480px;object-fit:contain;background:#000;border-radius:9px}
+.status{padding:10px;background:#203b36;color:#b8f5d6;border-radius:8px;margin:10px 0}
+.muted{color:var(--muted);font-size:13px}
+.danger{background:#8b2635!important;color:white!important;border:0}
+footer{text-align:center;margin:30px 12px 18px;padding:18px;background:#101c30;border:1px solid var(--gold2);border-radius:14px;color:var(--muted);line-height:1.8}
+footer strong{color:var(--gold)}
+@media(max-width:700px){
+.layout{grid-template-columns:1fr}
+nav{position:static;display:flex;overflow-x:auto;gap:4px}
+nav a{white-space:nowrap;padding:10px}
+}
 </style>
 </head>
 <body>
-<header><div class="bar"><div class="logo">MP book</div><div style="flex:1"></div><button id="logout" class="hidden">Logout</button></div></header>
+
+<header>
+<div class="bar">
+<div class="brand">
+<div class="logoicon">MP</div>
+<div class="logo">MP book</div>
+</div>
+</div>
+</header>
 
 <section id="auth" class="card" style="max-width:430px;margin:8vh auto">
-<h2 style="text-align:center;color:#1877f2">MP book</h2>
-<div class="row"><button id="loginTab" class="primary">Login</button><button id="signupTab">Registration</button></div>
-<form id="authForm"><div id="nameWrap" class="hidden"><label>নাম</label><input id="fullName" placeholder="তোমার নাম"></div>
-<label>ইমেইল</label><input id="email" type="email" required>
-<label>পাসওয়ার্ড</label><input id="password" type="password" minlength="6" required>
-<button class="primary" style="width:100%">Login</button></form><p id="authMsg" class="status hidden"></p>
+<h2 style="text-align:center;color:#f5c85b">👑 MP book</h2>
+<div class="row">
+<button id="loginTab" class="primary">Login</button>
+<button id="signupTab">Registration</button>
+</div>
+
+<form id="authForm">
+<div id="nameWrap" class="hidden">
+<label>নাম</label>
+<input id="fullName" placeholder="তোমার নাম">
+</div>
+<label>ইমেইল</label>
+<input id="email" type="email" required>
+<label>পাসওয়ার্ড</label>
+<input id="password" type="password" minlength="6" required>
+<button class="primary" style="width:100%">Login</button>
+</form>
+<p id="authMsg" class="status hidden"></p>
 </section>
 
-<main id="app" class="hidden"><div class="layout">
-<aside><nav class="card">
+<main id="app" class="hidden">
+<div class="layout">
+
+<aside>
+<nav class="card">
 <a href="#" data-page="feed">🏠 News Feed</a>
-<a href="/reels.html" id="reelsLink">🎬 Reels</a>
+<a href="./reels.html">🎬 Reels</a>
 <a href="#" data-page="profile">👤 My Profile</a>
 <a href="#" data-page="friends">👥 Friends</a>
 <a href="#" data-page="messages">💬 Messenger</a>
 <a href="#" data-page="notifications">🔔 Notifications</a>
-</nav></aside>
+</nav>
+</aside>
+
 <div>
+
 <section id="feedPage">
-<form id="postForm" class="card"><h3>কী মনে হচ্ছে?</h3><textarea id="postText" placeholder="তোমার মনের কথা লিখো..."></textarea><input id="postFile" type="file" accept="image/*,video/*"><button class="primary">Post</button><p id="postMsg" class="status hidden"></p></form>
+<form id="postForm" class="card">
+<h3 style="color:#f5c85b">কী মনে হচ্ছে?</h3>
+<textarea id="postText" placeholder="তোমার মনের কথা লিখো..."></textarea>
+<input id="postFile" type="file" accept="image/*,video/*">
+<button class="primary">Post প্রকাশ করুন</button>
+<p id="postMsg" class="status hidden"></p>
+</form>
 <div id="feed"></div>
 </section>
-<section id="profilePage" class="hidden"><div class="card"><h3>আমার Profile</h3><div class="row"><img id="avatar" class="avatar"><b id="profileName"></b></div><form id="profileForm"><label>নাম</label><input id="pName" required><label>Username</label><input id="pUsername"><label>Bio</label><textarea id="pBio"></textarea><label>প্রোফাইল ছবি</label><input id="pPhoto" type="file" accept="image/*"><button class="primary">Save Profile</button></form><p id="profileMsg" class="status hidden"></p></div></section>
-<section id="friendsPage" class="hidden"><div class="card"><h3>মানুষ খুঁজুন</h3><input id="peopleSearch" placeholder="নাম বা username"><div id="people"></div></div><div class="card"><h3>Friend Requests</h3><div id="requests"></div><h3>আমার Friends</h3><div id="friends"></div></div></section>
-<section id="messagesPage" class="hidden"><div class="card"><h3>Messenger</h3><p class="muted">বন্ধু নির্বাচন করে মেসেজ পাঠান।</p><div id="chatPeople"></div><div id="chatArea" class="hidden"><h3 id="chatTitle"></h3><div id="chatBox" style="height:280px;overflow:auto;background:#f7f8fa;padding:10px"></div><form id="sendForm" class="row"><input id="message" placeholder="মেসেজ লিখুন..." required><button class="primary">Send</button></form></div></div></section>
-<section id="notificationsPage" class="hidden"><div class="card"><h3>Notifications</h3><div id="notices"></div></div></section>
-</div></div></main>
+
+<section id="profilePage" class="hidden">
+<div class="card">
+<h3 style="color:#f5c85b">👤 আমার Profile</h3>
+
+<div class="row" style="margin-bottom:15px">
+<img id="avatar" class="avatar" alt="">
+<b id="profileName"></b>
+</div>
+
+<form id="profileForm">
+<label>নাম</label>
+<input id="pName" required>
+
+<label>Username</label>
+<input id="pUsername">
+
+<label>Bio</label>
+<textarea id="pBio"></textarea>
+
+<label>প্রোফাইল ছবি</label>
+<input id="pPhoto" type="file" accept="image/*">
+
+<button class="primary" style="width:100%">Save Profile</button>
+</form>
+
+<p id="profileMsg" class="status hidden"></p>
+
+<hr style="border-color:#344763;margin:25px 0">
+
+<h3>Account Settings</h3>
+<p class="muted">আপনার অ্যাকাউন্ট থেকে বের হতে নিচের বাটনে চাপ দিন।</p>
+
+<button id="logoutProfile" class="danger" style="width:100%;padding:14px">
+🚪 Logout
+</button>
+
+</div>
+</section>
+
+<section id="friendsPage" class="hidden">
+<div class="card">
+<h3>মানুষ খুঁজুন</h3>
+<input id="peopleSearch" placeholder="নাম বা username">
+<div id="people"></div>
+</div>
+
+<div class="card">
+<h3>Friend Requests</h3>
+<div id="requests"></div>
+<h3>আমার Friends</h3>
+<div id="friends"></div>
+</div>
+</section>
+
+<section id="messagesPage" class="hidden">
+<div class="card">
+<h3>💬 Messenger</h3>
+<p class="muted">বন্ধু নির্বাচন করে মেসেজ পাঠান।</p>
+<div id="chatPeople"></div>
+
+<div id="chatArea" class="hidden">
+<h3 id="chatTitle"></h3>
+<div id="chatBox" style="height:280px;overflow:auto;background:#101c30;padding:10px;border-radius:10px"></div>
+<form id="sendForm" class="row">
+<input id="message" placeholder="মেসেজ লিখুন..." required>
+<button class="primary">Send</button>
+</form>
+</div>
+</div>
+</section>
+
+<section id="notificationsPage" class="hidden">
+<div class="card">
+<h3>🔔 Notifications</h3>
+<div id="notices"></div>
+</div>
+</section>
+
+</div>
+</div>
+</main>
+
+<footer>
+<strong style="font-size:19px">MP book</strong><br>
+অ্যাপ তৈরি করেছে<br>
+<strong style="font-size:17px">পরানপুর মো: মোরশেদ আলম</strong><br>
+Developed by Poranpur Md. Morshed Alam
+</footer>
 
 <script type="module">
 import{createClient}from"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const sb=createClient("https://pdypshgbihrqntvlkhui.supabase.co","sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO");
-const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let user=null,signup=false,conversation=null,channel=null;
-function note(id,msg){$(id).textContent=msg;$(id).classList.remove("hidden")}
-function page(p){["feed","profile","friends","messages","notifications"].forEach(x=>$(x+"Page").classList.toggle("hidden",x!==p));if(p==="feed")loadFeed();if(p==="profile")loadProfile();if(p==="friends")loadFriends();if(p==="notifications")loadNotifications()}
-document.querySelectorAll("[data-page]").forEach(a=>a.onclick=e=>{e.preventDefault();page(a.dataset.page)});
-$("loginTab").onclick=()=>{signup=false;$("nameWrap").classList.add("hidden");$("authForm").querySelector("button").textContent="Login"};
-$("signupTab").onclick=()=>{signup=true;$("nameWrap").classList.remove("hidden");$("authForm").querySelector("button").textContent="Create Account"};
-$("authForm").onsubmit=async e=>{e.preventDefault();try{let r=signup?await sb.auth.signUp({email:$("email").value,password:$("password").value,options:{data:{full_name:$("fullName").value}}}):await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(r.error)throw r.error;if(r.data.session)await start(r.data.user);else note("authMsg","ইমেইল verify করে Login করুন।")}catch(x){note("authMsg",x.message)}};
-async function start(u){user=u;let q=await sb.from("profiles").upsert({id:u.id,full_name:u.user_metadata?.full_name||u.email?.split("@")[0]},{onConflict:"id",ignoreDuplicates:true});if(q.error)throw q.error;$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");page("feed")}
-$("logout").onclick=async()=>{if(channel)await sb.removeChannel(channel);await sb.auth.signOut();location.reload()};
-async function upload(file,folder){let ext=file.name.split(".").pop()||"dat",path=`${user.id}/${folder}/${crypto.randomUUID()}.${ext}`,r=await sb.storage.from("mpbook-media").upload(path,file,{contentType:file.type});if(r.error)throw r.error;return sb.storage.from("mpbook-media").getPublicUrl(path).data.publicUrl}
-function postHTML(p,n){let media=p.media_url?(p.media_type==="video"?`<video class="postmedia" controls src="${esc(p.media_url)}"></video>`:`<img class="postmedia" src="${esc(p.media_url)}">`):"";return `<article class="card"><div class="row"><img class="avatar" src="${esc(n?.avatar_url||"")}"><b>${esc(n?.full_name||"MP book User")}</b></div><p>${esc(p.content||"")}</p>${media}<div class="muted">${new Date(p.created_at).toLocaleString()}</div></article>`}
-async function loadFeed(){let r=await sb.from("posts").select("*").order("created_at",{ascending:false}).limit(40);if(r.error){$("feed").textContent=r.error.message;return}let ids=[...new Set(r.data.map(x=>x.user_id))],names={};if(ids.length){let q=await sb.from("profiles").select("id,full_name,avatar_url").in("id",ids);if(!q.error)names=Object.fromEntries(q.data.map(x=>[x.id,x]))}$("feed").innerHTML=r.data.map(p=>postHTML(p,names[p.user_id])).join("")||'<div class="card">এখনো কোনো পোস্ট নেই।</div>'}
-$("postForm").onsubmit=async e=>{e.preventDefault();try{let f=$("postFile").files[0],content=$("postText").value.trim();if(!f&&!content)throw Error("লেখা বা ছবি/ভিডিও দিন");let url=f?await upload(f,"posts"):null,r=await sb.from("posts").insert({user_id:user.id,content,media_url:url,media_type:!f?"text":f.type.startsWith("video/")?"video":"image"});if(r.error)throw r.error;$("postText").value="";$("postFile").value="";note("postMsg","পোস্ট প্রকাশ হয়েছে");loadFeed()}catch(x){note("postMsg",x.message)}};
-async function loadProfile(){let r=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();if(r.error)return note("profileMsg",r.error.message);let p=r.data||{};$("profileName").textContent=p.full_name||"";$("pName").value=p.full_name||"";$("pUsername").value=p.username||"";$("pBio").value=p.bio||"";$("avatar").src=p.avatar_url||""}
-$("profileForm").onsubmit=async e=>{e.preventDefault();try{let f=$("pPhoto").files[0],v={id:user.id,full_name:$("pName").value,username:$("pUsername").value||null,bio:$("pBio").value};if(f)v.avatar_url=await upload(f,"avatar");let r=await sb.from("profiles").upsert(v,{onConflict:"id"});if(r.error)throw r.error;note("profileMsg","Profile Save হয়েছে");loadProfile()}catch(x){note("profileMsg",x.message)}};
-async function loadFriends(){let q=$("peopleSearch").value.trim();if(q){let r=await sb.from("profiles").select("id,full_name,username,avatar_url").or(`full_name.ilike.%${q}%,username.ilike.%${q}%`).neq("id",user.id).limit(20);$("people").innerHTML=r.error?r.error.message:(r.data||[]).map(p=>`<div class="row card"><img class="avatar" src="${esc(p.avatar_url||"")}"><span>${esc(p.full_name||"User")}</span><button data-add="${p.id}">Add Friend</button></div>`).join("")}let f=await sb.from("friendships").select("*").or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);if(f.error){$("friends").textContent=f.error.message;return}$("friends").innerHTML="";$("requests").innerHTML="";$("chatPeople").innerHTML="";for(let x of f.data||[]){let id=x.requester_id===user.id?x.receiver_id:x.requester_id,p=await sb.from("profiles").select("full_name,avatar_url").eq("id",id).maybeSingle(),name=p.data?.full_name||"User";if(x.status==="accepted"){let h=`<div class="row card"><img class="avatar" src="${esc(p.data?.avatar_url||"")}"><b>${esc(name)}</b><button data-chat="${id}">Message</button></div>`;$("friends").insertAdjacentHTML("beforeend",h);$("chatPeople").insertAdjacentHTML("beforeend",h)}else if(x.receiver_id===user.id&&x.status==="pending")$("requests").insertAdjacentHTML("beforeend",`<div class="card">${esc(name)} <button data-accept="${x.id}">Accept</button></div>`)}}
+
+const sb=createClient(
+"https://pdypshgbihrqntvlkhui.supabase.co",
+"sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO"
+);
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let user=null;
+let conversation=null;
+let channel=null;
+let signup=false;
+
+function note(id,msg){
+$(id).textContent=msg;
+$(id).classList.remove("hidden");
+}
+
+function page(p){
+["feed","profile","friends","messages","notifications"].forEach(x=>{
+$(x+"Page").classList.toggle("hidden",x!==p);
+});
+if(p==="feed")loadFeed();
+if(p==="profile")loadProfile();
+if(p==="friends")loadFriends();
+if(p==="notifications")loadNotifications();
+}
+
+document.querySelectorAll("[data-page]").forEach(a=>{
+a.onclick=e=>{
+e.preventDefault();
+page(a.dataset.page);
+};
+});
+
+$("loginTab").onclick=()=>{
+signup=false;
+$("nameWrap").classList.add("hidden");
+$("authForm").querySelector("button").textContent="Login";
+};
+
+$("signupTab").onclick=()=>{
+signup=true;
+$("nameWrap").classList.remove("hidden");
+$("authForm").querySelector("button").textContent="Create Account";
+};
+
+$("authForm").onsubmit=async e=>{
+e.preventDefault();
+try{
+let r=signup
+?await sb.auth.signUp({
+email:$("email").value,
+password:$("password").value,
+options:{data:{full_name:$("fullName").value}}
+})
+:await sb.auth.signInWithPassword({
+email:$("email").value,
+password:$("password").value
+});
+
+if(r.error)throw r.error;
+
+if(r.data.session)await start(r.data.user);
+else note("authMsg","ইমেইল verify করে Login করুন।");
+
+}catch(x){
+note("authMsg",x.message);
+}
+};
+
+async function start(u){
+user=u;
+
+let q=await sb.from("profiles").upsert({
+id:u.id,
+full_name:u.user_metadata?.full_name||u.email?.split("@")[0]
+},{onConflict:"id",ignoreDuplicates:true});
+
+if(q.error)throw q.error;
+
+$("auth").classList.add("hidden");
+$("app").classList.remove("hidden");
+page("feed");
+}
+
+$("logoutProfile").onclick=async()=>{
+if(!confirm("আপনি কি Logout করতে চান?"))return;
+if(channel)await sb.removeChannel(channel);
+let r=await sb.auth.signOut();
+if(r.error){alert(r.error.message);return;}
+location.reload();
+};
+
+async function upload(file,folder){
+let ext=file.name.split(".").pop()||"dat";
+let path=`${user.id}/${folder}/${crypto.randomUUID()}.${ext}`;
+
+let r=await sb.storage.from("mpbook-media").upload(path,file,{
+contentType:file.type
+});
+
+if(r.error)throw r.error;
+
+return sb.storage.from("mpbook-media").getPublicUrl(path).data.publicUrl;
+}
+
+function postHTML(p,n){
+let media=p.media_url?
+(p.media_type==="video"
+?`<video class="postmedia" controls playsinline src="${esc(p.media_url)}"></video>`
+:`<img class="postmedia" src="${esc(p.media_url)}" alt="Post">`)
+:"";
+
+return `<article class="card">
+<div class="row">
+<img class="avatar" src="${esc(n?.avatar_url||"")}" alt="">
+<b>${esc(n?.full_name||"MP book User")}</b>
+</div>
+<p>${esc(p.content||"")}</p>
+${media}
+<div class="muted">${new Date(p.created_at).toLocaleString()}</div>
+</article>`;
+}
+
+async function loadFeed(){
+let r=await sb.from("posts").select("*").order("created_at",{ascending:false}).limit(40);
+
+if(r.error){
+$("feed").textContent=r.error.message;
+return;
+}
+
+let ids=[...new Set(r.data.map(x=>x.user_id))];
+let names={};
+
+if(ids.length){
+let q=await sb.from("profiles").select("id,full_name,avatar_url").in("id",ids);
+if(!q.error)names=Object.fromEntries(q.data.map(x=>[x.id,x]));
+}
+
+$("feed").innerHTML=r.data.map(p=>postHTML(p,names[p.user_id])).join("")||'<div class="card">এখনো কোনো পোস্ট নেই।</div>';
+}
+
+$("postForm").onsubmit=async e=>{
+e.preventDefault();
+
+try{
+let f=$("postFile").files[0];
+let content=$("postText").value.trim();
+
+if(!f&&!content)throw Error("লেখা বা ছবি/ভিডিও দিন");
+
+let url=f?await upload(f,"posts"):null;
+
+let r=await sb.from("posts").insert({
+user_id:user.id,
+content,
+media_url:url,
+media_type:!f?"text":f.type.startsWith("video/")?"video":"image"
+});
+
+if(r.error)throw r.error;
+
+$("postText").value="";
+$("postFile").value="";
+note("postMsg","পোস্ট প্রকাশ হয়েছে");
+loadFeed();
+
+}catch(x){
+note("postMsg",x.message);
+}
+};
+
+async function loadProfile(){
+let r=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+
+if(r.error)return note("profileMsg",r.error.message);
+
+let p=r.data||{};
+
+$("profileName").textContent=p.full_name||"";
+$("pName").value=p.full_name||"";
+$("pUsername").value=p.username||"";
+$("pBio").value=p.bio||"";
+$("avatar").src=p.avatar_url||"";
+}
+
+$("profileForm").onsubmit=async e=>{
+e.preventDefault();
+
+try{
+let f=$("pPhoto").files[0];
+
+let v={
+id:user.id,
+full_name:$("pName").value,
+username:$("pUsername").value||null,
+bio:$("pBio").value
+};
+
+if(f)v.avatar_url=await upload(f,"avatar");
+
+let r=await sb.from("profiles").upsert(v,{onConflict:"id"});
+
+if(r.error)throw r.error;
+
+note("profileMsg","Profile Save হয়েছে");
+loadProfile();
+
+}catch(x){
+note("profileMsg",x.message);
+}
+};
+
+async function loadFriends(){
+let q=$("peopleSearch").value.trim();
+
+if(q){
+let r=await sb.from("profiles")
+.select("id,full_name,username,avatar_url")
+.or(`full_name.ilike.%${q}%,username.ilike.%${q}%`)
+.neq("id",user.id).limit(20);
+
+$("people").innerHTML=r.error?r.error.message:(r.data||[]).map(p=>`
+<div class="row card">
+<img class="avatar" src="${esc(p.avatar_url||"")}" alt="">
+<span>${esc(p.full_name||"User")}</span>
+<button data-add="${p.id}">Add Friend</button>
+</div>`).join("");
+}else{
+$("people").innerHTML="";
+}
+
+let f=await sb.from("friendships").select("*")
+.or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
+
+if(f.error){
+$("friends").textContent=f.error.message;
+return;
+}
+
+$("friends").innerHTML="";
+$("requests").innerHTML="";
+$("chatPeople").innerHTML="";
+
+for(let x of f.data||[]){
+let id=x.requester_id===user.id?x.receiver_id:x.requester_id;
+
+let p=await sb.from("profiles").select("full_name,avatar_url").eq("id",id).maybeSingle();
+let name=p.data?.full_name||"User";
+
+if(x.status==="accepted"){
+let h=`<div class="row card">
+<img class="avatar" src="${esc(p.data?.avatar_url||"")}" alt="">
+<b>${esc(name)}</b>
+<button data-chat="${id}">Message</button>
+</div>`;
+
+$("friends").insertAdjacentHTML("beforeend",h);
+$("chatPeople").insertAdjacentHTML("beforeend",h);
+
+}else if(x.receiver_id===user.id&&x.status==="pending"){
+$("requests").insertAdjacentHTML("beforeend",`
+<div class="card">${esc(name)}
+<button data-accept="${x.id}">Accept</button>
+</div>`);
+}
+}
+}
+
 $("peopleSearch").oninput=()=>loadFriends();
-$("friendsPage").onclick=async e=>{let a=e.target.closest("[data-add]");if(a){let r=await sb.from("friendships").insert({requester_id:user.id,receiver_id:a.dataset.add,status:"pending"});alert(r.error?.message||"Friend request পাঠানো হয়েছে");loadFriends()}let b=e.target.closest("[data-accept]");if(b){let r=await sb.from("friendships").update({status:"accepted"}).eq("id",b.dataset.accept);alert(r.error?.message||"বন্ধু হয়েছে");loadFriends()}};
-$("chatPeople").onclick=e=>{let b=e.target.closest("[data-chat]");if(b)openChat(b.dataset.chat)};
-async function openChat(id){try{let p=await sb.from("profiles").select("full_name").eq("id",id).maybeSingle();$("chatTitle").textContent=p.data?.full_name||"Messenger";let one=user.id<id?user.id:id,two=user.id<id?id:user.id,c=await sb.from("conversations").select("*").eq("user_one",one).eq("user_two",two).maybeSingle();if(c.error)throw c.error;if(!c.data){c=await sb.from("conversations").insert({user_one:one,user_two:two}).select().single();if(c.error)throw c.error}else c={data:c.data};conversation=c.data.id;$("chatArea").classList.remove("hidden");await loadMessages();if(channel)await sb.removeChannel(channel);channel=sb.channel("mpbook-"+conversation).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:`conversation_id=eq.${conversation}`},loadMessages).subscribe()}catch(x){alert(x.message)}}
-async function loadMessages(){let r=await sb.from("messages").select("*").eq("conversation_id",conversation).order("created_at");if(r.error){$("chatBox").textContent=r.error.message;return}$("chatBox").innerHTML=r.data.map(m=>`<p style="text-align:${m.sender_id===user.id?"right":"left"}">${esc(m.body)}</p>`).join("")}
-$("sendForm").onsubmit=async e=>{e.preventDefault();let r=await sb.from("messages").insert({conversation_id:conversation,sender_id:user.id,body:$("message").value.trim()});if(r.error)alert(r.error.message);else{$("message").value="";loadMessages()}};
-async function loadNotifications(){let r=await sb.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(30);$("notices").innerHTML=r.error?r.error.message:(r.data||[]).map(n=>`<div class="card">${esc(n.message)}</div>`).join("")||"কোনো notification নেই"}
-let s=await sb.auth.getSession();if(s.data.session)try{await start(s.data.session.user)}catch(x){note("authMsg",x.message)}
+
+$("friendsPage").onclick=async e=>{
+let a=e.target.closest("[data-add]");
+
+if(a){
+let r=await sb.from("friendships").insert({
+requester_id:user.id,
+receiver_id:a.dataset.add,
+status:"pending"
+});
+
+alert(r.error?.message||"Friend request পাঠানো হয়েছে");
+loadFriends();
+}
+
+let b=e.target.closest("[data-accept]");
+
+if(b){
+let r=await sb.from("friendships").update({status:"accepted"}).eq("id",b.dataset.accept);
+alert(r.error?.message||"বন্ধু হয়েছে");
+loadFriends();
+}
+};
+
+$("chatPeople").onclick=e=>{
+let b=e.target.closest("[data-chat]");
+if(b)openChat(b.dataset.chat);
+};
+
+async function openChat(id){
+try{
+let p=await sb.from("profiles").select("full_name").eq("id",id).maybeSingle();
+
+$("chatTitle").textContent=p.data?.full_name||"Messenger";
+
+let one=user.id<id?user.id:id;
+let two=user.id<id?id:user.id;
+
+let c=await sb.from("conversations").select("*")
+.eq("user_one",one).eq("user_two",two).maybeSingle();
+
+if(c.error)throw c.error;
+
+if(!c.data){
+c=await sb.from("conversations").insert({
+user_one:one,user_two:two
+}).select().single();
+
+if(c.error)throw c.error;
+}
+
+conversation=c.data.id;
+$("chatArea").classList.remove("hidden");
+
+await loadMessages();
+
+if(channel)await sb.removeChannel(channel);
+
+channel=sb.channel("mpbook-"+conversation)
+.on("postgres_changes",{
+event:"INSERT",
+schema:"public",
+table:"messages",
+filter:`conversation_id=eq.${conversation}`
+},loadMessages)
+.subscribe();
+
+}catch(x){
+alert(x.message);
+}
+}
+
+async function loadMessages(){
+let r=await sb.from("messages").select("*")
+.eq("conversation_id",conversation)
+.order("created_at");
+
+if(r.error){
+$("chatBox").textContent=r.error.message;
+return;
+}
+
+$("chatBox").innerHTML=r.data.map(m=>`
+<p style="text-align:${m.sender_id===user.id?"right":"left"}">
+<span style="display:inline-block;padding:9px 12px;border-radius:12px;background:#293c58">${esc(m.body)}</span>
+</p>`).join("");
+
+$("chatBox").scrollTop=$("chatBox").scrollHeight;
+}
+
+$("sendForm").onsubmit=async e=>{
+e.preventDefault();
+
+let body=$("message").value.trim();
+
+if(!body||!conversation)return;
+
+let r=await sb.from("messages").insert({
+conversation_id:conversation,
+sender_id:user.id,
+body
+});
+
+if(r.error)alert(r.error.message);
+else{
+$("message").value="";
+loadMessages();
+}
+};
+
+async function loadNotifications(){
+let r=await sb.from("notifications").select("*")
+.eq("user_id",user.id)
+.order("created_at",{ascending:false}).limit(30);
+
+$("notices").innerHTML=r.error?r.error.message:
+(r.data||[]).map(n=>`<div class="card">${esc(n.message)}</div>`).join("")||
+"কোনো notification নেই";
+}
+
+let s=await sb.auth.getSession();
+
+if(s.data.session){
+try{
+await start(s.data.session.user);
+}catch(x){
+note("authMsg",x.message);
+}
+}
 </script>
-
-<footer id="mpbook-branding" style="
-  margin:32px auto 18px;
-  padding:18px 14px;
-  max-width:900px;
-  text-align:center;
-  color:#cbd5e1;
-  background:#191a22;
-  border:1px solid #30313c;
-  border-radius:14px;
-  font-size:14px;
-  line-height:1.8;
-">
-  <strong style="display:block;color:#ffffff;font-size:18px;">MP book</strong>
-  <span>অ্যাপ তৈরি করেছে</span>
-  <strong style="display:block;color:#f5c542;font-size:17px;">পরানপুর মো: মোরশেদ আলম</strong>
-  <small style="color:#9ca3af;">Developed by Poranpur Md. Morshed Alam</small>
-</footer>
-
-</body></html>
+</body>
+</html>
