@@ -55,31 +55,22 @@ footer strong{color:var(--gold)}
 .coin-positive{color:#5ce09a;font-weight:bold}
 .coin-negative{color:#ff8585;font-weight:bold}
 
-/* Messenger Send Button Fix */
-#sendForm{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  width:100%;
-  margin-top:10px;
-}
-#sendForm input{
-  flex:1 1 auto;
-  width:0;
-  min-width:0;
-  margin:5px 0;
-}
-#sendForm button{
-  display:inline-block;
-  flex:0 0 auto;
-  min-width:82px;
-  white-space:nowrap;
-  margin:5px 0;
-}
-#chatBox{
-  overflow-wrap:anywhere;
-  word-break:break-word;
-}
+#sendForm{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px}
+#sendForm input{flex:1 1 auto;width:0;min-width:0;margin:5px 0}
+#sendForm button{display:inline-block;flex:0 0 auto;min-width:82px;white-space:nowrap;margin:5px 0}
+#chatBox{overflow-wrap:anywhere;word-break:break-word}
+
+.profile-click{cursor:pointer}
+.profile-click:hover{color:var(--gold);text-decoration:underline}
+.friend-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.friend-row .friend-name{flex:1;min-width:80px}
+.profile-modal{position:fixed;inset:0;z-index:100;background:#07101eee;overflow:auto;padding:18px}
+.profile-modal-inner{max-width:650px;margin:20px auto;background:var(--card);border:1px solid var(--gold2);border-radius:15px;padding:18px}
+.profile-modal-head{display:flex;align-items:center;gap:15px;margin:18px 0}
+.profile-modal-avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#293c58}
+.friend-post{background:#101c30;border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0}
+.friend-post p{white-space:pre-wrap;overflow-wrap:anywhere}
+.settings-link{display:block;padding:12px;background:#20334e;border-radius:9px;color:var(--gold);text-decoration:none;margin:8px 0}
 @media(max-width:700px){
 .layout{grid-template-columns:1fr}
 nav{position:static;display:flex;overflow-x:auto;gap:4px}
@@ -138,7 +129,7 @@ nav a{white-space:nowrap;padding:10px}
 <h3 style="color:#f5c85b">কী মনে হচ্ছে?</h3>
 <textarea id="postText" placeholder="তোমার মনের কথা লিখো..."></textarea>
 <div class="upload-tools">
-<button id="openUploadMenu" class="plus-upload" type="button" aria-label="ছবি, ভিডিও বা অডিও যোগ করুন">＋</button>
+<button id="openUploadMenu" class="plus-upload" type="button">＋</button>
 <span class="muted">＋ চাপ দিয়ে ছবি, ভিডিও বা অডিও যোগ করুন</span>
 </div>
 <div id="uploadMenu" class="upload-menu hidden">
@@ -223,12 +214,12 @@ nav a{white-space:nowrap;padding:10px}
 <h3>💬 Messenger</h3>
 <div id="messenger-callbar">
 <select id="vc-friend"><option value="">কলের জন্য বন্ধু নির্বাচন করুন</option></select>
-<button type="button" id="vc-audio" title="Audio Call" aria-label="Audio Call">📞</button>
-<button type="button" id="vc-video" title="Video Call" aria-label="Video Call">🎥</button>
-<button type="button" id="vc-accept" disabled title="কল রিসিভ">✓</button>
-<button type="button" id="vc-reject" disabled title="কল রিজেক্ট">✕</button>
-<button type="button" id="vc-mute" disabled title="Mute">🎙️</button>
-<button type="button" id="vc-end" disabled title="কল কাটুন">⛔</button>
+<button type="button" id="vc-audio" title="Audio Call">📞</button>
+<button type="button" id="vc-video" title="Video Call">🎥</button>
+<button type="button" id="vc-accept" disabled>✓</button>
+<button type="button" id="vc-reject" disabled>✕</button>
+<button type="button" id="vc-mute" disabled>🎙️</button>
+<button type="button" id="vc-end" disabled>⛔</button>
 </div>
 <p id="vc-status" class="muted">বন্ধু নির্বাচন করে Audio বা Video Call করুন।</p>
 <video id="vc-remote-video" autoplay playsinline style="display:none;width:100%;max-height:280px;background:#05080d;border-radius:10px"></video>
@@ -278,6 +269,25 @@ nav a{white-space:nowrap;padding:10px}
 </div>
 </main>
 
+<!-- FRIEND PROFILE MODAL -->
+<div id="friendProfileModal" class="profile-modal hidden">
+<div class="profile-modal-inner">
+<button type="button" id="closeFriendProfile">✕ বন্ধ করুন</button>
+<div class="profile-modal-head">
+<img id="viewFriendAvatar" class="profile-modal-avatar" alt="">
+<div>
+<h2 id="viewFriendName"></h2>
+<p id="viewFriendUsername" class="muted"></p>
+</div>
+</div>
+<p id="viewFriendBio">Bio নেই</p>
+<button id="viewFriendMessage" class="primary" type="button">💬 Message</button>
+<hr style="border-color:#344763;margin:20px 0">
+<h3>📝 বন্ধুর পোস্ট</h3>
+<div id="viewFriendPosts">লোড হচ্ছে...</div>
+</div>
+</div>
+
 <footer>
 <strong style="font-size:19px">MP book</strong><br>
 অ্যাপ তৈরি করেছে<br>
@@ -300,6 +310,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let user=null,conversation=null,channel=null,signup=false,featuresStarted=false;
+let selectedFriendId=null;
 
 function note(id,msg){
 $(id).textContent=msg;
@@ -410,8 +421,7 @@ $("coinHistory").innerHTML=rows.map(item=>{
 const amount=Number(item.amount)||0;
 const positive=amount>0;
 const date=new Date(item.created_at).toLocaleString("bn-BD");
-return `
-<div class="coin-item">
+return `<div class="coin-item">
 <div>
 <b>${esc(item.reason||"Coin Transaction")}</b>
 <div class="muted">${esc(date)}</div>
@@ -641,7 +651,7 @@ button.disabled=false;
 
 $("postForm").onsubmit=async e=>{
 e.preventDefault();
-const submit=e.target.querySelector('button[type="submit"],button:not([type])');
+const submit=e.target.querySelector("button.primary");
 if(submit)submit.disabled=true;
 try{
 const f=selectedPostFile;
@@ -702,56 +712,165 @@ note("profileMsg",x.message);
 }
 };
 
+/* FRIEND PROFILE */
+function closeFriendProfile(){
+$("friendProfileModal").classList.add("hidden");
+selectedFriendId=null;
+}
+$("closeFriendProfile").onclick=closeFriendProfile;
+
+$("friendProfileModal").addEventListener("click",e=>{
+if(e.target===$("friendProfileModal"))closeFriendProfile();
+});
+
+async function showFriendProfile(friendId){
+if(!friendId||friendId===user.id)return;
+selectedFriendId=friendId;
+$("viewFriendName").textContent="লোড হচ্ছে...";
+$("viewFriendUsername").textContent="";
+$("viewFriendBio").textContent="";
+$("viewFriendAvatar").src="";
+$("viewFriendPosts").textContent="পোস্ট লোড হচ্ছে...";
+$("friendProfileModal").classList.remove("hidden");
+
+try{
+const result=await sb.from("profiles")
+.select("id,full_name,username,bio,avatar_url")
+.eq("id",friendId)
+.single();
+
+if(result.error)throw result.error;
+const p=result.data;
+
+$("viewFriendAvatar").src=p.avatar_url||"";
+$("viewFriendName").textContent=p.full_name||"MP book User";
+$("viewFriendUsername").textContent=p.username?"@"+p.username:"Username দেওয়া হয়নি";
+$("viewFriendBio").textContent=p.bio||"কোনো Bio দেওয়া হয়নি";
+
+$("viewFriendMessage").onclick=()=>{
+closeFriendProfile();
+page("messages");
+openChat(friendId);
+};
+
+const posts=await sb.from("posts")
+.select("id,user_id,content,media_url,media_type,created_at")
+.eq("user_id",friendId)
+.order("created_at",{ascending:false})
+.limit(30);
+
+if(posts.error)throw posts.error;
+
+$("viewFriendPosts").innerHTML=(posts.data||[]).map(post=>{
+let media="";
+if(post.media_url){
+if(post.media_type==="video"){
+media=`<video controls playsinline class="postmedia" src="${esc(post.media_url)}"></video>`;
+}else if(post.media_type==="audio"){
+media=`<audio controls src="${esc(post.media_url)}" style="width:100%"></audio>`;
+}else{
+media=`<img class="postmedia" src="${esc(post.media_url)}" alt="বন্ধুর পোস্ট">`;
+}
+}
+return `<div class="friend-post">
+<p>${esc(post.content||"")}</p>
+${media}
+<small class="muted">${new Date(post.created_at).toLocaleString("bn-BD")}</small>
+</div>`;
+}).join("")||'<p class="muted">এই বন্ধু এখনো কোনো পোস্ট করেননি।</p>';
+
+}catch(error){
+$("viewFriendPosts").textContent="প্রোফাইল লোড করা যায়নি: "+error.message;
+}
+}
+
+/* FRIENDS LIST */
 async function loadFriends(){
 const term=$("peopleSearch").value.trim();
+
 if(term){
 const r=await sb.from("profiles")
 .select("id,full_name,username,avatar_url")
 .or(`full_name.ilike.%${term}%,username.ilike.%${term}%`)
 .neq("id",user.id).limit(20);
+
 $("people").innerHTML=r.error?esc(r.error.message):(r.data||[]).map(p=>`
 <div class="row card">
-<img class="avatar" src="${esc(p.avatar_url||"")}" alt="">
-<span>${esc(p.full_name||"User")}</span>
+<img class="avatar profile-click" data-view-profile="${esc(p.id)}" src="${esc(p.avatar_url||"")}" alt="">
+<b class="profile-click" data-view-profile="${esc(p.id)}">${esc(p.full_name||"User")}</b>
 <button data-add="${esc(p.id)}">Add Friend</button>
-</div>`).join("");
+</div>`).join("")||"কাউকে পাওয়া যায়নি।";
 }else{
 $("people").innerHTML="";
 }
+
 const f=await sb.from("friendships")
-.select("*").or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
+.select("*")
+.or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
+
 if(f.error){
 $("friends").textContent=f.error.message;
 return;
 }
+
 $("friends").innerHTML="";
 $("requests").innerHTML="";
 $("chatPeople").innerHTML="";
-for(const x of f.data||[]){
+$("vc-friend").innerHTML='<option value="">কলের জন্য বন্ধু নির্বাচন করুন</option>';
+
+const rows=f.data||[];
+const friendIds=[...new Set(rows.map(x=>x.requester_id===user.id?x.receiver_id:x.requester_id))];
+
+let profiles={};
+if(friendIds.length){
+const pr=await sb.from("profiles")
+.select("id,full_name,username,avatar_url")
+.in("id",friendIds);
+if(!pr.error){
+profiles=Object.fromEntries((pr.data||[]).map(p=>[p.id,p]));
+}
+}
+
+for(const x of rows){
 const id=x.requester_id===user.id?x.receiver_id:x.requester_id;
-const p=await sb.from("profiles").select("full_name,avatar_url").eq("id",id).maybeSingle();
-const name=p.data?.full_name||"User";
+const p=profiles[id]||{};
+const name=p.full_name||"User";
+
 if(x.status==="accepted"){
 const h=`
-<div class="row card">
-<img class="avatar" src="${esc(p.data?.avatar_url||"")}" alt="">
-<b>${esc(name)}</b>
-<button data-chat="${esc(id)}">Message</button>
+<div class="card friend-row">
+<img class="avatar profile-click" data-view-profile="${esc(id)}" src="${esc(p.avatar_url||"")}" alt="">
+<b class="friend-name profile-click" data-view-profile="${esc(id)}">${esc(name)}</b>
+<button type="button" data-chat="${esc(id)}">💬 Message</button>
 </div>`;
 $("friends").insertAdjacentHTML("beforeend",h);
 $("chatPeople").insertAdjacentHTML("beforeend",h);
+$("vc-friend").insertAdjacentHTML("beforeend",`<option value="${esc(id)}">${esc(name)}</option>`);
 }else if(x.receiver_id===user.id&&x.status==="pending"){
 $("requests").insertAdjacentHTML("beforeend",`
-<div class="card">${esc(name)}
-<button data-accept="${esc(x.id)}">Accept</button>
+<div class="card">
+<div class="row">
+<img class="avatar profile-click" data-view-profile="${esc(id)}" src="${esc(p.avatar_url||"")}" alt="">
+<b class="profile-click" data-view-profile="${esc(id)}">${esc(name)}</b>
+</div>
+<button type="button" data-accept="${esc(x.id)}">Accept</button>
 </div>`);
 }
 }
+
+if(!$("friends").innerHTML)$("friends").textContent="এখনো কোনো বন্ধু নেই।";
+if(!$("requests").innerHTML)$("requests").textContent="কোনো Friend Request নেই।";
 }
 
 $("peopleSearch").oninput=()=>loadFriends();
 
 $("friendsPage").onclick=async e=>{
+const profile=e.target.closest("[data-view-profile]");
+if(profile){
+showFriendProfile(profile.dataset.viewProfile);
+return;
+}
+
 const add=e.target.closest("[data-add]");
 if(add){
 const r=await sb.from("friendships").insert({
@@ -760,42 +879,67 @@ requester_id:user.id,receiver_id:add.dataset.add,status:"pending"
 alert(r.error?.message||"Friend request পাঠানো হয়েছে");
 await loadFriends();
 }
+
 const accept=e.target.closest("[data-accept]");
 if(accept){
-const r=await sb.from("friendships").update({status:"accepted"}).eq("id",accept.dataset.accept);
+const r=await sb.from("friendships")
+.update({status:"accepted"})
+.eq("id",accept.dataset.accept);
 alert(r.error?.message||"বন্ধু হয়েছে");
 await loadFriends();
 }
 };
 
 $("chatPeople").onclick=e=>{
+const profile=e.target.closest("[data-view-profile]");
+if(profile){
+showFriendProfile(profile.dataset.viewProfile);
+return;
+}
 const b=e.target.closest("[data-chat]");
 if(b)openChat(b.dataset.chat);
 };
 
+/* MESSENGER */
 async function openChat(id){
 try{
-const p=await sb.from("profiles").select("full_name").eq("id",id).maybeSingle();
+const p=await sb.from("profiles")
+.select("full_name")
+.eq("id",id).maybeSingle();
+
 $("chatTitle").textContent=p.data?.full_name||"Messenger";
+
 const one=user.id<id?user.id:id;
 const two=user.id<id?id:user.id;
+
 let c=await sb.from("conversations")
-.select("*").eq("user_one",one).eq("user_two",two).maybeSingle();
+.select("*")
+.eq("user_one",one)
+.eq("user_two",two)
+.maybeSingle();
+
 if(c.error)throw c.error;
+
 if(!c.data){
-c=await sb.from("conversations").insert({user_one:one,user_two:two}).select().single();
+c=await sb.from("conversations")
+.insert({user_one:one,user_two:two})
+.select().single();
 if(c.error)throw c.error;
 }
+
 conversation=c.data.id;
 $("chatArea").classList.remove("hidden");
 await loadMessages();
+
 if(channel)await sb.removeChannel(channel);
+
 channel=sb.channel("mpbook-"+conversation)
 .on("postgres_changes",{
 event:"INSERT",schema:"public",table:"messages",
 filter:`conversation_id=eq.${conversation}`
 },loadMessages)
 .subscribe();
+
 }catch(x){
 alert(x.message);
 }
@@ -803,27 +947,33 @@ alert(x.message);
 
 async function loadMessages(){
 const r=await sb.from("messages")
-.select("*").eq("conversation_id",conversation).order("created_at");
+.select("*")
+.eq("conversation_id",conversation)
+.order("created_at");
+
 if(r.error){
 $("chatBox").textContent=r.error.message;
 return;
 }
+
 $("chatBox").innerHTML=(r.data||[]).map(m=>`
 <p style="text-align:${m.sender_id===user.id?"right":"left"}">
 <span style="display:inline-block;padding:9px 12px;border-radius:12px;background:#293c58">
 ${esc(m.body)}
 </span>
 </p>`).join("");
+
 $("chatBox").scrollTop=$("chatBox").scrollHeight;
 }
 
-/* MESSENGER SEND BUTTON */
 $("sendForm").onsubmit=async e=>{
 e.preventDefault();
 const body=$("message").value.trim();
 if(!body||!conversation)return;
+
 const button=$("sendForm").querySelector("button");
 button.disabled=true;
+
 try{
 const r=await sb.from("messages").insert({
 conversation_id:conversation,
@@ -841,19 +991,27 @@ $("message").focus();
 }
 };
 
+/* NOTIFICATIONS */
 async function loadNotifications(){
 const r=await sb.from("notifications")
-.select("*").eq("user_id",user.id)
-.order("created_at",{ascending:false}).limit(30);
+.select("*")
+.eq("user_id",user.id)
+.order("created_at",{ascending:false})
+.limit(30);
+
 $("notices").innerHTML=r.error
 ?esc(r.error.message)
 :(r.data||[]).map(n=>`<div class="card">${esc(n.message)}</div>`).join("")||"কোনো notification নেই";
 }
 
+/* AUTH SESSION */
 const s=await sb.auth.getSession();
 if(s.data.session){
-try{await start(s.data.session.user);}
-catch(x){note("authMsg",x.message);}
+try{
+await start(s.data.session.user);
+}catch(x){
+note("authMsg",x.message);
+}
 }
 </script>
 </body>
