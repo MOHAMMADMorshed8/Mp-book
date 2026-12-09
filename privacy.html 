@@ -1,42 +1,74 @@
-<!doctype html>
-<html lang="bn">
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1424">
-<title>MP book — Privacy Policy</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP book - Privacy Policy</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1424;color:#edf2fa;font:16px/1.75 Arial,"Noto Sans Bengali",sans-serif}
-main{max-width:850px;margin:24px auto;padding:22px;background:#15243a;border:1px solid #bd8b28;border-radius:16px}
-h1,h2{color:#f5c85b}a{color:#f5c85b}small{color:#a9b6c9}
+body{font-family:Arial,sans-serif;background:#101827;color:#eee;line-height:1.7;padding:20px;max-width:850px;margin:auto}
+h1,h2{color:#f5c85b}
+section{background:#1b2a40;padding:16px;border-radius:12px;margin:15px 0}
+a{color:#f5c85b}
 </style>
 </head>
-<body><main>
-<h1>MP book — Privacy Policy</h1>
-<small>সর্বশেষ আপডেট: ১০ ডিসেম্বর ২০২৬</small>
-<p>MP book একটি সামাজিক যোগাযোগ অ্যাপ। এই নীতিতে অ্যাপটি ব্যবহার করার সময় কোন তথ্য প্রক্রিয়া হতে পারে এবং কীভাবে তা ব্যবহৃত হয় তা জানানো হয়েছে।</p>
-<h2>১. যে তথ্য প্রক্রিয়া হতে পারে</h2>
-<ul>
-<li><b>অ্যাকাউন্ট:</b> নিবন্ধন ও লগইনের জন্য ইমেইল ঠিকানা এবং Supabase Authentication-এ সংরক্ষিত authentication তথ্য।</li>
-<li><b>প্রোফাইল:</b> নাম, username, bio এবং আপনি আপলোড করলে profile photo।</li>
-<li><b>আপনার কনটেন্ট:</b> পোস্ট, মন্তব্য, ছবি, ভিডিও ও অডিও ফাইল যা আপনি নিজে প্রকাশ করেন।</li>
-<li><b>সামাজিক কার্যকলাপ:</b> friend requests, friends, likes, comments, notifications এবং Messenger-এর বার্তা।</li>
-<li><b>কল ও উপস্থিতি:</b> আপনি কল/অনলাইন স্ট্যাটাস ফিচার ব্যবহার করলে প্রয়োজনীয় call signalling ও presence তথ্য।</li>
-<li><b>মার্কেটিং:</b> Marketing Center ব্যবহার করলে বিজ্ঞাপন/প্রচার-সংক্রান্ত জমা দেওয়া তথ্য।</li>
-</ul>
-<h2>২. তথ্য ব্যবহারের উদ্দেশ্য</h2>
-<p>অ্যাকাউন্ট পরিচালনা, পোস্ট ও মিডিয়া দেখানো, বন্ধু ও মেসেজিং ফিচার চালানো, নিরাপত্তা, অপব্যবহার প্রতিরোধ এবং অ্যাপের কার্যকারিতা বজায় রাখতে এসব তথ্য ব্যবহার হতে পারে।</p>
-<h2>৩. তৃতীয় পক্ষের সেবা</h2>
-<p>MP book-এর authentication, database ও media storage পরিচালনায় Supabase ব্যবহার করা হয়। আপনার তথ্য তাদের অবকাঠামোর মাধ্যমে প্রক্রিয়াকৃত হতে পারে। তাদের নীতিমালা দেখুন: <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase Privacy Policy</a>।</p>
-<h2>৪. তথ্যের দৃশ্যমানতা ও নিরাপত্তা</h2>
-<p>আপনি যে পোস্ট, মন্তব্য, প্রোফাইল তথ্য বা মিডিয়া প্রকাশ করেন, সেগুলো অ্যাপের অন্য ব্যবহারকারীদের কাছে দৃশ্যমান হতে পারে। পাসওয়ার্ড কারও সঙ্গে শেয়ার করবেন না। তথ্য সুরক্ষায় যুক্তিসঙ্গত ব্যবস্থা নেওয়া হয়, তবে ইন্টারনেটে কোনো ব্যবস্থাই শতভাগ নিরাপত্তার নিশ্চয়তা দেয় না।</p>
-<h2>৫. তথ্য সংরক্ষণ ও মুছে ফেলার অনুরোধ</h2>
-<p>অ্যাকাউন্ট ও কনটেন্ট প্রয়োজন অনুযায়ী সেবা চালানোর জন্য সংরক্ষিত থাকতে পারে। আপনার তথ্য বা অ্যাকাউন্ট মুছে ফেলার অনুরোধ করতে অ্যাপের মালিক/পরিচালকের সঙ্গে যোগাযোগ করুন। মুছে ফেলার অনুরোধ যাচাই করে প্রযোজ্য আইন ও নিরাপত্তাগত প্রয়োজন অনুযায়ী ব্যবস্থা নেওয়া হবে।</p>
-<h2>৬. শিশুদের গোপনীয়তা</h2>
-<p>অভিভাবকের অনুমতি ছাড়া শিশুদের ব্যক্তিগত তথ্য সংগ্রহের উদ্দেশ্যে MP book তৈরি করা হয়নি।</p>
-<h2>৭. নীতিমালার পরিবর্তন</h2>
-<p>অ্যাপের ফিচার বা আইনি প্রয়োজন পরিবর্তিত হলে এই নীতিমালা আপডেট হতে পারে। পরিবর্তিত সংস্করণ এই পেজে প্রকাশ করা হবে।</p>
-<h2>৮. যোগাযোগ</h2>
-<p>গোপনীয়তা-সংক্রান্ত প্রশ্ন বা তথ্য মুছে ফেলার অনুরোধের জন্য MP book-এর অ্যাপ পরিচালকের সঙ্গে অ্যাপের মাধ্যমে যোগাযোগ করুন।</p>
-<p><a href="/">MP book-এ ফিরে যান</a></p>
-</main></body></html>
+<body>
+<h1>MP book Privacy Policy</h1>
+<p>Last updated: December 10, 2026</p>
+
+<section>
+<h2>1. Introduction</h2>
+<p>Welcome to MP book. This Privacy Policy explains how MP book collects, uses, stores and protects information when you use our application or website.</p>
+</section>
+
+<section>
+<h2>2. Information We Collect</h2>
+<p>Depending on the features you use, we may collect account information, profile details, profile photos, posts, comments, messages, uploaded media and app usage information.</p>
+</section>
+
+<section>
+<h2>3. How We Use Information</h2>
+<p>We use information to provide account access, display profiles and posts, support messaging and social features, operate the application, improve services and protect users from misuse.</p>
+</section>
+
+<section>
+<h2>4. Storage and Third-Party Services</h2>
+<p>MP book uses Supabase services for authentication, database and media storage. Information may be processed by these service providers to operate the application, subject to their applicable policies.</p>
+</section>
+
+<section>
+<h2>5. Sharing of Information</h2>
+<p>Information may be visible to other users depending on the features and privacy settings you use. We do not sell personal information. Information may be disclosed when required by law or necessary to protect the service and its users.</p>
+</section>
+
+<section>
+<h2>6. User Content</h2>
+<p>You are responsible for the content you upload or share. Do not upload unlawful, harmful or private content belonging to others without permission.</p>
+</section>
+
+<section>
+<h2>7. Data Security and Retention</h2>
+<p>We take reasonable steps to protect information. No internet service can guarantee absolute security. Information is retained as needed to operate the service and meet legal obligations.</p>
+</section>
+
+<section>
+<h2>8. Children's Privacy</h2>
+<p>MP book is not intended for children under 13. We do not knowingly collect personal information from children under 13.</p>
+</section>
+
+<section>
+<h2>9. Your Choices</h2>
+<p>You may update available profile information and manage privacy options within the application. You may contact us to request help with your account or personal information.</p>
+</section>
+
+<section>
+<h2>10. Changes to This Policy</h2>
+<p>We may update this policy from time to time. Changes will be published on this page.</p>
+</section>
+
+<section>
+<h2>11. Contact Us</h2>
+<p>For privacy questions or requests, contact: <strong>REPLACE_WITH_YOUR_SUPPORT_EMAIL</strong></p>
+</section>
+</body>
+</html>
