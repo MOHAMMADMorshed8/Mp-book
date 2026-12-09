@@ -36,6 +36,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .post-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .post-actions button{flex:1;min-width:95px}
 .comment-item{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.upload-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0 12px}
+.plus-upload{width:46px;height:46px;border-radius:50%;font-size:27px;padding:0;background:linear-gradient(135deg,#f5c85b,#bd8b28);color:#101827;border:0}
+.upload-menu{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.upload-menu button{font-size:13px}
+.file-picked{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 footer{text-align:center;margin:30px 12px 18px;padding:18px;background:#101c30;border:1px solid var(--gold2);border-radius:14px;color:var(--muted);line-height:1.8}
 footer strong{color:var(--gold)}
 @media(max-width:700px){.layout{grid-template-columns:1fr}nav{position:static;display:flex;overflow-x:auto;gap:4px}nav a{white-space:nowrap;padding:10px}}
@@ -71,7 +76,19 @@ footer strong{color:var(--gold)}
 <form id="postForm" class="card">
 <h3 style="color:#f5c85b">কী মনে হচ্ছে?</h3>
 <textarea id="postText" placeholder="তোমার মনের কথা লিখো..."></textarea>
-<input id="postFile" type="file" accept="image/*,video/*">
+<div class="upload-tools">
+<button id="openUploadMenu" class="plus-upload" type="button" aria-label="ছবি, ভিডিও বা অডিও যোগ করুন">＋</button>
+<span class="muted">＋ চাপ দিয়ে ছবি, ভিডিও বা অডিও যোগ করুন</span>
+</div>
+<div id="uploadMenu" class="upload-menu hidden">
+<button type="button" data-pick="image">🖼️ ছবি</button>
+<button type="button" data-pick="video">🎥 ভিডিও</button>
+<button type="button" data-pick="audio">🎵 অডিও</button>
+</div>
+<input id="imageFile" type="file" accept="image/*" hidden>
+<input id="videoFile" type="file" accept="video/*" hidden>
+<input id="audioFile" type="file" accept="audio/*" hidden>
+<p id="pickedFile" class="file-picked">কোনো ফাইল নির্বাচন করা হয়নি</p>
 <button class="primary">Post প্রকাশ করুন</button>
 <p id="postMsg" class="status hidden"></p>
 </form>
@@ -179,11 +196,35 @@ if(r.error)throw r.error;
 return sb.storage.from("mpbook-media").getPublicUrl(path).data.publicUrl;
 }
 
+/* Plus menu: image, video and audio file selection */
+let selectedPostFile=null;
+const uploadInputs={
+ image:$("imageFile"),
+ video:$("videoFile"),
+ audio:$("audioFile")
+};
+$("openUploadMenu").onclick=()=> $("uploadMenu").classList.toggle("hidden");
+$("uploadMenu").onclick=e=>{
+ const b=e.target.closest("[data-pick]");
+ if(b&&uploadInputs[b.dataset.pick])uploadInputs[b.dataset.pick].click();
+};
+Object.entries(uploadInputs).forEach(([kind,input])=>{
+ input.onchange=()=>{
+  selectedPostFile=input.files[0]||null;
+  const label=kind==="image"?"ছবি":kind==="video"?"ভিডিও":"অডিও";
+  $("pickedFile").textContent=selectedPostFile?("নির্বাচিত "+label+": "+selectedPostFile.name):"কোনো ফাইল নির্বাচন করা হয়নি";
+  Object.entries(uploadInputs).forEach(([other,el])=>{if(other!==kind)el.value="";});
+  $("uploadMenu").classList.add("hidden");
+ };
+});
+
 /* Feed card: Like, Comment, Share */
 function postHTML(p,n,likeCount=0,liked=false,commentCount=0){
 const media=p.media_url
 ?(p.media_type==="video"
-?`<video class="postmedia" controls playsinline src="${esc(p.media_url)}"></video>`
+?`<video class="postmedia" controls playsinline preload="metadata" src="${esc(p.media_url)}"></video>`
+:p.media_type==="audio"
+?`<audio controls preload="metadata" style="width:100%;margin:10px 0" src="${esc(p.media_url)}"></audio>`
 :`<img class="postmedia" src="${esc(p.media_url)}" alt="Post">`)
 :"";
 return `<article class="card" data-post="${esc(p.id)}">
@@ -287,15 +328,22 @@ button.disabled=false;
 
 $("postForm").onsubmit=async e=>{
 e.preventDefault();
+const submit=e.target.querySelector('button[type="submit"],button:not([type])');
+if(submit)submit.disabled=true;
 try{
-const f=$("postFile").files[0],content=$("postText").value.trim();
-if(!f&&!content)throw Error("লেখা বা ছবি/ভিডিও দিন");
+const f=selectedPostFile,body=$("postText").value.trim();
+if(!f&&!body)throw Error("লেখা বা ছবি/ভিডিও/অডিও দিন");
+if(f&&f.size>100*1024*1024)throw Error("ফাইল ১০০ MB-এর মধ্যে হতে হবে");
 const url=f?await upload(f,"posts"):null;
-const r=await sb.from("posts").insert({user_id:user.id,content,media_url:url,media_type:!f?"text":f.type.startsWith("video/")?"video":"image"});
+const mediaType=!f?"text":f.type.startsWith("video/")?"video":f.type.startsWith("audio/")?"audio":"image";
+const r=await sb.from("posts").insert({user_id:user.id,content:body,media_url:url,media_type:mediaType});
 if(r.error)throw r.error;
-$("postText").value="";$("postFile").value="";
+$("postText").value="";
+Object.values(uploadInputs).forEach(el=>el.value="");
+selectedPostFile=null;$("pickedFile").textContent="কোনো ফাইল নির্বাচন করা হয়নি";
 note("postMsg","পোস্ট প্রকাশ হয়েছে");await loadFeed();
 }catch(x){note("postMsg",x.message);}
+finally{if(submit)submit.disabled=false;}
 };
 
 async function loadProfile(){
