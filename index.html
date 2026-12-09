@@ -54,12 +54,10 @@ footer strong{color:var(--gold)}
 .coin-item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
 .coin-positive{color:#5ce09a;font-weight:bold}
 .coin-negative{color:#ff8585;font-weight:bold}
-
 #sendForm{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px}
 #sendForm input{flex:1 1 auto;width:0;min-width:0;margin:5px 0}
 #sendForm button{display:inline-block;flex:0 0 auto;min-width:82px;white-space:nowrap;margin:5px 0}
 #chatBox{overflow-wrap:anywhere;word-break:break-word}
-
 .profile-click{cursor:pointer}
 .profile-click:hover{color:var(--gold);text-decoration:underline}
 .friend-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -325,6 +323,10 @@ if(p==="feed")loadFeed();
 if(p==="profile")loadProfile();
 if(p==="coins")loadCoins();
 if(p==="friends")loadFriends();
+
+/* Messenger খুললেই বন্ধুদের তালিকা লোড হবে */
+if(p==="messages")loadFriends();
+
 if(p==="notifications")loadNotifications();
 if(p==="marketing"){
 const mount=$("mp-marketing-mount");
