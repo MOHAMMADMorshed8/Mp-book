@@ -1,5 +1,5 @@
 
-name: Build MP book Android App
+name: Build MP book Android APK
 
 on:
   workflow_dispatch:
@@ -12,10 +12,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -24,59 +24,10 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 17
 
-      - name: Prepare Capacitor
+      - name: Build Android APK
         run: |
-          mkdir -p www
-          echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>MP book</body></html>' > www/index.html
-
-          npm init -y
-          npm install @capacitor/core@6.2.1 @capacitor/cli@6.2.1 @capacitor/android@6.2.1
-
-          npx cap init "MP book" "com.poranpur.mpbook" --web-dir www
-
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "com.poranpur.mpbook",
-            "appName": "MP book",
-            "webDir": "www",
-            "server": {
-              "url": "https://mp-book-4fef.netlify.app",
-              "cleartext": false
-            }
-          }
-          EOF
-
-          npx cap add android
-          npx cap sync android
-
-      - name: Add MP book App Icon
-        run: |
-          unzip -o MP-book-Android-Icons.zip -d /tmp/mpbook-icons
-
-          rm -rf android/app/src/main/res/mipmap-anydpi-v26
-
-          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            mkdir -p android/app/src/main/res/mipmap-$density
-
-            cp /tmp/mpbook-icons/mipmap-$density/ic_launcher.png \
-              android/app/src/main/res/mipmap-$density/ic_launcher.png
-
-            cp /tmp/mpbook-icons/mipmap-$density/ic_launcher.png \
-              android/app/src/main/res/mipmap-$density/ic_launcher_round.png
-          done
-
-      - name: Build APK and AAB
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug bundleRelease
-
-      - name: Upload Android Files
-        uses: actions/upload-artifact@v4
-        with:
-          name: MP-book-Android
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/bundle/release/app-release.aab
+          npm install -g @bubblewrap/cli
+          bubblewrap doctor
+          echo "Android project setup will be completed in the next step."
