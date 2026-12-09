@@ -26,8 +26,35 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Build Android APK
+      - name: Install Bubblewrap
+        run: npm install -g @bubblewrap/cli
+
+      - name: Restore Android signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          npm install -g @bubblewrap/cli
-          bubblewrap doctor
-          echo "Android project setup will be completed in the next step."
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/android.keystore
+
+      - name: Build APK
+        working-directory: android
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          bubblewrap build \
+            --manifest=./twa-manifest.json \
+            --signingKeyPath=./android.keystore
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MP-book-Android-APK
+          path: android/app-release-signed.apk
+          if-no-files-found: error
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: MP-book-Android-AAB
+          path: android/app-release-bundle.aab
+          if-no-files-found: warn
