@@ -957,6 +957,27 @@ await start(s.data.session.user);
 note("authMsg",x.message);
 }
 }
-</script>
+/* Messenger Send Button Fix */
+#sendForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+#sendForm input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  margin: 5px 0;
+}
+
+#sendForm button {
+  display: inline-block;
+  flex: 0 0 auto;
+  min-width: 82px;
+  white-space: nowrap;
+  margin: 5px 0;
+}</script>
 </body>
 </html>
