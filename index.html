@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -50,6 +51,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 footer{text-align:center;margin:30px 12px 18px;padding:18px;background:#101c30;border:1px solid var(--gold2);border-radius:14px;color:var(--muted);line-height:1.8}
 footer strong{color:var(--gold)}
 .settings-link{display:inline-block;margin:8px 5px 8px 0;padding:11px 15px;border-radius:9px;background:#293c58;color:var(--gold);text-decoration:none;font-weight:bold}
+.coin-total{font-size:36px;font-weight:900;color:var(--gold);margin:15px 0}
+.coin-item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.coin-positive{color:#5ce09a;font-weight:bold}
+.coin-negative{color:#ff8585;font-weight:bold}
 @media(max-width:700px){
 .layout{grid-template-columns:1fr}
 nav{position:static;display:flex;overflow-x:auto;gap:4px}
@@ -88,12 +93,12 @@ nav a{white-space:nowrap;padding:10px}
 
 <main id="app" class="hidden">
 <div class="layout">
-
 <aside>
 <nav class="card">
 <a href="#" data-page="feed">🏠 News Feed</a>
 <a href="./reels.html">🎬 Reels</a>
 <a href="#" data-page="profile">👤 My Profile</a>
+<a href="#" data-page="coins">🪙 Coin Balance</a>
 <a href="#" data-page="friends">👥 Friends</a>
 <a href="#" data-page="messages">💬 Messenger</a>
 <a href="#" data-page="marketing">📢 Marketing Center</a>
@@ -162,6 +167,29 @@ nav a{white-space:nowrap;padding:10px}
 </div>
 </section>
 
+<!-- COIN BALANCE -->
+<section id="coinsPage" class="hidden">
+<div class="card">
+<h3 style="color:#f5c85b">🪙 My Coin Balance</h3>
+<div class="coin-total" id="coinBalance">0 Coins</div>
+<p class="muted">আপনার মোট ভার্চুয়াল কয়েন ব্যালেন্স</p>
+<button type="button" class="primary" id="refreshCoins">↻ Refresh Balance</button>
+<p id="coinMsg" class="status hidden"></p>
+</div>
+
+<div class="card">
+<h3>🎥 ভিডিও আপলোড রিওয়ার্ড</h3>
+<p>প্রতি সফল ভিডিও আপলোডে ভিডিওর দৈর্ঘ্য অনুযায়ী কয়েন যোগ হবে।</p>
+<p class="muted">প্রতি ১ মিনিট = ১০০ কয়েন। ৩০ সেকেন্ড = ৫০ কয়েন।</p>
+<p class="muted">এগুলো MP book-এর ভার্চুয়াল কয়েন; নগদ টাকা নয়।</p>
+</div>
+
+<div class="card">
+<h3>📜 Coin History</h3>
+<div id="coinHistory">লোড হচ্ছে...</div>
+</div>
+</section>
+
 <section id="friendsPage" class="hidden">
 <div class="card">
 <h3>মানুষ খুঁজুন</h3>
@@ -219,24 +247,19 @@ nav a{white-space:nowrap;padding:10px}
 </div>
 </section>
 
-<!-- SETTINGS -->
 <section id="settingsPage" class="hidden">
 <div class="card">
 <h3 style="color:#f5c85b">⚙️ Settings</h3>
 <p class="muted">MP book-এর সেটিংস এবং প্রয়োজনীয় লিংক।</p>
 
 <h3>🔒 Privacy</h3>
-<a class="settings-link" href="./privacy.html" target="_blank" rel="noopener">
-🔒 Privacy Policy
-</a>
+<a class="settings-link" href="./privacy.html" target="_blank" rel="noopener">🔒 Privacy Policy</a>
 
 <hr style="border-color:#344763;margin:18px 0">
 
 <h3>📱 APKPure</h3>
 <p class="muted">MP book APKPure-এ প্রকাশের জন্য Developer Console ব্যবহার করুন।</p>
-<a class="settings-link" href="https://developer.apkpure.com/" target="_blank" rel="noopener">
-APKPure Developer Console
-</a>
+<a class="settings-link" href="https://developer.apkpure.com/" target="_blank" rel="noopener">APKPure Developer Console</a>
 
 <hr style="border-color:#344763;margin:18px 0">
 
@@ -279,12 +302,13 @@ $(id).classList.remove("hidden");
 }
 
 function page(p){
-["feed","profile","friends","messages","marketing","notifications","settings"].forEach(x=>{
+["feed","profile","coins","friends","messages","marketing","notifications","settings"].forEach(x=>{
 $(x+"Page").classList.toggle("hidden",x!==p);
 });
 
 if(p==="feed")loadFeed();
 if(p==="profile")loadProfile();
+if(p==="coins")loadCoins();
 if(p==="friends")loadFriends();
 if(p==="notifications")loadNotifications();
 
@@ -365,6 +389,62 @@ alert("Feature চালু করতে সমস্যা হয়েছে: "+e
 
 page("feed");
 }
+
+/* COIN BALANCE */
+async function loadCoins(){
+$("coinBalance").textContent="লোড হচ্ছে...";
+$("coinHistory").textContent="লোড হচ্ছে...";
+$("coinMsg").classList.add("hidden");
+
+try{
+const balanceResult=await sb.rpc("get_my_coin_balance");
+
+if(balanceResult.error)throw balanceResult.error;
+
+const balance=Number(balanceResult.data??0);
+$("coinBalance").textContent=(Number.isFinite(balance)?balance:0).toLocaleString()+" Coins";
+
+const historyResult=await sb
+.from("coin_transactions")
+.select("id,amount,transaction_type,reason,created_at")
+.eq("user_id",user.id)
+.order("created_at",{ascending:false})
+.limit(50);
+
+if(historyResult.error)throw historyResult.error;
+
+const rows=historyResult.data||[];
+
+if(!rows.length){
+$("coinHistory").textContent="এখনো কোনো কয়েন লেনদেন নেই।";
+return;
+}
+
+$("coinHistory").innerHTML=rows.map(item=>{
+const amount=Number(item.amount)||0;
+const positive=amount>0;
+const date=new Date(item.created_at).toLocaleString("bn-BD");
+
+return `
+<div class="coin-item">
+<div>
+<b>${esc(item.reason||"Coin Transaction")}</b>
+<div class="muted">${esc(date)}</div>
+<div class="muted">${esc(item.transaction_type||"")}</div>
+</div>
+<div class="${positive?"coin-positive":"coin-negative"}">
+${positive?"+":""}${amount.toLocaleString()} 🪙
+</div>
+</div>`;
+}).join("");
+
+}catch(error){
+$("coinBalance").textContent="লোড করা যায়নি";
+$("coinHistory").textContent="সমস্যা: "+error.message;
+}
+}
+
+$("refreshCoins").onclick=loadCoins;
 
 $("logoutProfile").onclick=async()=>{
 if(!confirm("আপনি কি Logout করতে চান?"))return;
@@ -957,27 +1037,6 @@ await start(s.data.session.user);
 note("authMsg",x.message);
 }
 }
-/* Messenger Send Button Fix */
-#sendForm {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-}
-
-#sendForm input {
-  flex: 1 1 auto;
-  width: 0;
-  min-width: 0;
-  margin: 5px 0;
-}
-
-#sendForm button {
-  display: inline-block;
-  flex: 0 0 auto;
-  min-width: 82px;
-  white-space: nowrap;
-  margin: 5px 0;
-}</script>
+</script>
 </body>
 </html>
