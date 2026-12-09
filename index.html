@@ -133,6 +133,7 @@ footer strong{color:var(--gold)}
 <script type="module">
 import{createClient}from"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import{initMPBookFeatures}from"./mpbook-features.js";
+import{initMPBookVoiceCalls}from"./mpbook-voice.js";
 
 const sb=createClient(
 "https://pdypshgbihrqntvlkhui.supabase.co",
@@ -174,7 +175,10 @@ if(q.error)throw q.error;
 $("auth").classList.add("hidden");$("app").classList.remove("hidden");
 if(!featuresStarted){
 featuresStarted=true;
-try{initMPBookFeatures(sb,u);}
+try{
+initMPBookFeatures(sb,u);
+initMPBookVoiceCalls(sb,u);
+}
 catch(error){featuresStarted=false;console.error("MP book features:",error);alert("Feature চালু করতে সমস্যা হয়েছে: "+error.message);}
 }
 page("feed");
@@ -196,13 +200,8 @@ if(r.error)throw r.error;
 return sb.storage.from("mpbook-media").getPublicUrl(path).data.publicUrl;
 }
 
-/* Plus menu: image, video and audio file selection */
 let selectedPostFile=null;
-const uploadInputs={
- image:$("imageFile"),
- video:$("videoFile"),
- audio:$("audioFile")
-};
+const uploadInputs={image:$("imageFile"),video:$("videoFile"),audio:$("audioFile")};
 $("openUploadMenu").onclick=()=> $("uploadMenu").classList.toggle("hidden");
 $("uploadMenu").onclick=e=>{
  const b=e.target.closest("[data-pick]");
@@ -218,7 +217,6 @@ Object.entries(uploadInputs).forEach(([kind,input])=>{
  };
 });
 
-/* Feed card: Like, Comment, Share */
 function postHTML(p,n,likeCount=0,liked=false,commentCount=0){
 const media=p.media_url
 ?(p.media_type==="video"
@@ -259,12 +257,7 @@ sb.from("comments").select("post_id").in("post_id",posts.map(x=>x.id))
 if(!profileResult.error)names=Object.fromEntries((profileResult.data||[]).map(x=>[x.id,x]));
 if(!likeResult.error)likes=likeResult.data||[];else console.warn("Likes:",likeResult.error.message);
 if(!commentResult.error)comments=commentResult.data||[];else console.warn("Comments:",commentResult.error.message);
-$("feed").innerHTML=posts.map(p=>postHTML(
-p,names[p.user_id],
-likes.filter(x=>x.post_id===p.id).length,
-likes.some(x=>x.post_id===p.id&&x.user_id===user.id),
-comments.filter(x=>x.post_id===p.id).length
-)).join("");
+$("feed").innerHTML=posts.map(p=>postHTML(p,names[p.user_id],likes.filter(x=>x.post_id===p.id).length,likes.some(x=>x.post_id===p.id&&x.user_id===user.id),comments.filter(x=>x.post_id===p.id).length)).join("");
 }
 
 async function loadPostComments(postId,article){
@@ -289,9 +282,7 @@ const postId=like.dataset.like;like.disabled=true;
 try{
 const old=await sb.from("likes").select("id").eq("post_id",postId).eq("user_id",user.id).maybeSingle();
 if(old.error)throw old.error;
-const result=old.data
-?await sb.from("likes").delete().eq("id",old.data.id)
-:await sb.from("likes").insert({post_id:postId,user_id:user.id});
+const result=old.data?await sb.from("likes").delete().eq("id",old.data.id):await sb.from("likes").insert({post_id:postId,user_id:user.id});
 if(result.error)throw result.error;
 await loadFeed();
 }catch(err){alert("Like করতে সমস্যা: "+err.message);like.disabled=false;}
@@ -316,8 +307,7 @@ $("feed").addEventListener("submit",async e=>{
 const form=e.target.closest("[data-comment-form]");
 if(!form)return;
 e.preventDefault();
-const postId=form.dataset.commentForm;
-const content=form.elements.content.value.trim();
+const postId=form.dataset.commentForm,content=form.elements.content.value.trim();
 if(!content)return;
 const button=form.querySelector("button");button.disabled=true;
 const r=await sb.from("comments").insert({post_id:postId,user_id:user.id,content});
@@ -338,8 +328,7 @@ const url=f?await upload(f,"posts"):null;
 const mediaType=!f?"text":f.type.startsWith("video/")?"video":f.type.startsWith("audio/")?"audio":"image";
 const r=await sb.from("posts").insert({user_id:user.id,content:body,media_url:url,media_type:mediaType});
 if(r.error)throw r.error;
-$("postText").value="";
-Object.values(uploadInputs).forEach(el=>el.value="");
+$("postText").value="";Object.values(uploadInputs).forEach(el=>el.value="");
 selectedPostFile=null;$("pickedFile").textContent="কোনো ফাইল নির্বাচন করা হয়নি";
 note("postMsg","পোস্ট প্রকাশ হয়েছে");await loadFeed();
 }catch(x){note("postMsg",x.message);}
@@ -369,10 +358,8 @@ note("profileMsg","Profile Save হয়েছে");await loadProfile();
 async function loadFriends(){
 const term=$("peopleSearch").value.trim();
 if(term){
-const r=await sb.from("profiles").select("id,full_name,username,avatar_url")
-.or(`full_name.ilike.%${term}%,username.ilike.%${term}%`).neq("id",user.id).limit(20);
-$("people").innerHTML=r.error?esc(r.error.message):(r.data||[]).map(p=>`
-<div class="row card"><img class="avatar" src="${esc(p.avatar_url||"")}" alt=""><span>${esc(p.full_name||"User")}</span><button data-add="${esc(p.id)}">Add Friend</button></div>`).join("");
+const r=await sb.from("profiles").select("id,full_name,username,avatar_url").or(`full_name.ilike.%${term}%,username.ilike.%${term}%`).neq("id",user.id).limit(20);
+$("people").innerHTML=r.error?esc(r.error.message):(r.data||[]).map(p=>`<div class="row card"><img class="avatar" src="${esc(p.avatar_url||"")}" alt=""><span>${esc(p.full_name||"User")}</span><button data-add="${esc(p.id)}">Add Friend</button></div>`).join("");
 }else $("people").innerHTML="";
 const f=await sb.from("friendships").select("*").or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
 if(f.error){$("friends").textContent=f.error.message;return;}
