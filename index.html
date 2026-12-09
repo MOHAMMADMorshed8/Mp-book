@@ -119,30 +119,21 @@ nav a{white-space:nowrap;padding:10px}
 <form id="profileForm">
 <label>নাম</label>
 <input id="pName" required>
-
 <label>Username</label>
 <input id="pUsername">
-
 <label>Bio</label>
 <textarea id="pBio"></textarea>
-
 <label>প্রোফাইল ছবি</label>
 <input id="pPhoto" type="file" accept="image/*">
-
 <button class="primary" style="width:100%">Save Profile</button>
 </form>
 
 <p id="profileMsg" class="status hidden"></p>
 
 <hr style="border-color:#344763;margin:25px 0">
-
 <h3>Account Settings</h3>
 <p class="muted">আপনার অ্যাকাউন্ট থেকে বের হতে নিচের বাটনে চাপ দিন।</p>
-
-<button id="logoutProfile" class="danger" style="width:100%;padding:14px">
-🚪 Logout
-</button>
-
+<button id="logoutProfile" class="danger" style="width:100%;padding:14px">🚪 Logout</button>
 </div>
 </section>
 
@@ -152,7 +143,6 @@ nav a{white-space:nowrap;padding:10px}
 <input id="peopleSearch" placeholder="নাম বা username">
 <div id="people"></div>
 </div>
-
 <div class="card">
 <h3>Friend Requests</h3>
 <div id="requests"></div>
@@ -166,7 +156,6 @@ nav a{white-space:nowrap;padding:10px}
 <h3>💬 Messenger</h3>
 <p class="muted">বন্ধু নির্বাচন করে মেসেজ পাঠান।</p>
 <div id="chatPeople"></div>
-
 <div id="chatArea" class="hidden">
 <h3 id="chatTitle"></h3>
 <div id="chatBox" style="height:280px;overflow:auto;background:#101c30;padding:10px;border-radius:10px"></div>
@@ -198,6 +187,7 @@ Developed by Poranpur Md. Morshed Alam
 
 <script type="module">
 import{createClient}from"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import{initMPBookFeatures}from"./mpbook-features.js";
 
 const sb=createClient(
 "https://pdypshgbihrqntvlkhui.supabase.co",
@@ -211,6 +201,7 @@ let user=null;
 let conversation=null;
 let channel=null;
 let signup=false;
+let featuresStarted=false;
 
 function note(id,msg){
 $(id).textContent=msg;
@@ -261,10 +252,8 @@ password:$("password").value
 });
 
 if(r.error)throw r.error;
-
 if(r.data.session)await start(r.data.user);
 else note("authMsg","ইমেইল verify করে Login করুন।");
-
 }catch(x){
 note("authMsg",x.message);
 }
@@ -282,6 +271,19 @@ if(q.error)throw q.error;
 
 $("auth").classList.add("hidden");
 $("app").classList.remove("hidden");
+
+/* MP book Marketing, Presence এবং Voice Call features */
+if(!featuresStarted){
+featuresStarted=true;
+try{
+initMPBookFeatures(sb,u);
+}catch(error){
+featuresStarted=false;
+console.error("MP book features:",error);
+alert("Feature চালু করতে সমস্যা হয়েছে: "+error.message);
+}
+}
+
 page("feed");
 }
 
@@ -296,13 +298,10 @@ location.reload();
 async function upload(file,folder){
 let ext=file.name.split(".").pop()||"dat";
 let path=`${user.id}/${folder}/${crypto.randomUUID()}.${ext}`;
-
 let r=await sb.storage.from("mpbook-media").upload(path,file,{
 contentType:file.type
 });
-
 if(r.error)throw r.error;
-
 return sb.storage.from("mpbook-media").getPublicUrl(path).data.publicUrl;
 }
 
@@ -326,48 +325,37 @@ ${media}
 
 async function loadFeed(){
 let r=await sb.from("posts").select("*").order("created_at",{ascending:false}).limit(40);
-
 if(r.error){
 $("feed").textContent=r.error.message;
 return;
 }
-
 let ids=[...new Set(r.data.map(x=>x.user_id))];
 let names={};
-
 if(ids.length){
 let q=await sb.from("profiles").select("id,full_name,avatar_url").in("id",ids);
 if(!q.error)names=Object.fromEntries(q.data.map(x=>[x.id,x]));
 }
-
 $("feed").innerHTML=r.data.map(p=>postHTML(p,names[p.user_id])).join("")||'<div class="card">এখনো কোনো পোস্ট নেই।</div>';
 }
 
 $("postForm").onsubmit=async e=>{
 e.preventDefault();
-
 try{
 let f=$("postFile").files[0];
 let content=$("postText").value.trim();
-
 if(!f&&!content)throw Error("লেখা বা ছবি/ভিডিও দিন");
-
 let url=f?await upload(f,"posts"):null;
-
 let r=await sb.from("posts").insert({
 user_id:user.id,
 content,
 media_url:url,
 media_type:!f?"text":f.type.startsWith("video/")?"video":"image"
 });
-
 if(r.error)throw r.error;
-
 $("postText").value="";
 $("postFile").value="";
 note("postMsg","পোস্ট প্রকাশ হয়েছে");
 loadFeed();
-
 }catch(x){
 note("postMsg",x.message);
 }
@@ -375,11 +363,8 @@ note("postMsg",x.message);
 
 async function loadProfile(){
 let r=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
-
 if(r.error)return note("profileMsg",r.error.message);
-
 let p=r.data||{};
-
 $("profileName").textContent=p.full_name||"";
 $("pName").value=p.full_name||"";
 $("pUsername").value=p.username||"";
@@ -389,26 +374,19 @@ $("avatar").src=p.avatar_url||"";
 
 $("profileForm").onsubmit=async e=>{
 e.preventDefault();
-
 try{
 let f=$("pPhoto").files[0];
-
 let v={
 id:user.id,
 full_name:$("pName").value,
 username:$("pUsername").value||null,
 bio:$("pBio").value
 };
-
 if(f)v.avatar_url=await upload(f,"avatar");
-
 let r=await sb.from("profiles").upsert(v,{onConflict:"id"});
-
 if(r.error)throw r.error;
-
 note("profileMsg","Profile Save হয়েছে");
 loadProfile();
-
 }catch(x){
 note("profileMsg",x.message);
 }
@@ -416,13 +394,11 @@ note("profileMsg",x.message);
 
 async function loadFriends(){
 let q=$("peopleSearch").value.trim();
-
 if(q){
 let r=await sb.from("profiles")
 .select("id,full_name,username,avatar_url")
 .or(`full_name.ilike.%${q}%,username.ilike.%${q}%`)
 .neq("id",user.id).limit(20);
-
 $("people").innerHTML=r.error?r.error.message:(r.data||[]).map(p=>`
 <div class="row card">
 <img class="avatar" src="${esc(p.avatar_url||"")}" alt="">
@@ -435,7 +411,6 @@ $("people").innerHTML="";
 
 let f=await sb.from("friendships").select("*")
 .or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
-
 if(f.error){
 $("friends").textContent=f.error.message;
 return;
@@ -447,7 +422,6 @@ $("chatPeople").innerHTML="";
 
 for(let x of f.data||[]){
 let id=x.requester_id===user.id?x.receiver_id:x.requester_id;
-
 let p=await sb.from("profiles").select("full_name,avatar_url").eq("id",id).maybeSingle();
 let name=p.data?.full_name||"User";
 
@@ -457,10 +431,8 @@ let h=`<div class="row card">
 <b>${esc(name)}</b>
 <button data-chat="${id}">Message</button>
 </div>`;
-
 $("friends").insertAdjacentHTML("beforeend",h);
 $("chatPeople").insertAdjacentHTML("beforeend",h);
-
 }else if(x.receiver_id===user.id&&x.status==="pending"){
 $("requests").insertAdjacentHTML("beforeend",`
 <div class="card">${esc(name)}
@@ -474,20 +446,16 @@ $("peopleSearch").oninput=()=>loadFriends();
 
 $("friendsPage").onclick=async e=>{
 let a=e.target.closest("[data-add]");
-
 if(a){
 let r=await sb.from("friendships").insert({
 requester_id:user.id,
 receiver_id:a.dataset.add,
 status:"pending"
 });
-
 alert(r.error?.message||"Friend request পাঠানো হয়েছে");
 loadFriends();
 }
-
 let b=e.target.closest("[data-accept]");
-
 if(b){
 let r=await sb.from("friendships").update({status:"accepted"}).eq("id",b.dataset.accept);
 alert(r.error?.message||"বন্ধু হয়েছে");
@@ -503,32 +471,22 @@ if(b)openChat(b.dataset.chat);
 async function openChat(id){
 try{
 let p=await sb.from("profiles").select("full_name").eq("id",id).maybeSingle();
-
 $("chatTitle").textContent=p.data?.full_name||"Messenger";
-
 let one=user.id<id?user.id:id;
 let two=user.id<id?id:user.id;
-
 let c=await sb.from("conversations").select("*")
 .eq("user_one",one).eq("user_two",two).maybeSingle();
-
 if(c.error)throw c.error;
-
 if(!c.data){
 c=await sb.from("conversations").insert({
 user_one:one,user_two:two
 }).select().single();
-
 if(c.error)throw c.error;
 }
-
 conversation=c.data.id;
 $("chatArea").classList.remove("hidden");
-
 await loadMessages();
-
 if(channel)await sb.removeChannel(channel);
-
 channel=sb.channel("mpbook-"+conversation)
 .on("postgres_changes",{
 event:"INSERT",
@@ -537,7 +495,6 @@ table:"messages",
 filter:`conversation_id=eq.${conversation}`
 },loadMessages)
 .subscribe();
-
 }catch(x){
 alert(x.message);
 }
@@ -547,33 +504,26 @@ async function loadMessages(){
 let r=await sb.from("messages").select("*")
 .eq("conversation_id",conversation)
 .order("created_at");
-
 if(r.error){
 $("chatBox").textContent=r.error.message;
 return;
 }
-
 $("chatBox").innerHTML=r.data.map(m=>`
 <p style="text-align:${m.sender_id===user.id?"right":"left"}">
 <span style="display:inline-block;padding:9px 12px;border-radius:12px;background:#293c58">${esc(m.body)}</span>
 </p>`).join("");
-
 $("chatBox").scrollTop=$("chatBox").scrollHeight;
 }
 
 $("sendForm").onsubmit=async e=>{
 e.preventDefault();
-
 let body=$("message").value.trim();
-
 if(!body||!conversation)return;
-
 let r=await sb.from("messages").insert({
 conversation_id:conversation,
 sender_id:user.id,
 body
 });
-
 if(r.error)alert(r.error.message);
 else{
 $("message").value="";
@@ -585,14 +535,12 @@ async function loadNotifications(){
 let r=await sb.from("notifications").select("*")
 .eq("user_id",user.id)
 .order("created_at",{ascending:false}).limit(30);
-
 $("notices").innerHTML=r.error?r.error.message:
 (r.data||[]).map(n=>`<div class="card">${esc(n.message)}</div>`).join("")||
 "কোনো notification নেই";
 }
 
 let s=await sb.auth.getSession();
-
 if(s.data.session){
 try{
 await start(s.data.session.user);
