@@ -1,60 +1,149 @@
 
-name: Build MP book Android APK
+name: Build MP book APK
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - name: Install Bubblewrap
-        run: npm install -g @bubblewrap/cli
+      - uses: android-actions/setup-android@v3
 
-      - name: Restore Android signing key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Create Android project
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/android.keystore
+          mkdir -p app/src/main/java/com/mdmorshed/mpbook
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+            repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+            repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "MPBook"
+          include(":app")
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+            id 'com.android.application' version '8.6.1' apply false
+          }
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins {
+            id 'com.android.application'
+          }
+          android {
+            namespace 'com.mdmorshed.mpbook'
+            compileSdk 35
+            defaultConfig {
+              applicationId 'com.mdmorshed.mpbook'
+              minSdk 23
+              targetSdk 35
+              versionCode 1
+              versionName '1.0.0'
+            }
+          }
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <application android:theme="@android:style/Theme.Material.Light.NoActionBar"
+              android:label="MP book"
+              android:usesCleartextTraffic="false">
+              <activity android:name=".MainActivity" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/java/com/mdmorshed/mpbook/MainActivity.java <<'EOF'
+          package com.mdmorshed.mpbook;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.*;
+          import android.net.Uri;
+          import android.content.Intent;
+
+          public class MainActivity extends Activity {
+            WebView web;
+            ValueCallback<Uri[]> fileCallback;
+
+            @Override
+            public void onCreate(Bundle b) {
+              super.onCreate(b);
+              web = new WebView(this);
+              setContentView(web);
+              WebSettings s = web.getSettings();
+              s.setJavaScriptEnabled(true);
+              s.setDomStorageEnabled(true);
+              s.setDatabaseEnabled(true);
+              s.setAllowFileAccess(true);
+
+              web.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public boolean onShowFileChooser(WebView v,
+                  ValueCallback<Uri[]> cb, FileChooserParams p) {
+                  fileCallback = cb;
+                  try {
+                    startActivityForResult(p.createIntent(), 100);
+                    return true;
+                  } catch(Exception e) {
+                    fileCallback = null;
+                    return false;
+                  }
+                }
+              });
+
+              web.setWebViewClient(new WebViewClient());
+              web.loadUrl("https://mp-book.mdmorshedf8.workers.dev/");
+            }
+
+            @Override
+            protected void onActivityResult(int r, int c, Intent d) {
+              super.onActivityResult(r,c,d);
+              if(r == 100 && fileCallback != null) {
+                fileCallback.onReceiveValue(
+                  WebChromeClient.FileChooserParams.parseResult(c,d));
+                fileCallback = null;
+              }
+            }
+
+            @Override
+            public void onBackPressed() {
+              if(web.canGoBack()) web.goBack();
+              else super.onBackPressed();
+            }
+          }
+          EOF
 
       - name: Build APK
-        working-directory: android
-        env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          bubblewrap build \
-            --manifest=./twa-manifest.json \
-            --signingKeyPath=./android.keystore
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MP-book-Android-APK
-          path: android/app-release-signed.apk
-          if-no-files-found: error
-
-      - name: Upload AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: MP-book-Android-AAB
-          path: android/app-release-bundle.aab
-          if-no-files-found: warn
+          name: MP-book-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
