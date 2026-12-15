@@ -3,630 +3,526 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1424">
-<title>MP book - Reels</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>MP book Reels</title>
 <style>
 *{box-sizing:border-box}
-:root{
---bg:#0b1424;
---card:#15243a;
---panel:#101c30;
---gold:#f5c85b;
---gold2:#bd8b28;
---text:#edf2fa;
---muted:#a9b6c9;
---line:#344763;
-}
-body{
-margin:0;background:var(--bg);color:var(--text);
-font-family:Arial,"Noto Sans Bengali",sans-serif;
-}
-header{
-position:sticky;top:0;z-index:20;
-height:64px;background:#101c30;
-border-bottom:1px solid var(--gold2);
-display:flex;align-items:center;justify-content:space-between;
-padding:0 14px;
-}
-.brand{display:flex;align-items:center;gap:9px}
-.logo{
-width:40px;height:40px;border-radius:12px;
-background:linear-gradient(135deg,#f5c85b,#a87516);
-display:grid;place-items:center;
-color:#101827;font-weight:900;font-size:17px;
-}
-.brand-name{font-size:22px;font-weight:900;color:var(--gold)}
-header a{color:var(--gold);text-decoration:none;font-weight:bold}
-main{max-width:650px;margin:auto;padding:13px}
-.card,.reel{
-background:var(--card);border:1px solid var(--line);
-border-radius:14px;margin-bottom:15px;
-}
-.card{padding:15px}
-h3{color:var(--gold);margin-top:0}
-input,textarea{
-width:100%;padding:12px;margin:7px 0;
-border:1px solid #455773;border-radius:9px;
-background:var(--panel);color:white;font:inherit;
-}
-textarea{resize:vertical}
-button{
-border:1px solid #455773;border-radius:10px;
-padding:11px 14px;background:#293c58;
-color:var(--gold);font-weight:bold;cursor:pointer;
-}
-button:disabled{opacity:.5;cursor:not-allowed}
-.primary{
-background:linear-gradient(135deg,#f5c85b,#bd8b28);
-color:#101827;border:0;
-}
-.muted{font-size:13px;color:var(--muted)}
-.status{padding:10px;margin-top:10px;border-radius:8px;background:#203b36}
-.error{background:#642a2a}
-.reel{overflow:hidden}
-.video-box{background:#000}
-.reel video{
-display:block;width:100%;height:auto;
-max-height:78vh;aspect-ratio:9/16;
-object-fit:contain;background:#000;
-}
-.reel-info{padding:13px}
-.profile{
-display:flex;align-items:center;gap:10px;margin-bottom:12px;
-}
-.avatar{
-width:42px;height:42px;border-radius:50%;
-background:#293c58;overflow:hidden;
-display:grid;place-items:center;color:var(--gold);
-font-weight:bold;flex-shrink:0;
-}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.username{font-weight:bold;color:var(--gold)}
-.caption{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
-.actions{
-display:flex;gap:7px;border-top:1px solid var(--line);
-padding-top:12px;margin-top:12px;
-}
-.actions button{flex:1;padding:10px 4px}
-.like-btn.liked{background:#642637;color:#ff9bad}
-.comment-box{
-display:none;background:var(--panel);
-border-top:1px solid var(--line);padding:13px;
-}
-.comment-box.show{display:block}
-.comment-item{
-padding:9px 0;border-bottom:1px solid var(--line);
-overflow-wrap:anywhere;
-}
-.comment-form{display:flex;gap:7px;margin-top:12px}
-.comment-form input{flex:1;min-width:0;margin:0}
-.comment-form button{white-space:nowrap}
-.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+:root{--gold:#f5c85b;--bg:#000;--muted:#aaa}
+body{margin:0;background:#000;color:white;font-family:Arial,"Noto Sans Bengali",sans-serif}
+button{cursor:pointer;color:white;border:0;font:inherit}
 .hidden{display:none!important}
-footer{
-text-align:center;padding:22px 10px;
-color:var(--muted);line-height:1.8;
-border-top:1px solid var(--line);
+.top{
+position:fixed;top:0;left:0;right:0;height:65px;z-index:20;
+display:flex;align-items:center;justify-content:center;
+background:linear-gradient(#000b,transparent);gap:19px;padding:0 10px
 }
-footer strong{color:var(--gold)}
-@media(max-width:500px){
-main{padding:8px}
-.brand-name{font-size:19px}
-.actions button{font-size:12px}
+.top a{color:#fff;text-decoration:none;font-weight:bold}
+.tab{background:none;color:#aaa;font-size:16px;padding:10px 0;white-space:nowrap}
+.tab.active{color:#fff;font-weight:bold;border-bottom:3px solid white}
+.search{font-size:25px;background:none}
+.brand{position:absolute;left:12px;color:var(--gold)!important;font-size:17px}
+#feed{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain}
+.reel{
+height:100dvh;min-height:100dvh;position:relative;
+scroll-snap-align:start;scroll-snap-stop:always;
+background:#000;overflow:hidden
+}
+.reel video{
+width:100%;height:100%;object-fit:contain;background:#000;
+}
+.overlay{
+position:absolute;inset:0;pointer-events:none;
+background:linear-gradient(transparent 55%,#0009 100%)
+}
+.info{
+position:absolute;left:15px;right:85px;bottom:90px;
+z-index:3;pointer-events:auto;text-shadow:0 1px 4px #000
+}
+.username{font-size:17px;font-weight:bold;margin-bottom:9px}
+.caption{font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.music{font-size:13px;margin-top:12px;color:#eee}
+.actions{
+position:absolute;right:10px;bottom:105px;z-index:4;
+display:flex;flex-direction:column;align-items:center;gap:19px
+}
+.action{background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.action .ico{font-size:30px;line-height:1.2}
+.action.liked{color:#ff4164}
+.action.saved{color:var(--gold)}
+.avatar{
+width:43px;height:43px;border-radius:50%;border:2px solid white;
+object-fit:cover;background:#333
+}
+.fullscreen{
+position:absolute;top:75px;right:12px;z-index:5;
+background:#222a;border-radius:22px;padding:9px 13px;font-size:13px
+}
+.bottom{
+position:fixed;bottom:0;left:0;right:0;height:65px;
+z-index:30;background:#080808;display:flex;
+align-items:center;justify-content:space-around;
+border-top:1px solid #222;padding-bottom:env(safe-area-inset-bottom)
+}
+.bottom a,.bottom button{
+background:none;color:white;text-decoration:none;
+display:flex;flex-direction:column;align-items:center;
+font-size:11px;gap:3px
+}
+.bottom .ico{font-size:23px}
+.upload-plus{
+background:linear-gradient(90deg,#25e0df 0%,white 30%,#ff315c 100%)!important;
+color:#000!important;font-size:28px!important;
+width:48px;height:32px;border-radius:10px;font-weight:bold
+}
+#uploadPanel{
+position:fixed;z-index:50;bottom:70px;left:10px;right:10px;
+background:#182238;border:1px solid #455773;border-radius:16px;
+padding:17px;max-width:500px;margin:auto
+}
+#uploadPanel input,#uploadPanel textarea{
+width:100%;padding:12px;background:#0c1526;color:white;
+border:1px solid #455773;border-radius:9px;margin:7px 0
+}
+.primary{background:var(--gold);color:#111;padding:12px 16px;border-radius:9px;font-weight:bold}
+#commentsPanel{
+position:fixed;z-index:60;bottom:0;left:0;right:0;
+height:65vh;max-height:650px;background:#151515;
+border-radius:18px 18px 0 0;padding:16px;display:none;
+}
+#commentsPanel.show{display:flex;flex-direction:column}
+#commentList{overflow:auto;flex:1}
+.comment{padding:12px 0;border-bottom:1px solid #333}
+#commentForm{display:flex;gap:7px;padding-top:10px}
+#commentForm input{flex:1;min-width:0;background:#252525;color:white;border:0;border-radius:20px;padding:12px}
+.empty{text-align:center;padding:40px 20px;color:#aaa}
+#status{position:fixed;z-index:80;top:75px;left:10px;right:10px;text-align:center;background:#263b32;padding:12px;border-radius:10px;display:none}
+@media(min-width:700px){
+.reel{max-width:520px;margin:auto}
+.top{max-width:520px;margin:auto}
+.bottom{max-width:520px;left:50%;transform:translateX(-50%)}
 }
 </style>
 </head>
-
 <body>
 
-<header>
-<a href="./index.html" class="brand">
-<div class="logo">MP</div>
-<div class="brand-name">MP book</div>
-</a>
-<b style="color:#f5c85b">🎬 Reels</b>
-<a href="./index.html">🏠 Home</a>
+<header class="top">
+<a class="brand" href="./index.html">MP</a>
+<button class="tab" data-tab="stem">STEM</button>
+<button class="tab" data-tab="community">Community</button>
+<button class="tab" data-tab="following">Following</button>
+<button class="tab active" data-tab="foryou">For You</button>
+<button class="search" id="searchBtn">⌕</button>
 </header>
 
-<main>
-
-<section class="card">
-<h3>🎬 নতুন Reel আপলোড</h3>
-
-<form id="uploadForm">
-<label class="muted">ভিডিও নির্বাচন করুন</label>
-<input id="videoFile" type="file" accept="video/*" required>
-
-<label class="muted">ভিডিওর ক্যাপশন</label>
-<textarea id="caption" rows="3" maxlength="2000"
-placeholder="তোমার ভিডিও সম্পর্কে কিছু লিখো..."></textarea>
-
-<button class="primary" id="uploadButton" type="submit">
-⬆ ভিডিও প্রকাশ করুন
-</button>
-</form>
-
-<div id="msg" class="muted"></div>
-</section>
-
-<div id="feed">
-<div class="empty">Reels লোড হচ্ছে...</div>
-</div>
-
+<div id="status"></div>
+<main id="feed">
+<div class="empty">ভিডিও লোড হচ্ছে...</div>
 </main>
 
-<footer>
-<strong style="font-size:19px">MP book</strong><br>
-অ্যাপ তৈরি করেছে<br>
-<strong>পরানপুর মো: মোরশেদ আলম</strong><br>
-Developed by Poranpur Md. Morshed Alam
-</footer>
+<div id="uploadPanel" class="hidden">
+<div style="display:flex;justify-content:space-between">
+<h3 style="margin:0;color:#f5c85b">🎬 নতুন Reel</h3>
+<button id="closeUpload" style="background:none;font-size:23px">✕</button>
+</div>
+<form id="uploadForm">
+<input id="videoFile" type="file" accept="video/*" required>
+<textarea id="caption" rows="3" maxlength="2000" placeholder="ভিডিওর ক্যাপশন লিখুন..."></textarea>
+<button class="primary" id="uploadButton" style="width:100%">⬆ ভিডিও প্রকাশ করুন</button>
+</form>
+<p id="uploadMsg" style="color:#ccc;font-size:13px"></p>
+</div>
+
+<div id="commentsPanel">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h3>💬 Comments</h3>
+<button id="closeComments" style="background:none;font-size:24px">✕</button>
+</div>
+<div id="commentList"></div>
+<form id="commentForm">
+<input id="commentText" placeholder="মন্তব্য লিখুন..." required maxlength="2000">
+<button class="primary">Send</button>
+</form>
+</div>
+
+<nav class="bottom">
+<a href="./index.html"><span class="ico">⌂</span>Home</a>
+<a href="./index.html"><span class="ico">♧</span>Friends</a>
+<button id="openUpload"><span class="upload-plus">＋</span></button>
+<a href="./index.html"><span class="ico">▢</span>Inbox</a>
+<a href="./index.html"><span class="ico">♙</span>Profile</a>
+</nav>
 
 <script type="module">
-
-import{createClient}from
-"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import{createClient}from"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const sb=createClient(
 "https://pdypshgbihrqntvlkhui.supabase.co",
 "sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO"
 );
-
 const $=id=>document.getElementById(id);
-
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 
 let user=null;
+let currentTab="foryou";
+let currentCommentPost=null;
+let reels=[];
+let observer=null;
+let followingIds=[];
+let activeVideos=new Set();
 let loading=false;
+let searchTerm="";
 
-function showMessage(text,error=false){
-$("msg").textContent=text;
-$("msg").className=error?"status error":"status";
+function message(t){
+$("status").textContent=t;
+$("status").style.display="block";
+setTimeout(()=>$("status").style.display="none",3000);
+}
+
+function savedIds(){
+try{return JSON.parse(localStorage.getItem("mpbook_saved_reels")||"[]")}
+catch{return []}
+}
+function saveIds(ids){
+localStorage.setItem("mpbook_saved_reels",JSON.stringify(ids));
 }
 
 async function init(){
-
 const {data,error}=await sb.auth.getSession();
-
 if(error)throw error;
-
 user=data.session?.user;
-
 if(!user){
-$("uploadForm").classList.add("hidden");
-$("feed").innerHTML=`
-<div class="card empty">
-<h3>MP book Reels</h3>
-ভিডিও দেখতে ও আপলোড করতে আগে Login করুন।<br><br>
-<a href="./index.html" style="color:#f5c85b">Login করুন →</a>
+$("feed").innerHTML=`<div class="empty">
+<h2>MP book Reels</h2>
+ভিডিও দেখতে Login করুন।<br><br>
+<a style="color:#f5c85b" href="./index.html">Login করুন →</a>
 </div>`;
+$("openUpload").disabled=true;
 return;
 }
-
 await loadReels();
+}
 
+async function loadFollowing(){
+followingIds=[];
+const r=await sb.from("follows")
+.select("following_id")
+.eq("follower_id",user.id);
+if(!r.error)followingIds=(r.data||[]).map(x=>x.following_id);
+else console.warn("Following list:",r.error.message);
 }
 
 async function loadReels(){
-
+if(loading)return;
+loading=true;
 $("feed").innerHTML='<div class="empty">ভিডিও লোড হচ্ছে...</div>';
+try{
+if(currentTab==="following")await loadFollowing();
 
-let {data:posts,error}=await sb
-.from("posts")
+let q=sb.from("posts")
 .select("*")
 .eq("media_type","video")
 .not("media_url","is",null)
 .order("created_at",{ascending:false})
-.limit(60);
+.limit(100);
 
-if(error){
-$("feed").innerHTML=`<div class="card">${esc(error.message)}</div>`;
-return;
+if(currentTab==="stem")q=q.ilike("content","%STEM%");
+if(searchTerm)q=q.ilike("content","%"+searchTerm+"%");
+
+const {data:posts,error}=await q;
+if(error)throw error;
+
+let list=posts||[];
+if(currentTab==="following"){
+list=list.filter(p=>followingIds.includes(p.user_id));
 }
 
-if(!posts?.length){
-$("feed").innerHTML=`
-<div class="card empty">
-🎬 এখনো কোনো Reel নেই।<br>
-প্রথম Reel ভিডিওটি আপলোড করুন।
+if(!list.length){
+$("feed").innerHTML=`<div class="empty">
+<h2>🎬 MP book Reels</h2>
+${currentTab==="following"?"Following করা কারো ভিডিও পাওয়া যায়নি।":
+currentTab==="stem"?"STEM ভিডিও পাওয়া যায়নি।":"এখনো কোনো Reel নেই।"}
 </div>`;
 return;
 }
 
-let ids=[...new Set(posts.map(p=>p.user_id))];
-
-let {data:profiles,error:profileError}=await sb
-.from("profiles")
+const ids=[...new Set(list.map(p=>p.user_id))];
+const {data:profiles,error:pe}=await sb.from("profiles")
 .select("id,full_name,username,avatar_url")
 .in("id",ids);
+if(pe)throw pe;
 
-if(profileError){
-$("feed").innerHTML=`<div class="card">${esc(profileError.message)}</div>`;
-return;
-}
+const profileMap=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
+const postIds=list.map(p=>p.id);
 
-let profileMap=Object.fromEntries(
-(profiles||[]).map(p=>[p.id,p])
-);
+const [likeResult,commentResult]=await Promise.all([
+sb.from("likes").select("post_id,user_id").in("post_id",postIds),
+sb.from("comments").select("post_id").in("post_id",postIds)
+]);
 
-let {data:likes,error:likeError}=await sb
-.from("likes")
-.select("post_id")
-.eq("user_id",user.id)
-.in("post_id",posts.map(p=>p.id));
+const likes=likeResult.error?[]:(likeResult.data||[]);
+const comments=commentResult.error?[]:(commentResult.data||[]);
+const bookmarks=savedIds();
 
-if(likeError){
-$("feed").innerHTML=`<div class="card">${esc(likeError.message)}</div>`;
-return;
-}
-
-let liked=new Set((likes||[]).map(x=>String(x.post_id)));
-
-$("feed").innerHTML=posts.map(p=>{
-
-let profile=profileMap[p.user_id]||{};
-let isLiked=liked.has(String(p.id));
+reels=list;
+$("feed").innerHTML=list.map(p=>{
+const profile=profileMap[p.user_id]||{};
+const count=likes.filter(x=>String(x.post_id)===String(p.id)).length;
+const liked=likes.some(x=>String(x.post_id)===String(p.id)&&x.user_id===user.id);
+const saved=bookmarks.includes(String(p.id));
+const cc=comments.filter(x=>String(x.post_id)===String(p.id)).length;
 
 return `
-<article class="reel" id="reel-${esc(p.id)}">
-
-<div class="video-box">
-<video
-src="${esc(p.media_url)}"
-controls
-playsinline
-preload="metadata"
-loop>
-আপনার ব্রাউজার ভিডিও চালাতে পারছে না।
-</video>
-</div>
-
-<div class="reel-info">
-
-<div class="profile">
-<div class="avatar">
-${profile.avatar_url
-?`<img src="${esc(profile.avatar_url)}" alt="">`
-:"MP"}
-</div>
-
-<div>
-<div class="username">
-${esc(profile.full_name||"MP book User")}
-</div>
-<div class="muted">
-${profile.username?"@"+esc(profile.username):"MP book"}
-</div>
-</div>
-</div>
-
+<article class="reel" id="reel-${esc(p.id)}" data-reel="${esc(p.id)}">
+<video src="${esc(p.media_url)}" playsinline loop preload="metadata"></video>
+<div class="overlay"></div>
+<button class="fullscreen" data-fullscreen="${esc(p.id)}">⛶ Full screen</button>
+<div class="info">
+<div class="username">@${esc(profile.username||profile.full_name||"MP book User")}</div>
 <div class="caption">${esc(p.content||"")}</div>
-
-<div class="muted">
-${new Date(p.created_at).toLocaleString()}
+<div class="music">♫ Original sound - MP book</div>
 </div>
-
 <div class="actions">
-<button class="like-btn ${isLiked?"liked":""}"
-data-like="${esc(p.id)}">
-${isLiked?"♥ Liked":"♡ Like"}
+<button class="action" data-profile="${esc(p.user_id)}">
+<img class="avatar" src="${esc(profile.avatar_url||"")}" alt="">
 </button>
-
-<button data-comment-toggle="${esc(p.id)}">
-💬 Comment
+<button class="action ${liked?"liked":""}" data-like="${esc(p.id)}">
+<span class="ico">${liked?"♥":"♡"}</span><span data-like-count>${count}</span>
 </button>
-
-<button data-share="${esc(p.id)}">
-↗ Share
+<button class="action" data-comment="${esc(p.id)}">
+<span class="ico">●</span><span>${cc}</span>
+</button>
+<button class="action" data-share="${esc(p.id)}">
+<span class="ico">➦</span><span>Share</span>
+</button>
+<button class="action ${saved?"saved":""}" data-save="${esc(p.id)}">
+<span class="ico">${saved?"★":"☆"}</span><span>Save</span>
 </button>
 </div>
-
-</div>
-
-<div class="comment-box" data-comments-box="${esc(p.id)}">
-
-<div data-comment-list="${esc(p.id)}">
-<div class="muted">কমেন্ট লোড হচ্ছে...</div>
-</div>
-
-<form class="comment-form" data-comment-form="${esc(p.id)}">
-<input name="body" maxlength="2000"
-placeholder="কমেন্ট লিখুন..." required>
-<button class="primary">Send</button>
-</form>
-
-</div>
-
 </article>`;
-
 }).join("");
 
+setupAutoplay();
+}catch(e){
+$("feed").innerHTML=`<div class="empty">Reels লোড হয়নি: ${esc(e.message)}</div>`;
+}finally{loading=false;}
 }
 
-/* VIDEO UPLOAD */
+function setupAutoplay(){
+if(observer)observer.disconnect();
+activeVideos.clear();
+observer=new IntersectionObserver(entries=>{
+entries.forEach(entry=>{
+const v=entry.target.querySelector("video");
+if(!v)return;
+if(entry.isIntersecting&&entry.intersectionRatio>=0.65){
+activeVideos.add(v);
+document.querySelectorAll(".reel video").forEach(other=>{
+if(other!==v)other.pause();
+});
+v.muted=true;
+v.play().catch(()=>{});
+}else{
+activeVideos.delete(v);
+v.pause();
+}
+});
+},{threshold:[0,.65,1]});
+document.querySelectorAll(".reel").forEach(el=>observer.observe(el));
+}
+
+function likeButton(id){
+return document.querySelector(`[data-like="${CSS.escape(String(id))}"]`);
+}
+
+$("feed").addEventListener("click",async e=>{
+const like=e.target.closest("[data-like]");
+if(like){
+like.disabled=true;
+try{
+const id=like.dataset.like;
+const old=await sb.from("likes").select("id")
+.eq("post_id",id).eq("user_id",user.id).maybeSingle();
+if(old.error)throw old.error;
+const r=old.data
+?await sb.from("likes").delete().eq("id",old.data.id)
+:await sb.from("likes").insert({post_id:id,user_id:user.id});
+if(r.error)throw r.error;
+const countEl=like.querySelector("[data-like-count]");
+let count=Number(countEl?.textContent||0)+(old.data?-1:1);
+like.classList.toggle("liked",!old.data);
+like.querySelector(".ico").textContent=old.data?"♡":"♥";
+if(countEl)countEl.textContent=count;
+}catch(err){message(err.message)}
+finally{like.disabled=false}
+}
+
+const save=e.target.closest("[data-save]");
+if(save){
+const id=String(save.dataset.save);
+let ids=savedIds();
+if(ids.includes(id))ids=ids.filter(x=>x!==id);
+else ids.push(id);
+saveIds(ids);
+save.classList.toggle("saved",ids.includes(id));
+save.querySelector(".ico").textContent=ids.includes(id)?"★":"☆";
+}
+
+const comment=e.target.closest("[data-comment]");
+if(comment){
+currentCommentPost=comment.dataset.comment;
+$("commentsPanel").classList.add("show");
+await loadComments(currentCommentPost);
+}
+
+const share=e.target.closest("[data-share]");
+if(share){
+const url=location.origin+location.pathname+"#reel-"+encodeURIComponent(share.dataset.share);
+try{
+if(navigator.share)await navigator.share({title:"MP book Reel",url});
+else{await navigator.clipboard.writeText(url);message("Reel লিংক কপি হয়েছে");}
+}catch(err){if(err.name!=="AbortError")message("Share করা যায়নি");}
+}
+
+const full=e.target.closest("[data-fullscreen]");
+if(full){
+const v=document.querySelector(`#reel-${CSS.escape(full.dataset.fullscreen)} video`);
+try{
+if(v.requestFullscreen)await v.requestFullscreen();
+else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+}catch(err){message("Full screen চালু করা যায়নি")}
+}
+
+const profile=e.target.closest("[data-profile]");
+if(profile){
+location.href="./index.html";
+}
+});
+
+let lastTap=0;
+$("feed").addEventListener("touchend",e=>{
+const video=e.target.closest(".reel video");
+if(!video)return;
+const now=Date.now();
+if(now-lastTap<300){
+const reel=video.closest(".reel");
+const b=reel.querySelector("[data-like]");
+if(b&&!b.classList.contains("liked"))b.click();
+}
+lastTap=now;
+});
+
+$("feed").addEventListener("click",e=>{
+const video=e.target.closest(".reel video");
+if(video&&e.detail===1){
+if(video.paused)video.play().catch(()=>{});
+else video.pause();
+}
+});
+
+async function loadComments(id){
+$("commentList").innerHTML='<p>কমেন্ট লোড হচ্ছে...</p>';
+const r=await sb.from("comments").select("*")
+.eq("post_id",id).order("created_at",{ascending:true});
+if(r.error){$("commentList").textContent=r.error.message;return}
+const list=r.data||[];
+if(!list.length){$("commentList").innerHTML='<p>এখনো কোনো মন্তব্য নেই।</p>';return}
+const ids=[...new Set(list.map(c=>c.user_id))];
+const p=await sb.from("profiles").select("id,full_name").in("id",ids);
+const names=Object.fromEntries((p.data||[]).map(x=>[x.id,x.full_name]));
+$("commentList").innerHTML=list.map(c=>`
+<div class="comment">
+<b style="color:#f5c85b">${esc(names[c.user_id]||"User")}</b>
+<div>${esc(c.content||"")}</div>
+<small style="color:#aaa">${new Date(c.created_at).toLocaleString()}</small>
+</div>`).join("");
+}
+
+$("commentForm").onsubmit=async e=>{
+e.preventDefault();
+const body=$("commentText").value.trim();
+if(!body||!currentCommentPost)return;
+const b=e.submitter;b.disabled=true;
+try{
+const r=await sb.from("comments").insert({
+post_id:currentCommentPost,user_id:user.id,content:body
+});
+if(r.error)throw r.error;
+$("commentText").value="";
+await loadComments(currentCommentPost);
+}catch(err){message(err.message)}
+finally{b.disabled=false}
+};
+
+$("closeComments").onclick=()=>$("commentsPanel").classList.remove("show");
+
+$("openUpload").onclick=()=>{
+if(!user){message("আগে Login করুন");return}
+$("uploadPanel").classList.remove("hidden");
+};
+$("closeUpload").onclick=()=>$("uploadPanel").classList.add("hidden");
 
 $("uploadForm").onsubmit=async e=>{
-
 e.preventDefault();
+if(!user)return;
+const file=$("videoFile").files[0];
+if(!file)return;
+if(!file.type.startsWith("video/"))return message("ভিডিও ফাইল নির্বাচন করুন");
+if(file.size>100*1024*1024)return message("সর্বোচ্চ ১০০ MB ভিডিও আপলোড করা যাবে");
 
-if(loading)return;
-
-let file=$("videoFile").files[0];
-
-if(!file)return showMessage("ভিডিও নির্বাচন করুন",true);
-
-if(!file.type.startsWith("video/"))
-return showMessage("সঠিক ভিডিও ফাইল নির্বাচন করুন",true);
-
-if(file.size>100*1024*1024)
-return showMessage("ভিডিও সর্বোচ্চ ১০০ MB হতে পারবে",true);
-
-loading=true;
-$("uploadButton").disabled=true;
-
+const button=$("uploadButton");
+button.disabled=true;
+$("uploadMsg").textContent="ভিডিও আপলোড হচ্ছে...";
 try{
-
-showMessage("ভিডিও আপলোড হচ্ছে...");
-
-let ext=(file.name.split(".").pop()||"mp4")
-.replace(/[^a-z0-9]/gi,"");
-
-let path=`${user.id}/reels/${crypto.randomUUID()}.${ext}`;
-
-let up=await sb.storage
-.from("mpbook-media")
-.upload(path,file,{contentType:file.type});
-
+const ext=(file.name.split(".").pop()||"mp4").replace(/[^a-z0-9]/gi,"");
+const path=`${user.id}/reels/${crypto.randomUUID()}.${ext}`;
+const up=await sb.storage.from("mpbook-media").upload(path,file,{contentType:file.type});
 if(up.error)throw up.error;
-
-let url=sb.storage
-.from("mpbook-media")
-.getPublicUrl(path).data.publicUrl;
-
-let post=await sb.from("posts").insert({
+const url=sb.storage.from("mpbook-media").getPublicUrl(path).data.publicUrl;
+const post=await sb.from("posts").insert({
 user_id:user.id,
 content:$("caption").value.trim(),
 media_url:url,
 media_type:"video"
 });
-
 if(post.error)throw post.error;
-
 $("uploadForm").reset();
-
-showMessage("আপনার Reel সফলভাবে প্রকাশ হয়েছে!");
-
+$("uploadMsg").textContent="🎉 Reel সফলভাবে প্রকাশ হয়েছে!";
+$("uploadPanel").classList.add("hidden");
+currentTab="foryou";
+setTabStyle();
 await loadReels();
-
 }catch(err){
-
-showMessage(err.message,true);
-
-}finally{
-
-loading=false;
-$("uploadButton").disabled=false;
-
-}
-
+$("uploadMsg").textContent="সমস্যা: "+err.message;
+}finally{button.disabled=false}
 };
 
-/* LIKE / COMMENT / SHARE */
+function setTabStyle(){
+document.querySelectorAll("[data-tab]").forEach(b=>
+b.classList.toggle("active",b.dataset.tab===currentTab));
+}
 
-$("feed").addEventListener("click",async e=>{
-
-let like=e.target.closest("[data-like]");
-
-if(like){
-
-like.disabled=true;
-
-try{
-
-let id=like.dataset.like;
-
-let old=await sb.from("likes")
-.select("id")
-.eq("post_id",id)
-.eq("user_id",user.id)
-.maybeSingle();
-
-if(old.error)throw old.error;
-
-let result=old.data
-?await sb.from("likes").delete().eq("id",old.data.id)
-:await sb.from("likes").insert({
-post_id:id,
-user_id:user.id
+document.querySelectorAll("[data-tab]").forEach(b=>{
+b.onclick=async()=>{
+currentTab=b.dataset.tab;
+searchTerm="";
+setTabStyle();
+await loadReels();
+};
 });
 
-if(result.error)throw result.error;
-
-like.classList.toggle("liked",!old.data);
-like.textContent=old.data?"♡ Like":"♥ Liked";
-
-}catch(err){
-
-alert(err.message);
-
-}finally{
-
-like.disabled=false;
-
-}
-
-}
-
-let toggle=e.target.closest("[data-comment-toggle]");
-
-if(toggle){
-
-let id=toggle.dataset.commentToggle;
-
-let box=document.querySelector(
-`[data-comments-box="${CSS.escape(id)}"]`
-);
-
-box.classList.toggle("show");
-
-if(box.classList.contains("show"))
-await loadComments(id);
-
-}
-
-let share=e.target.closest("[data-share]");
-
-if(share){
-
-let id=share.dataset.share;
-
-let url=location.origin+
-location.pathname+"#reel-"+encodeURIComponent(id);
-
-try{
-
-if(navigator.share){
-
-await navigator.share({
-title:"MP book Reel",
-text:"MP book-এ এই Reel দেখুন",
-url
-});
-
-}else{
-
-await navigator.clipboard.writeText(url);
-alert("Reel লিংক কপি হয়েছে!");
-
-}
-
-}catch(err){
-
-if(err.name!=="AbortError")
-alert("Share করা যায়নি");
-
-}
-
-}
-
-});
-
-/* LOAD COMMENTS */
-
-async function loadComments(id){
-
-let el=document.querySelector(
-`[data-comment-list="${CSS.escape(id)}"]`
-);
-
-if(!el)return;
-
-let result=await sb.from("comments")
-.select("*")
-.eq("post_id",id)
-.order("created_at",{ascending:true});
-
-if(result.error){
-el.textContent=result.error.message;
-return;
-}
-
-let comments=result.data||[];
-
-if(!comments.length){
-el.innerHTML='<p class="muted">এখনো কোনো কমেন্ট নেই।</p>';
-return;
-}
-
-let ids=[...new Set(comments.map(c=>c.user_id))];
-
-let p=await sb.from("profiles")
-.select("id,full_name")
-.in("id",ids);
-
-let names={};
-
-if(!p.error){
-names=Object.fromEntries(
-p.data.map(x=>[x.id,x.full_name])
-);
-}
-
-el.innerHTML=comments.map(c=>`
-<div class="comment-item">
-<b style="color:#f5c85b">
-${esc(names[c.user_id]||"User")}
-</b>
-<div>${esc(c.content||"")}</div>
-<div class="muted">
-${new Date(c.created_at).toLocaleString()}
-</div>
-</div>
-`).join("");
-
-}
-
-/* SEND COMMENT */
-
-$("feed").addEventListener("submit",async e=>{
-
-let form=e.target.closest("[data-comment-form]");
-
-if(!form)return;
-
-e.preventDefault();
-
-let id=form.dataset.commentForm;
-
-let body=new FormData(form).get("body");
-
-if(!body?.trim())return;
-
-let button=form.querySelector("button");
-button.disabled=true;
-
-try{
-
-let result=await sb.from("comments").insert({
-post_id:id,
-user_id:user.id,
-content:body.trim()
-});
-
-if(result.error)throw result.error;
-
-form.reset();
-
-await loadComments(id);
-
-}catch(err){
-
-alert(err.message);
-
-}finally{
-
-button.disabled=false;
-
-}
-
-});
-
-init().catch(err=>{
-
-$("feed").innerHTML=`
-<div class="card error">${esc(err.message)}</div>
-`;
-
-});
-
+$("searchBtn").onclick=()=>{
+const q=prompt("কোন ভিডিও খুঁজবেন?");
+if(q===null)return;
+searchTerm=q.trim();
+currentTab="foryou";
+setTabStyle();
+loadReels();
+};
+
+init().catch(e=>message(e.message));
 </script>
 </body>
 </html>
