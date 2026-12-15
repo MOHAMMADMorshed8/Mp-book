@@ -21,6 +21,7 @@ main{max-width:1000px;margin:16px auto;padding:0 12px}
 nav{position:sticky;top:75px;display:grid;gap:5px}
 nav a{display:block;padding:12px;border-radius:9px;text-decoration:none;color:var(--text);font-weight:bold}
 nav a:hover{background:#293c58;color:var(--gold)}
+.profile-link{cursor:pointer}.profile-link:hover{opacity:.82;color:var(--gold)}
 input,textarea{font:inherit;width:100%;padding:11px;border:1px solid #455773;border-radius:9px;margin:5px 0 10px;background:var(--panel);color:white}
 textarea{min-height:80px}
 button,.btn{border:1px solid #455773;border-radius:9px;padding:10px 14px;background:#293c58;color:var(--gold);font-weight:bold;cursor:pointer}
@@ -85,6 +86,7 @@ footer strong{color:var(--gold)}
 <a href="#" data-page="messages">💬 Messenger</a>
 <a href="#" data-page="marketing">📢 Marketing Center</a>
 <a href="#" data-page="notifications">🔔 Notifications</a>
+<a href="#" data-page="settings">⚙️ Settings</a>
 </nav></aside>
 <div>
 <section id="feedPage">
@@ -125,6 +127,14 @@ footer strong{color:var(--gold)}
 <h3>Account Settings</h3>
 <button id="logoutProfile" class="danger" style="width:100%;padding:14px">🚪 Logout</button>
 </div></section>
+
+<section id="userProfilePage" class="hidden"><div class="card">
+<button type="button" id="backFromUserProfile">← ফিরে যান</button>
+<div class="row" style="margin:16px 0;align-items:flex-start"><img id="viewAvatar" class="avatar" style="width:88px;height:88px" alt=""><div><h2 id="viewName" style="margin:4px 0"></h2><p id="viewUsername" class="muted"></p><p id="viewBio"></p></div></div>
+<h3>পোস্টসমূহ</h3><div id="viewUserPosts"></div>
+</div></section>
+
+<section id="settingsPage" class="hidden"><div class="card"><h3>⚙️ Settings</h3><p>MP book Account Settings</p><a href="/privacy.html" style="color:#f5c85b">Privacy Policy</a><button id="settingsLogout" class="danger" style="width:100%;margin-top:15px">🚪 Logout</button></div></section>
 
 <section id="friendsPage" class="hidden">
 <div class="card"><h3>মানুষ খুঁজুন</h3><input id="peopleSearch" placeholder="নাম বা username"><div id="people"></div></div>
@@ -168,7 +178,7 @@ let user=null,conversation=null,channel=null,signup=false,featuresStarted=false;
 
 function note(id,msg){$(id).textContent=msg;$(id).classList.remove("hidden");}
 function page(p){
-["feed","profile","friends","messages","marketing","notifications"].forEach(x=>$(x+"Page").classList.toggle("hidden",x!==p));
+["feed","profile","userProfile","settings","friends","messages","marketing","notifications"].forEach(x=>$(x+"Page").classList.toggle("hidden",x!==p));
 if(p==="feed")loadFeed();
 if(p==="profile")loadProfile();
 if(p==="friends")loadFriends();
@@ -250,7 +260,7 @@ const media=p.media_url
 :`<img class="postmedia" src="${esc(p.media_url)}" alt="Post">`)
 :"";
 return `<article class="card" data-post="${esc(p.id)}">
-<div class="row"><img class="avatar" src="${esc(n?.avatar_url||"")}" alt=""><b>${esc(n?.full_name||"MP book User")}</b></div>
+<div class="row"><img class="avatar profile-link" data-view-profile="${esc(p.user_id)}" src="${esc(n?.avatar_url||"")}" alt=""><b class="profile-link" data-view-profile="${esc(p.user_id)}">${esc(n?.full_name||"MP book User")}</b></div>
 <p>${esc(p.content||"")}</p>${media}
 <div class="muted">${new Date(p.created_at).toLocaleString()}</div>
 <div class="post-actions">
@@ -383,7 +393,7 @@ async function loadFriends(){
 const term=$("peopleSearch").value.trim();
 if(term){
 const r=await sb.from("profiles").select("id,full_name,username,avatar_url").or(`full_name.ilike.%${term}%,username.ilike.%${term}%`).neq("id",user.id).limit(20);
-$("people").innerHTML=r.error?esc(r.error.message):(r.data||[]).map(p=>`<div class="row card"><img class="avatar" src="${esc(p.avatar_url||"")}" alt=""><span>${esc(p.full_name||"User")}</span><button data-add="${esc(p.id)}">Add Friend</button></div>`).join("");
+$("people").innerHTML=r.error?esc(r.error.message):(r.data||[]).map(p=>`<div class="row card"><img class="avatar profile-link" data-view-profile="${esc(p.id)}" src="${esc(p.avatar_url||"")}" alt=""><span class="profile-link" data-view-profile="${esc(p.id)}">${esc(p.full_name||"User")}</span><button data-add="${esc(p.id)}">Add Friend</button></div>`).join("");
 }else $("people").innerHTML="";
 const f=await sb.from("friendships").select("*").or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
 if(f.error){$("friends").textContent=f.error.message;return;}
@@ -393,13 +403,28 @@ const id=x.requester_id===user.id?x.receiver_id:x.requester_id;
 const p=await sb.from("profiles").select("full_name,avatar_url").eq("id",id).maybeSingle();
 const name=p.data?.full_name||"User";
 if(x.status==="accepted"){
-const h=`<div class="row card"><img class="avatar" src="${esc(p.data?.avatar_url||"")}" alt=""><b>${esc(name)}</b><button data-chat="${esc(id)}">Message</button></div>`;
+const h=`<div class="row card"><img class="avatar profile-link" data-view-profile="${esc(id)}" src="${esc(p.data?.avatar_url||"")}" alt=""><b class="profile-link" data-view-profile="${esc(id)}">${esc(name)}</b><button data-chat="${esc(id)}">Message</button></div>`;
 $("friends").insertAdjacentHTML("beforeend",h);$("chatPeople").insertAdjacentHTML("beforeend",h);
 }else if(x.receiver_id===user.id&&x.status==="pending"){
 $("requests").insertAdjacentHTML("beforeend",`<div class="card">${esc(name)} <button data-accept="${esc(x.id)}">Accept</button></div>`);
 }
 }
 }
+async function openUserProfile(id){
+if(!id)return;
+if(id===user.id){page("profile");return;}
+$("viewName").textContent="লোড হচ্ছে…";$("viewUsername").textContent="";$("viewBio").textContent="";$("viewAvatar").src="";$("viewUserPosts").textContent="লোড হচ্ছে…";page("userProfile");
+const pr=await sb.from("profiles").select("id,full_name,username,bio,avatar_url").eq("id",id).maybeSingle();
+if(pr.error||!pr.data){$("viewName").textContent=pr.error?"প্রোফাইল লোড হয়নি: "+pr.error.message:"প্রোফাইল পাওয়া যায়নি";return;}
+const p=pr.data;$("viewName").textContent=p.full_name||"MP book User";$("viewUsername").textContent=p.username?"@"+p.username:"";$("viewBio").textContent=p.bio||"";$("viewAvatar").src=p.avatar_url||"";
+const posts=await sb.from("posts").select("*").eq("user_id",id).order("created_at",{ascending:false}).limit(40);
+if(posts.error){$("viewUserPosts").textContent=posts.error.message;return;}
+$("viewUserPosts").innerHTML=(posts.data||[]).map(x=>postHTML(x,p)).join("")||"এই ব্যবহারকারীর কোনো পোস্ট নেই।";
+}
+document.addEventListener("click",e=>{const target=e.target.closest("[data-view-profile]");if(target){e.preventDefault();openUserProfile(target.dataset.viewProfile);}});
+$("backFromUserProfile").onclick=()=>page("feed");
+$("settingsLogout").onclick=()=>$ ("logoutProfile").click();
+
 $("peopleSearch").oninput=()=>loadFriends();
 $("friendsPage").onclick=async e=>{
 const add=e.target.closest("[data-add]");
