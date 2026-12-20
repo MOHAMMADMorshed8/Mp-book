@@ -1,15 +1,127 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MP book Reels</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MP book Reels</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#07111e;--panel:#14263d;--line:#2a405b;--gold:#f3c65b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7fc;font:15px system-ui}.top{position:sticky;top:0;background:#0b192aee;padding:12px;z-index:2;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.brand{font-size:21px;color:var(--gold);font-weight:900}a{color:var(--gold);text-decoration:none}.wrap{max-width:680px;margin:auto;padding:12px}.reel{height:min(78vh,760px);min-height:420px;background:#101e30;border:1px solid var(--line);border-radius:18px;margin:14px 0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}.reel video{width:100%;height:100%;object-fit:contain;background:#000}.overlay{position:absolute;bottom:0;left:0;right:0;padding:18px;background:linear-gradient(transparent,#000c)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.actions button{background:var(--gold);border:0;border-radius:10px;padding:9px 12px;font-weight:bold}.muted{color:#aabbd0;font-size:13px}.user{cursor:pointer}.empty{padding:25px;text-align:center;background:var(--panel);border-radius:14px}
-</style></head><body><header class="top"><div class="brand">MP book · Reels</div><a href="./index.html">← For You / Home</a></header><main class="wrap"><div id="status" class="muted">Reels লোড হচ্ছে...</div><div id="reels"></div></main>
+:root{--bg:#07111e;--panel:#14263d;--line:#2a405b;--gold:#f3c65b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f4f7fc;font:15px system-ui}
+.top{position:sticky;top:0;background:#0b192aee;padding:12px;z-index:2;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:21px;color:var(--gold);font-weight:900}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:680px;margin:auto;padding:12px}
+.reel{height:min(78vh,760px);min-height:420px;background:#101e30;border:1px solid var(--line);border-radius:18px;margin:14px 0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.reel video{width:100%;height:100%;object-fit:contain;background:#000}
+.overlay{position:absolute;bottom:0;left:0;right:0;padding:18px;background:linear-gradient(transparent,#000c)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.actions button{background:var(--gold);border:0;border-radius:10px;padding:9px 12px;font-weight:bold}
+.muted{color:#aabbd0;font-size:13px}
+.user{cursor:pointer}
+.empty{padding:25px;text-align:center;background:var(--panel);border-radius:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">MP book · Reels</div><a href="./index.html">← For You / Home</a></header>
+<main class="wrap"><div id="status" class="muted">Reels লোড হচ্ছে...</div><div id="reels"></div></main>
 <script>
-const sb=supabase.createClient('https://pdypshgbihrqntvlkhui.supabase.co','sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO');let me=null;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-sb.auth.getSession().then(async({data})=>{me=data.session?.user||null;loadReels()});
-async function loadReels(){let{data,error}=await sb.from('posts').select('*,profiles(id,full_name,username,avatar_url)').eq('media_type','video').order('created_at',{ascending:false}).limit(50);if(error){$('status').textContent=error.message;return}let rows=data||[];$('status').textContent=rows.length?`${rows.length}টি ভিডিও`:'ভিডিও Reel পাওয়া যায়নি';$('reels').innerHTML=rows.map(p=>`<section class="reel"><video controls playsinline preload="metadata" src="${esc(p.media_url)}"></video><div class="overlay"><div class="user" onclick="openProfile('${p.user_id}')"><b>${esc(p.profiles?.full_name||p.profiles?.username||'MP book user')}</b> <span class="muted">· @${esc(p.profiles?.username||'')}</span></div><p>${esc(p.content||'')}</p><div class="actions"><button onclick="likeReel(${p.id})">♡ Like</button><button onclick="commentReel(${p.id})">Comment</button><button onclick="shareReel('${encodeURIComponent(location.origin+location.pathname+'#reel-'+p.id)}')">Share</button><button onclick="openProfile('${p.user_id}')">Profile</button></div></div></section>`).join('')||'<div class="empty">এখনো কোনো ভিডিও Reel নেই। For You থেকে ভিডিও পোস্ট করুন।</div>'}
-window.openProfile=id=>location.href='./index.html?profile='+encodeURIComponent(id);
-window.likeReel=async id=>{if(!me){alert('Like করতে Login করুন');return}let{error}=await sb.from('likes').insert({post_id:id,user_id:me.id});if(error&&!/duplicate/i.test(error.message))alert(error.message);else alert('Liked')};
-window.commentReel=async id=>{if(!me){alert('Comment করতে Login করুন');return}let body=prompt('কমেন্ট লিখুন');if(!body)return;let{error}=await sb.from('comments').insert({post_id:id,user_id:me.id,content:body});alert(error?.message||'কমেন্ট হয়েছে')};
-window.shareReel=url=>{let link=decodeURIComponent(url);if(navigator.share)navigator.share({title:'MP book Reel',url:link}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>alert('লিংক কপি হয়েছে'))};
-</script></body></html>
+const $ = id => document.getElementById(id);
+const sb = supabase.createClient(
+  'https://pdypshgbihrqntvlkhui.supabase.co',
+  'sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO'
+);
+let me = null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+async function bootReels(){
+  try {
+    const {data, error} = await sb.auth.getSession();
+    if (error) throw error;
+    me = data.session?.user || null;
+    await loadReels();
+  } catch (err) {
+    $('status').textContent = 'Reels চালু করা যায়নি: ' + (err.message || String(err));
+  }
+}
+
+async function loadReels(){
+  $('status').textContent = 'Reels লোড হচ্ছে...';
+  try {
+    const {data, error} = await sb
+      .from('posts')
+      .select('*,profiles(id,full_name,username,avatar_url)')
+      .eq('media_type','video')
+      .order('created_at',{ascending:false})
+      .limit(50);
+
+    if(error) throw error;
+    const rows = data || [];
+    $('status').textContent = rows.length ? `${rows.length}টি ভিডিও` : 'ভিডিও Reel পাওয়া যায়নি';
+
+    $('reels').innerHTML = rows.map(p => {
+      const media = p.media_url
+        ? `<video controls playsinline preload="metadata" src="${esc(p.media_url)}"></video>`
+        : '<div class="empty">ভিডিও লিংক পাওয়া যায়নি</div>';
+      return `<section class="reel" id="reel-${p.id}">
+        ${media}
+        <div class="overlay">
+          <div class="user" onclick="openProfile('${esc(p.user_id)}')">
+            <b>${esc(p.profiles?.full_name || p.profiles?.username || 'MP book user')}</b>
+            <span class="muted"> · @${esc(p.profiles?.username || '')}</span>
+          </div>
+          <p>${esc(p.content || '')}</p>
+          <div class="actions">
+            <button onclick="likeReel(${Number(p.id)})">♡ Like</button>
+            <button onclick="commentReel(${Number(p.id)})">Comment</button>
+            <button onclick="shareReel(${Number(p.id)})">Share</button>
+            <button onclick="openProfile('${esc(p.user_id)}')">Profile</button>
+          </div>
+        </div>
+      </section>`;
+    }).join('') || '<div class="empty">এখনো কোনো ভিডিও Reel নেই। For You থেকে ভিডিও পোস্ট করুন।</div>';
+  } catch(err) {
+    $('status').textContent = 'Reels লোড হয়নি: ' + (err.message || String(err));
+    $('reels').innerHTML = '<div class="empty">ডেটাবেস বা অনুমতির সমস্যা হতে পারে। উপরের error message দেখুন।</div>';
+  }
+}
+
+window.openProfile = id => {
+  location.href = './index.html?profile=' + encodeURIComponent(id);
+};
+
+window.likeReel = async id => {
+  if(!me){alert('Like করতে Login করুন');return;}
+  const {error} = await sb.from('likes').insert({post_id:id,user_id:me.id});
+  if(error && !/duplicate/i.test(error.message)) alert(error.message);
+  else alert('Liked');
+};
+
+window.commentReel = async id => {
+  if(!me){alert('Comment করতে Login করুন');return;}
+  const body = prompt('কমেন্ট লিখুন');
+  if(!body) return;
+  const {error} = await sb.from('comments').insert({post_id:id,user_id:me.id,content:body});
+  alert(error?.message || 'কমেন্ট হয়েছে');
+};
+
+window.shareReel = async id => {
+  const link = location.origin + location.pathname + '#reel-' + id;
+  if(navigator.share) {
+    try { await navigator.share({title:'MP book Reel',url:link}); }
+    catch(e) {}
+  } else if(navigator.clipboard) {
+    try { await navigator.clipboard.writeText(link); alert('লিংক কপি হয়েছে'); }
+    catch(e) { prompt('এই লিংকটি কপি করুন',link); }
+  } else {
+    prompt('এই লিংকটি কপি করুন',link);
+  }
+};
+
+bootReels();
+</script>
+</body>
+</html>
