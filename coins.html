@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MP book - Coin Balance</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg:#081321;
+  --card:#14243a;
+  --panel:#1b304b;
+  --gold:#f5c85b;
+  --text:#f4f6fb;
+  --muted:#aab8ca;
+  --green:#43d69a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:linear-gradient(145deg,#081321,#10223a);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+header{
+  padding:17px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:#101e32;
+  border-bottom:1px solid #263b55;
+}
+header a{
+  color:var(--gold);
+  text-decoration:none;
+  font-size:23px;
+}
+header h2{margin:0;font-size:19px}
+main{max-width:650px;margin:auto;padding:18px}
+.balance{
+  background:linear-gradient(135deg,#243b59,#14243a);
+  border:1px solid #9a772f;
+  border-radius:20px;
+  padding:27px 20px;
+  text-align:center;
+  box-shadow:0 10px 30px #0005;
+}
+.coin-icon{font-size:45px}
+.balance small{color:var(--muted)}
+.amount{
+  color:var(--gold);
+  font-size:38px;
+  font-weight:bold;
+  margin:12px 0;
+  overflow-wrap:anywhere;
+}
+.status{font-size:13px;color:var(--muted)}
+.cards{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:18px;
+}
+.card{
+  background:var(--card);
+  border:1px solid #263b55;
+  padding:17px;
+  border-radius:15px;
+}
+.card .emoji{font-size:27px}
+.card h3{font-size:15px;margin:9px 0 5px}
+.card p{font-size:12px;color:var(--muted);margin:0}
+.history{
+  margin-top:22px;
+  background:var(--card);
+  border:1px solid #263b55;
+  border-radius:17px;
+  padding:17px;
+}
+.history h3{margin:0 0 15px}
+.item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:13px 0;
+  border-bottom:1px solid #293c53;
+}
+.item:last-child{border:0}
+.item-title{font-size:14px}
+.item-date{font-size:11px;color:var(--muted);margin-top:5px}
+.plus{color:var(--green);font-weight:bold}
+.minus{color:#ff8d8d;font-weight:bold}
+.message{
+  text-align:center;
+  padding:25px 12px;
+  color:var(--muted);
+}
+button{
+  border:0;
+  background:var(--gold);
+  color:#171717;
+  padding:12px 20px;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.back{
+  display:block;
+  text-align:center;
+  margin-top:20px;
+  color:var(--gold);
+  text-decoration:none;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="./index.html">‹</a>
+  <h2>🪙 MP book Coin Balance</h2>
+</header>
+
+<main>
+  <section class="balance">
+    <div class="coin-icon">🪙</div>
+    <small>আপনার মোট Coin Balance</small>
+    <div class="amount" id="balance">লোড হচ্ছে...</div>
+    <div class="status" id="accountStatus">অ্যাকাউন্ট যাচাই হচ্ছে...</div>
+  </section>
+
+  <section class="cards">
+    <div class="card">
+      <div class="emoji">🏆</div>
+      <h3>Game Rewards</h3>
+      <p>গেম জিতে কয়েন আয় করুন</p>
+    </div>
+    <div class="card">
+      <div class="emoji">🏍️</div>
+      <h3>Bike Shop</h3>
+      <p>কয়েন দিয়ে বাইক কিনুন</p>
+    </div>
+    <div class="card">
+      <div class="emoji">👕</div>
+      <h3>Dress Shop</h3>
+      <p>রাইডারের পোশাক কিনুন</p>
+    </div>
+    <div class="card">
+      <div class="emoji">📜</div>
+      <h3>Transaction</h3>
+      <p>কয়েনের লেনদেন দেখুন</p>
+    </div>
+  </section>
+
+  <section class="history">
+    <h3>📜 Coin History</h3>
+    <div id="history" class="message">লেনদেন লোড হচ্ছে...</div>
+  </section>
+
+  <a class="back" href="./index.html">← MP book-এ ফিরে যান</a>
+</main>
+
+<script>
+const SUPABASE_URL = "https://pdypshgbihrqntvlkhui.supabase.co";
+const SUPABASE_KEY = "sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO";
+
+const sb = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+function formatDate(value){
+  return new Date(value).toLocaleString("bn-BD",{
+    dateStyle:"medium",
+    timeStyle:"short"
+  });
+}
+
+async function loadCoins(){
+  $("balance").textContent = "লোড হচ্ছে...";
+  $("history").textContent = "লেনদেন লোড হচ্ছে...";
+
+  const {data:{session},error:authError} =
+    await sb.auth.getSession();
+
+  if(authError || !session){
+    $("balance").textContent = "লগইন প্রয়োজন";
+    $("accountStatus").textContent =
+      "প্রথমে MP book-এ লগইন করুন।";
+    $("history").innerHTML =
+      '<div class="message">কয়েন দেখতে লগইন করুন।<br><br><button onclick="location.href=\'./index.html\'">Login</button></div>';
+    return;
+  }
+
+  const user = session.user;
+  $("accountStatus").textContent =
+    "অ্যাকাউন্ট: " + (user.email || "MP book User");
+
+  const {data:wallet,error:walletError} = await sb
+    .from("coin_wallets")
+    .select("balance")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(walletError){
+    $("balance").textContent = "লোড হয়নি";
+    $("accountStatus").textContent =
+      "Wallet error: " + walletError.message;
+    return;
+  }
+
+  $("balance").textContent =
+    Number(wallet?.balance || 0).toLocaleString("en-US") +
+    " Coins";
+
+  const {data:transactions,error:historyError} = await sb
+    .from("coin_transactions")
+    .select("id,amount,transaction_type,description,created_at")
+    .eq("user_id",user.id)
+    .order("created_at",{ascending:false})
+    .limit(50);
+
+  if(historyError){
+    $("history").textContent =
+      "History error: " + historyError.message;
+    return;
+  }
+
+  if(!transactions || transactions.length===0){
+    $("history").innerHTML =
+      '<div class="message">এখনো কোনো Coin Transaction নেই।<br>গেম জিতে কয়েন আয় শুরু করুন!</div>';
+    return;
+  }
+
+  $("history").innerHTML = transactions.map(item=>{
+    const positive = Number(item.amount)>0;
+    const amount = Math.abs(Number(item.amount));
+    const title = item.description ||
+      item.transaction_type || "Coin Transaction";
+
+    return `
+      <div class="item">
+        <div>
+          <div class="item-title">${escapeHTML(title)}</div>
+          <div class="item-date">${formatDate(item.created_at)}</div>
+        </div>
+        <div class="${positive?'plus':'minus'}">
+          ${positive?'+':'-'}${amount.toLocaleString("en-US")} 🪙
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+loadCoins();
+
+sb.auth.onAuthStateChange(()=>{
+  setTimeout(loadCoins,300);
+});
+</script>
+</body>
+</html>
