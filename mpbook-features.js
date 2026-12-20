@@ -1,7 +1,4 @@
 
-/* MP book Features Module
-   Profile Presence + Privacy + Marketing Center
-*/
 export function initMPBookFeatures(sb, user) {
   if (!sb || !user || document.getElementById("mpbook-features-ready")) return;
 
