@@ -1,4 +1,4 @@
-// MP book Messenger Audio + Video Calls (WebRTC + Supabase Realtime signaling)
+
 export function initMPBookVoiceCalls(sb,user){
  if(!sb||!user||document.getElementById('mpbook-call-ready'))return;
  const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
