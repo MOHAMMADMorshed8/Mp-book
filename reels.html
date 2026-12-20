@@ -24,101 +24,205 @@ a{color:var(--gold);text-decoration:none}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">MP book · Reels</div><a href="./index.html">← For You / Home</a></header>
-<main class="wrap"><div id="status" class="muted">Reels লোড হচ্ছে...</div><div id="reels"></div></main>
+<header class="top">
+<div class="brand">MP book · Reels</div>
+<a href="./index.html">← For You / Home</a>
+</header>
+
+<main class="wrap">
+<div id="status" class="muted">Reels লোড হচ্ছে...</div>
+<div id="reels"></div>
+</main>
+
 <script>
 const $ = id => document.getElementById(id);
+
 const sb = supabase.createClient(
-  'https://pdypshgbihrqntvlkhui.supabase.co',
-  'sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO'
+'https://pdypshgbihrqntvlkhui.supabase.co',
+'sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO'
 );
+
 let me = null;
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
 }[c]));
 
 async function bootReels(){
-  try {
-    const {data, error} = await sb.auth.getSession();
-    if (error) throw error;
-    me = data.session?.user || null;
-    await loadReels();
-  } catch (err) {
-    $('status').textContent = 'Reels চালু করা যায়নি: ' + (err.message || String(err));
-  }
+try{
+const {data,error} = await sb.auth.getSession();
+if(error) throw error;
+
+me = data.session?.user || null;
+await loadReels();
+
+}catch(err){
+$('status').textContent =
+'Reels চালু করা যায়নি: '+(err.message || String(err));
+}
 }
 
 async function loadReels(){
-  $('status').textContent = 'Reels লোড হচ্ছে...';
-  try {
-    const {data, error} = await sb
-      .from('posts')
-      .select('*,profiles(id,full_name,username,avatar_url)')
-      .eq('media_type','video')
-      .order('created_at',{ascending:false})
-      .limit(50);
 
-    if(error) throw error;
-    const rows = data || [];
-    $('status').textContent = rows.length ? `${rows.length}টি ভিডিও` : 'ভিডিও Reel পাওয়া যায়নি';
+$('status').textContent='Reels লোড হচ্ছে...';
+$('reels').innerHTML='';
 
-    $('reels').innerHTML = rows.map(p => {
-      const media = p.media_url
-        ? `<video controls playsinline preload="metadata" src="${esc(p.media_url)}"></video>`
-        : '<div class="empty">ভিডিও লিংক পাওয়া যায়নি</div>';
-      return `<section class="reel" id="reel-${p.id}">
-        ${media}
-        <div class="overlay">
-          <div class="user" onclick="openProfile('${esc(p.user_id)}')">
-            <b>${esc(p.profiles?.full_name || p.profiles?.username || 'MP book user')}</b>
-            <span class="muted"> · @${esc(p.profiles?.username || '')}</span>
-          </div>
-          <p>${esc(p.content || '')}</p>
-          <div class="actions">
-            <button onclick="likeReel(${Number(p.id)})">♡ Like</button>
-            <button onclick="commentReel(${Number(p.id)})">Comment</button>
-            <button onclick="shareReel(${Number(p.id)})">Share</button>
-            <button onclick="openProfile('${esc(p.user_id)}')">Profile</button>
-          </div>
-        </div>
-      </section>`;
-    }).join('') || '<div class="empty">এখনো কোনো ভিডিও Reel নেই। For You থেকে ভিডিও পোস্ট করুন।</div>';
-  } catch(err) {
-    $('status').textContent = 'Reels লোড হয়নি: ' + (err.message || String(err));
-    $('reels').innerHTML = '<div class="empty">ডেটাবেস বা অনুমতির সমস্যা হতে পারে। উপরের error message দেখুন।</div>';
-  }
+try{
+
+// প্রথমে শুধু posts টেবিল থেকে ভিডিও আনা হচ্ছে
+const {data,error} = await sb
+.from('posts')
+.select('*')
+.eq('media_type','video')
+.order('created_at',{ascending:false})
+.limit(50);
+
+if(error) throw error;
+
+const rows=data || [];
+const userIds=[...new Set(rows.map(p=>p.user_id).filter(Boolean))];
+
+let profileMap={};
+
+// profiles আলাদাভাবে লোড করা হচ্ছে
+if(userIds.length){
+
+const {data:profiles,error:profileError}=await sb
+.from('profiles')
+.select('id,full_name,username,avatar_url')
+.in('id',userIds);
+
+if(!profileError){
+(profiles || []).forEach(profile=>{
+profileMap[profile.id]=profile;
+});
+}else{
+console.warn('Profile lookup:',profileError.message);
+}
 }
 
-window.openProfile = id => {
-  location.href = './index.html?profile=' + encodeURIComponent(id);
+$('status').textContent=rows.length
+? rows.length+'টি ভিডিও'
+: 'ভিডিও Reel পাওয়া যায়নি';
+
+$('reels').innerHTML=rows.map(p=>{
+
+const profile=profileMap[p.user_id] || {};
+
+const media=p.media_url
+? `<video controls playsinline preload="metadata" src="${esc(p.media_url)}"></video>`
+: '<div class="empty">ভিডিও লিংক পাওয়া যায়নি</div>';
+
+const postId=Number(p.id);
+
+return `
+<section class="reel" id="reel-${postId}">
+${media}
+
+<div class="overlay">
+
+<div class="user" onclick="openProfile('${esc(p.user_id || '')}')">
+<b>${esc(profile.full_name || profile.username || 'MP book user')}</b>
+<span class="muted">@${esc(profile.username || '')}</span>
+</div>
+
+<p>${esc(p.content || '')}</p>
+
+<div class="actions">
+<button onclick="likeReel(${postId})">♡ Like</button>
+<button onclick="commentReel(${postId})">Comment</button>
+<button onclick="shareReel(${postId})">Share</button>
+<button onclick="openProfile('${esc(p.user_id || '')}')">Profile</button>
+</div>
+
+</div>
+</section>
+`;
+
+}).join('') || '<div class="empty">এখনো কোনো ভিডিও Reel নেই। For You থেকে ভিডিও পোস্ট করুন।</div>';
+
+}catch(err){
+
+$('status').textContent=
+'Reels লোড হয়নি: '+(err.message || String(err));
+
+$('reels').innerHTML=
+'<div class="empty">ডেটাবেস বা অনুমতির সমস্যা হতে পারে।</div>';
+
+}
+}
+
+window.openProfile=id=>{
+if(!id){
+alert('ব্যবহারকারীর ID পাওয়া যায়নি');
+return;
+}
+location.href='./index.html?profile='+encodeURIComponent(id);
 };
 
-window.likeReel = async id => {
-  if(!me){alert('Like করতে Login করুন');return;}
-  const {error} = await sb.from('likes').insert({post_id:id,user_id:me.id});
-  if(error && !/duplicate/i.test(error.message)) alert(error.message);
-  else alert('Liked');
+window.likeReel=async id=>{
+
+if(!me){
+alert('Like করতে Login করুন');
+return;
+}
+
+const {error}=await sb.from('likes').insert({
+post_id:id,
+user_id:me.id
+});
+
+if(error && !/duplicate/i.test(error.message)){
+alert(error.message);
+}else{
+alert('Liked');
+}
 };
 
-window.commentReel = async id => {
-  if(!me){alert('Comment করতে Login করুন');return;}
-  const body = prompt('কমেন্ট লিখুন');
-  if(!body) return;
-  const {error} = await sb.from('comments').insert({post_id:id,user_id:me.id,content:body});
-  alert(error?.message || 'কমেন্ট হয়েছে');
+window.commentReel=async id=>{
+
+if(!me){
+alert('Comment করতে Login করুন');
+return;
+}
+
+const body=prompt('কমেন্ট লিখুন');
+if(!body) return;
+
+const {error}=await sb.from('comments').insert({
+post_id:id,
+user_id:me.id,
+content:body
+});
+
+alert(error?.message || 'কমেন্ট হয়েছে');
 };
 
-window.shareReel = async id => {
-  const link = location.origin + location.pathname + '#reel-' + id;
-  if(navigator.share) {
-    try { await navigator.share({title:'MP book Reel',url:link}); }
-    catch(e) {}
-  } else if(navigator.clipboard) {
-    try { await navigator.clipboard.writeText(link); alert('লিংক কপি হয়েছে'); }
-    catch(e) { prompt('এই লিংকটি কপি করুন',link); }
-  } else {
-    prompt('এই লিংকটি কপি করুন',link);
-  }
+window.shareReel=async id=>{
+
+const link=location.origin+location.pathname+'#reel-'+id;
+
+if(navigator.share){
+try{
+await navigator.share({
+title:'MP book Reel',
+url:link
+});
+}catch(e){}
+}else if(navigator.clipboard){
+try{
+await navigator.clipboard.writeText(link);
+alert('লিংক কপি হয়েছে');
+}catch(e){
+prompt('এই লিংকটি কপি করুন',link);
+}
+}else{
+prompt('এই লিংকটি কপি করুন',link);
+}
 };
 
 bootReels();
