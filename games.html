@@ -1,1 +1,364 @@
 
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111f">
+<title>MP book | Racing 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111f;color:#edf2fa;font-family:Arial,sans-serif}
+header{padding:15px;background:#101c30;border-bottom:1px solid #f5c85b;display:flex;justify-content:space-between}
+.logo{color:#f5c85b;font-weight:bold;font-size:20px}
+a{color:#f5c85b;text-decoration:none}
+main{max-width:950px;margin:18px auto;padding:0 12px}
+.hero,.panel{background:linear-gradient(140deg,#1b304a,#101c30);border:1px solid #344763;border-radius:16px;padding:17px;margin-bottom:14px}
+.hero{border-color:#8c713b}
+h1{color:#f5c85b;font-size:32px}
+.muted{color:#a9b6c9;line-height:1.7}
+#game{height:55vh;min-height:350px;max-height:520px;background:#101c30;border-radius:13px;overflow:hidden;position:relative}
+canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+.hud span{background:#08111fdd;padding:9px;border-radius:9px;border:1px solid #80652c}
+#overlay{position:absolute;inset:0;background:#07101bdd;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px}
+#overlay.hidden{display:none}
+.dialog{background:#172943;border:1px solid #f5c85b;border-radius:16px;padding:22px;max-width:320px}
+button{border:1px solid #80652c;background:#263c58;color:#ffda7b;padding:12px 18px;border-radius:10px;font-weight:bold;font-size:16px}
+.primary{background:linear-gradient(135deg,#f5c85b,#bd8b28);color:#101827;border:0}
+.controls{display:flex;justify-content:center;gap:25px;margin-top:12px}
+.controls button{width:105px;height:60px;font-size:25px;touch-action:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#0c192a;border-radius:10px;padding:13px;text-align:center}
+.stat b{display:block;color:#f5c85b;font-size:20px;margin-top:5px}
+@media(max-width:500px){h1{font-size:26px}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">👑 MP book | Games</div>
+<a href="./index.html">← MP book</a>
+</header>
+
+<main>
+<section class="hero">
+<small style="color:#f5c85b">MP BOOK ARCADE</small>
+<h1>🏍️ MP Racing 3D</h1>
+<p class="muted">
+ইঞ্জিন চালু করুন! সামনে আসা গাড়ি এড়িয়ে বাইক চালান।
+সর্বোচ্চ স্কোর করে নিজের রেকর্ড ভাঙুন।
+</p>
+</section>
+
+<section class="panel">
+<div id="game">
+<div class="hud">
+<span>🏁 Score: <b id="score">0</b></span>
+<span>🏆 Best: <b id="best">0</b></span>
+</div>
+<div id="overlay">
+<div class="dialog">
+<div style="font-size:45px">🏍️</div>
+<h2 style="color:#f5c85b">MP Racing 3D</h2>
+<p class="muted">রেসিং শুরু করতে নিচের বাটনে চাপ দিন।</p>
+<button class="primary" id="start">▶ গেম শুরু</button>
+</div>
+</div>
+</div>
+
+<div class="controls">
+<button id="left">⬅️</button>
+<button id="right">➡️</button>
+</div>
+<p class="muted" style="text-align:center">
+মোবাইলে বাটন চাপুন। কম্পিউটারে ← → ব্যবহার করুন।
+</p>
+</section>
+
+<section class="panel">
+<h3 style="color:#f5c85b">🏆 Racing Statistics</h3>
+<div class="stats">
+<div class="stat">Score<b id="score2">0</b></div>
+<div class="stat">Best Score<b id="best2">0</b></div>
+<div class="stat">Speed<b id="speed">0</b></div>
+</div>
+</section>
+</main>
+
+<script type="module">
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+const $=id=>document.getElementById(id);
+const host=$("game");
+
+let best=Number(localStorage.getItem("mp-racing-best")||0);
+let score=0;
+let speed=25;
+let lane=1;
+let running=false;
+let last=0;
+let spawnTimer=0;
+let obstacles=[];
+
+$("best").textContent=$("best2").textContent=best;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91b5d0);
+scene.fog=new THREE.Fog(0x91b5d0,35,120);
+
+const camera=new THREE.PerspectiveCamera(60,1,.1,200);
+camera.position.set(0,5,10);
+camera.lookAt(0,0,-7);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+host.prepend(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x405060,2));
+
+const light=new THREE.DirectionalLight(0xffffff,2);
+light.position.set(-5,12,8);
+light.castShadow=true;
+scene.add(light);
+
+const material=c=>new THREE.MeshStandardMaterial({color:c});
+
+const road=new THREE.Mesh(
+new THREE.PlaneGeometry(12,160),
+material(0x252c37)
+);
+road.rotation.x=-Math.PI/2;
+road.position.z=-60;
+road.receiveShadow=true;
+scene.add(road);
+
+const grass=new THREE.Mesh(
+new THREE.PlaneGeometry(180,180),
+material(0x28543b)
+);
+grass.rotation.x=-Math.PI/2;
+grass.position.set(0,-.06,-60);
+scene.add(grass);
+
+for(const x of [-6,6]){
+const edge=new THREE.Mesh(
+new THREE.BoxGeometry(.18,.08,160),
+material(0xf5c85b)
+);
+edge.position.set(x,.03,-60);
+scene.add(edge);
+}
+
+const marks=[];
+for(let z=8;z>-145;z-=7){
+for(const x of [-2,2]){
+const m=new THREE.Mesh(
+new THREE.BoxGeometry(.12,.04,3),
+material(0xffffff)
+);
+m.position.set(x,.04,z);
+scene.add(m);
+marks.push(m);
+}
+}
+
+/* MOTORBIKE */
+const bike=new THREE.Group();
+scene.add(bike);
+bike.position.set(0,0,3);
+
+function box(parent,w,h,d,color,x,y,z){
+const m=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),
+material(color)
+);
+m.position.set(x,y,z);
+m.castShadow=true;
+parent.add(m);
+return m;
+}
+
+function wheel(parent,z){
+const m=new THREE.Mesh(
+new THREE.TorusGeometry(.43,.12,12,24),
+material(0x101010)
+);
+m.rotation.y=Math.PI/2;
+m.position.set(0,.48,z);
+parent.add(m);
+}
+
+wheel(bike,-.95);
+wheel(bike,1);
+
+box(bike,.42,.35,.95,0xe83232,0,1.05,0);
+box(bike,.5,.2,.55,0x111820,0,1.35,0);
+box(bike,.12,.55,.15,0xbac5d0,0,1.6,-.4);
+box(bike,.65,.08,.12,0xbac5d0,0,1.78,-.4);
+box(bike,.3,.2,.3,0xf5c85b,0,1.45,-.5);
+
+const rider=box(bike,.35,.65,.3,0x24477a,0,1.85,.1);
+rider.rotation.x=-.25;
+
+const helmet=new THREE.Mesh(
+new THREE.SphereGeometry(.23,16,12),
+material(0xf5c85b)
+);
+helmet.position.set(0,2.23,.05);
+bike.add(helmet);
+
+/* OBSTACLES */
+const lanes=[-4,0,4];
+const colors=[0xe83e35,0x4286c5,0xf0b83e,0x8c61c7];
+
+function spawn(){
+const group=new THREE.Group();
+
+const body=new THREE.Mesh(
+new THREE.BoxGeometry(1.4,1.1,2),
+material(colors[Math.floor(Math.random()*colors.length)])
+);
+body.position.y=.7;
+group.add(body);
+
+const glass=new THREE.Mesh(
+new THREE.BoxGeometry(1,.5,.9),
+material(0x142b42)
+);
+glass.position.set(0,1.45,0);
+group.add(glass);
+
+group.position.set(
+lanes[Math.floor(Math.random()*3)],
+0,-100
+);
+
+scene.add(group);
+obstacles.push(group);
+}
+
+function updateStats(){
+$("score").textContent=$("score2").textContent=score;
+$("best").textContent=$("best2").textContent=best;
+$("speed").textContent=Math.round(speed*4)+" km/h";
+}
+
+function move(d){
+if(running)lane=Math.max(0,Math.min(2,lane+d));
+}
+
+$("left").addEventListener("pointerdown",e=>{
+e.preventDefault();move(-1);
+});
+
+$("right").addEventListener("pointerdown",e=>{
+e.preventDefault();move(1);
+});
+
+addEventListener("keydown",e=>{
+if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")move(-1);
+if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")move(1);
+});
+
+function reset(){
+for(const o of obstacles)scene.remove(o);
+obstacles=[];
+score=0;
+speed=25;
+lane=1;
+spawnTimer=0;
+bike.position.x=0;
+updateStats();
+}
+
+function finish(){
+running=false;
+best=Math.max(best,score);
+localStorage.setItem("mp-racing-best",best);
+updateStats();
+
+$("overlay").innerHTML=`
+<div class="dialog">
+<h2 style="color:#f5c85b">🏁 Game Over!</h2>
+<p>আপনার স্কোর: ${score}</p>
+<button class="primary" id="restart">↻ আবার খেলুন</button>
+</div>`;
+
+$("overlay").classList.remove("hidden");
+$("restart").onclick=start;
+}
+
+function start(){
+reset();
+$("overlay").classList.add("hidden");
+running=true;
+last=performance.now();
+requestAnimationFrame(loop);
+}
+
+$("start").onclick=start;
+
+function loop(now){
+if(!running)return;
+
+const dt=Math.min((now-last)/1000,.04);
+last=now;
+
+score+=Math.floor(dt*12);
+speed=Math.min(48,25+score*.015);
+
+bike.position.x+=(lanes[lane]-bike.position.x)*Math.min(1,dt*9);
+bike.rotation.z=(bike.position.x-lanes[lane])*.035;
+
+for(const m of marks){
+m.position.z+=speed*dt;
+if(m.position.z>10)m.position.z-=154;
+}
+
+spawnTimer+=dt;
+if(spawnTimer>Math.max(.6,1.3-score/1000)){
+spawn();
+spawnTimer=0;
+}
+
+for(let i=obstacles.length-1;i>=0;i--){
+const o=obstacles[i];
+o.position.z+=speed*dt;
+
+if(
+Math.abs(o.position.z-bike.position.z)<1.5 &&
+Math.abs(o.position.x-bike.position.x)<1.1
+){
+finish();
+return;
+}
+
+if(o.position.z>12){
+scene.remove(o);
+obstacles.splice(i,1);
+}
+}
+
+updateStats();
+renderer.render(scene,camera);
+requestAnimationFrame(loop);
+}
+
+function resize(){
+const w=host.clientWidth;
+const h=host.clientHeight;
+camera.aspect=w/h;
+camera.updateProjectionMatrix();
+renderer.setSize(w,h);
+}
+
+new ResizeObserver(resize).observe(host);
+resize();
+renderer.render(scene,camera);
+</script>
+</body>
+</html>
