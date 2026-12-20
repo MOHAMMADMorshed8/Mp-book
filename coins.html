@@ -2,274 +2,496 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MP book - Coin Balance</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP book | Coin Balance & Shop</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#081321;
+:root{
+  --bg:#091321;
   --card:#14243a;
-  --panel:#1b304b;
+  --panel:#1a2e47;
   --gold:#f5c85b;
-  --text:#f4f6fb;
-  --muted:#aab8ca;
-  --green:#43d69a;
+  --gold2:#bd8b28;
+  --text:#edf3ff;
+  --muted:#9aacc4;
+  --green:#35d08a;
+  --red:#ff6877;
 }
 *{box-sizing:border-box}
 body{
   margin:0;
-  background:linear-gradient(145deg,#081321,#10223a);
+  background:linear-gradient(145deg,#07111e,#10233b);
   color:var(--text);
   font-family:Arial,sans-serif;
-  min-height:100vh;
 }
 header{
-  padding:17px;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  background:#101e32;
-  border-bottom:1px solid #263b55;
-}
-header a{
-  color:var(--gold);
-  text-decoration:none;
-  font-size:23px;
-}
-header h2{margin:0;font-size:19px}
-main{max-width:650px;margin:auto;padding:18px}
-.balance{
-  background:linear-gradient(135deg,#243b59,#14243a);
-  border:1px solid #9a772f;
-  border-radius:20px;
-  padding:27px 20px;
-  text-align:center;
-  box-shadow:0 10px 30px #0005;
-}
-.coin-icon{font-size:45px}
-.balance small{color:var(--muted)}
-.amount{
-  color:var(--gold);
-  font-size:38px;
-  font-weight:bold;
-  margin:12px 0;
-  overflow-wrap:anywhere;
-}
-.status{font-size:13px;color:var(--muted)}
-.cards{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-  margin-top:18px;
-}
-.card{
-  background:var(--card);
-  border:1px solid #263b55;
-  padding:17px;
-  border-radius:15px;
-}
-.card .emoji{font-size:27px}
-.card h3{font-size:15px;margin:9px 0 5px}
-.card p{font-size:12px;color:var(--muted);margin:0}
-.history{
-  margin-top:22px;
-  background:var(--card);
-  border:1px solid #263b55;
-  border-radius:17px;
-  padding:17px;
-}
-.history h3{margin:0 0 15px}
-.item{
+  background:#101e31;
+  border-bottom:1px solid #34445a;
+  padding:15px;
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:10px;
-  padding:13px 0;
-  border-bottom:1px solid #293c53;
+  flex-wrap:wrap;
 }
-.item:last-child{border:0}
-.item-title{font-size:14px}
-.item-date{font-size:11px;color:var(--muted);margin-top:5px}
-.plus{color:var(--green);font-weight:bold}
-.minus{color:#ff8d8d;font-weight:bold}
-.message{
-  text-align:center;
-  padding:25px 12px;
-  color:var(--muted);
-}
-button{
-  border:0;
-  background:var(--gold);
-  color:#171717;
-  padding:12px 20px;
+.brand{font-size:21px;font-weight:bold;color:var(--gold)}
+.back{
+  color:var(--gold);
+  text-decoration:none;
+  border:1px solid var(--gold2);
+  padding:9px 13px;
   border-radius:10px;
+}
+.container{max-width:1050px;margin:auto;padding:18px}
+.balance-card{
+  background:linear-gradient(130deg,#493817,#172a43 75%);
+  border:1px solid var(--gold2);
+  border-radius:18px;
+  padding:22px;
+  text-align:center;
+  margin-bottom:18px;
+}
+.balance-card .label{color:#e8d29a}
+.balance{
+  color:var(--gold);
+  font-size:38px;
+  font-weight:bold;
+  margin:10px;
+}
+.tabs{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin:18px 0;
+}
+.tab{
+  background:var(--card);
+  color:var(--text);
+  border:1px solid #34465e;
+  border-radius:11px;
+  padding:12px 5px;
   font-weight:bold;
   cursor:pointer;
 }
-.back{
-  display:block;
-  text-align:center;
-  margin-top:20px;
+.tab.active{
+  background:linear-gradient(135deg,#a97820,#f0c75a);
+  color:#17120a;
+  border-color:var(--gold);
+}
+.section{display:none}
+.section.active{display:block}
+.section-title{
   color:var(--gold);
-  text-decoration:none;
+  font-size:21px;
+  margin:22px 0 14px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:13px;
+}
+.item{
+  background:var(--card);
+  border:1px solid #30435d;
+  border-radius:16px;
+  padding:16px;
+  text-align:center;
+}
+.item-icon{font-size:54px;margin:8px}
+.item h3{margin:8px 0;color:#fff}
+.price{color:var(--gold);font-weight:bold;margin:12px}
+.btn{
+  border:0;
+  background:linear-gradient(135deg,#b17d24,#f5d16d);
+  color:#17120a;
+  padding:11px 15px;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+  width:100%;
+}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.small{font-size:12px;color:var(--muted);margin-top:8px}
+.notice{
+  background:#142b3b;
+  border:1px solid #31536a;
+  padding:13px;
+  border-radius:12px;
+  color:#b8d9ef;
+  margin:15px 0;
+}
+.list-item{
+  background:var(--card);
+  border:1px solid #30435d;
+  border-radius:12px;
+  padding:13px;
+  margin:9px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.list-item strong{color:var(--gold)}
+.empty{
+  text-align:center;
+  padding:35px 12px;
+  color:var(--muted);
+  background:var(--card);
+  border-radius:14px;
+}
+.status{margin:12px 0;color:var(--muted);font-size:14px}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+footer{
+  text-align:center;
+  padding:25px 10px;
+  color:#8397b2;
+  font-size:12px;
+}
+@media(max-width:520px){
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  .balance{font-size:32px}
 }
 </style>
 </head>
 <body>
 
 <header>
-  <a href="./index.html">‹</a>
-  <h2>🪙 MP book Coin Balance</h2>
+  <div class="brand">👑 MP book</div>
+  <a class="back" href="index.html">← MP book</a>
 </header>
 
-<main>
-  <section class="balance">
-    <div class="coin-icon">🪙</div>
-    <small>আপনার মোট Coin Balance</small>
-    <div class="amount" id="balance">লোড হচ্ছে...</div>
-    <div class="status" id="accountStatus">অ্যাকাউন্ট যাচাই হচ্ছে...</div>
+<main class="container">
+
+  <div class="balance-card">
+    <div class="label">🪙 আপনার Coin Balance</div>
+    <div class="balance" id="balance">লোড হচ্ছে...</div>
+    <div class="small">আপনার কয়েন দিয়ে বাইক ও পোশাক কিনুন</div>
+  </div>
+
+  <div class="notice" id="loginNotice">
+    আপনার Coin Balance দেখতে MP book অ্যাকাউন্টে লগইন করুন।
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="bikes">🏍️ Bike Shop</button>
+    <button class="tab" data-tab="dresses">👕 Dress Shop</button>
+    <button class="tab" data-tab="garage">🏁 Garage</button>
+    <button class="tab" data-tab="history">📜 History</button>
+  </div>
+
+  <section class="section active" id="bikes">
+    <h2 class="section-title">🏍️ Bike Shop</h2>
+    <div class="grid" id="bikeGrid"></div>
   </section>
 
-  <section class="cards">
-    <div class="card">
-      <div class="emoji">🏆</div>
-      <h3>Game Rewards</h3>
-      <p>গেম জিতে কয়েন আয় করুন</p>
-    </div>
-    <div class="card">
-      <div class="emoji">🏍️</div>
-      <h3>Bike Shop</h3>
-      <p>কয়েন দিয়ে বাইক কিনুন</p>
-    </div>
-    <div class="card">
-      <div class="emoji">👕</div>
-      <h3>Dress Shop</h3>
-      <p>রাইডারের পোশাক কিনুন</p>
-    </div>
-    <div class="card">
-      <div class="emoji">📜</div>
-      <h3>Transaction</h3>
-      <p>কয়েনের লেনদেন দেখুন</p>
-    </div>
+  <section class="section" id="dresses">
+    <h2 class="section-title">👕 Dress Shop</h2>
+    <div class="grid" id="dressGrid"></div>
   </section>
 
-  <section class="history">
-    <h3>📜 Coin History</h3>
-    <div id="history" class="message">লেনদেন লোড হচ্ছে...</div>
+  <section class="section" id="garage">
+    <h2 class="section-title">🏁 My Garage</h2>
+    <div class="notice">আপনার কেনা বাইক ও পোশাক এখানে সংরক্ষিত থাকবে।</div>
+    <div id="garageList"></div>
   </section>
 
-  <a class="back" href="./index.html">← MP book-এ ফিরে যান</a>
+  <section class="section" id="history">
+    <h2 class="section-title">📜 Coin History</h2>
+    <div id="historyList"></div>
+  </section>
+
+  <div class="status" id="status"></div>
+
 </main>
+
+<footer>
+  MP book — Developed by Poranpur Md. Morshed Alam
+</footer>
 
 <script>
 const SUPABASE_URL = "https://pdypshgbihrqntvlkhui.supabase.co";
 const SUPABASE_KEY = "sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO";
 
-const sb = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const sb = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser = null;
+let catalog = [];
+let inventory = [];
 
 const $ = id => document.getElementById(id);
 
-function formatDate(value){
-  return new Date(value).toLocaleString("bn-BD",{
-    dateStyle:"medium",
-    timeStyle:"short"
-  });
+function money(value){
+  return Number(value || 0).toLocaleString("en-US");
 }
 
-async function loadCoins(){
-  $("balance").textContent = "লোড হচ্ছে...";
-  $("history").textContent = "লেনদেন লোড হচ্ছে...";
+function setStatus(message, good=false){
+  $("status").textContent = message;
+  $("status").className = "status " + (good ? "good" : "bad");
+}
 
-  const {data:{session},error:authError} =
-    await sb.auth.getSession();
+function iconFor(item){
+  if(item.item_type === "bike"){
+    if(item.item_code === "bike_red") return "🏍️";
+    if(item.item_code === "bike_blue") return "🏍️";
+    if(item.item_code === "bike_black") return "🏍️";
+    return "🏆";
+  }
+  if(item.item_code === "dress_black") return "🥷";
+  if(item.item_code === "dress_red") return "🏎️";
+  if(item.item_code === "dress_blue") return "👕";
+  return "👑";
+}
 
-  if(authError || !session){
-    $("balance").textContent = "লগইন প্রয়োজন";
-    $("accountStatus").textContent =
-      "প্রথমে MP book-এ লগইন করুন।";
-    $("history").innerHTML =
-      '<div class="message">কয়েন দেখতে লগইন করুন।<br><br><button onclick="location.href=\'./index.html\'">Login</button></div>';
+function isOwned(code){
+  return inventory.some(x => x.item_code === code);
+}
+
+function renderShop(type, targetId){
+  const target = $(targetId);
+  const items = catalog.filter(x => x.item_type === type);
+
+  if(!items.length){
+    target.innerHTML = '<div class="empty">এখন কোনো আইটেম পাওয়া যাচ্ছে না।</div>';
     return;
   }
 
-  const user = session.user;
-  $("accountStatus").textContent =
-    "অ্যাকাউন্ট: " + (user.email || "MP book User");
-
-  const {data:wallet,error:walletError} = await sb
-    .from("coin_wallets")
-    .select("balance")
-    .eq("user_id",user.id)
-    .maybeSingle();
-
-  if(walletError){
-    $("balance").textContent = "লোড হয়নি";
-    $("accountStatus").textContent =
-      "Wallet error: " + walletError.message;
-    return;
-  }
-
-  $("balance").textContent =
-    Number(wallet?.balance || 0).toLocaleString("en-US") +
-    " Coins";
-
-  const {data:transactions,error:historyError} = await sb
-    .from("coin_transactions")
-    .select("id,amount,transaction_type,description,created_at")
-    .eq("user_id",user.id)
-    .order("created_at",{ascending:false})
-    .limit(50);
-
-  if(historyError){
-    $("history").textContent =
-      "History error: " + historyError.message;
-    return;
-  }
-
-  if(!transactions || transactions.length===0){
-    $("history").innerHTML =
-      '<div class="message">এখনো কোনো Coin Transaction নেই।<br>গেম জিতে কয়েন আয় শুরু করুন!</div>';
-    return;
-  }
-
-  $("history").innerHTML = transactions.map(item=>{
-    const positive = Number(item.amount)>0;
-    const amount = Math.abs(Number(item.amount));
-    const title = item.description ||
-      item.transaction_type || "Coin Transaction";
-
+  target.innerHTML = items.map(item => {
+    const owned = isOwned(item.item_code);
     return `
       <div class="item">
-        <div>
-          <div class="item-title">${escapeHTML(title)}</div>
-          <div class="item-date">${formatDate(item.created_at)}</div>
-        </div>
-        <div class="${positive?'plus':'minus'}">
-          ${positive?'+':'-'}${amount.toLocaleString("en-US")} 🪙
-        </div>
+        <div class="item-icon">${iconFor(item)}</div>
+        <h3>${escapeHTML(item.item_name)}</h3>
+        <div class="price">🪙 ${money(item.price)} Coins</div>
+        <button class="btn" ${owned ? "disabled" : ""}
+          onclick="buyItem('${escapeAttr(item.item_code)}')">
+          ${owned ? "✓ কেনা হয়েছে" : "🛒 কিনুন"}
+        </button>
+        <div class="small">${owned ? "আপনার Garage-এ আছে" : "কেনার পর Garage-এ থাকবে"}</div>
       </div>
     `;
   }).join("");
 }
 
 function escapeHTML(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[c]);
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
 }
 
-loadCoins();
+function escapeAttr(value){
+  return String(value ?? "").replace(/[^a-zA-Z0-9_-]/g,"");
+}
 
-sb.auth.onAuthStateChange(()=>{
-  setTimeout(loadCoins,300);
+async function loadBalance(){
+  if(!currentUser) return;
+
+  const {data,error} = await sb
+    .from("coin_wallets")
+    .select("balance")
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(error){
+    $("balance").textContent = "সমস্যা";
+    setStatus("Balance error: " + error.message);
+    return;
+  }
+
+  $("balance").textContent = "🪙 " + money(data?.balance || 0);
+}
+
+async function loadCatalog(){
+  const {data,error} = await sb
+    .from("coin_shop_items")
+    .select("item_code,item_name,item_type,price,active")
+    .eq("active",true)
+    .order("price",{ascending:true});
+
+  if(error){
+    setStatus("Shop error: " + error.message);
+    return;
+  }
+
+  catalog = data || [];
+  renderShop("bike","bikeGrid");
+  renderShop("dress","dressGrid");
+}
+
+async function loadInventory(){
+  if(!currentUser) return;
+
+  const {data,error} = await sb
+    .from("coin_inventory")
+    .select("id,item_code,purchased_at")
+    .eq("user_id",currentUser.id)
+    .order("purchased_at",{ascending:false});
+
+  if(error){
+    $("garageList").innerHTML =
+      '<div class="empty">Garage error: '+escapeHTML(error.message)+'</div>';
+    return;
+  }
+
+  inventory = data || [];
+  renderShop("bike","bikeGrid");
+  renderShop("dress","dressGrid");
+
+  const list = $("garageList");
+
+  if(!inventory.length){
+    list.innerHTML = '<div class="empty">🏁 আপনার Garage এখন খালি। Shop থেকে বাইক বা পোশাক কিনুন।</div>';
+    return;
+  }
+
+  list.innerHTML = inventory.map(owned => {
+    const item = catalog.find(x => x.item_code === owned.item_code);
+    const name = item ? item.item_name : owned.item_code;
+    const type = item?.item_type === "bike" ? "🏍️ বাইক" : "👕 পোশাক";
+
+    return `
+      <div class="list-item">
+        <div>
+          <strong>${type}</strong><br>
+          ${escapeHTML(name)}
+          <div class="small">কেনা হয়েছে: ${new Date(owned.purchased_at).toLocaleDateString()}</div>
+        </div>
+        <div>✓ Owned</div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function loadHistory(){
+  if(!currentUser) return;
+
+  const {data,error} = await sb
+    .from("coin_transactions")
+    .select("id,amount,transaction_type,description,created_at")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false})
+    .limit(100);
+
+  if(error){
+    $("historyList").innerHTML =
+      '<div class="empty">History error: '+escapeHTML(error.message)+'</div>';
+    return;
+  }
+
+  if(!data?.length){
+    $("historyList").innerHTML = '<div class="empty">এখনো কোনো Coin Transaction নেই।</div>';
+    return;
+  }
+
+  $("historyList").innerHTML = data.map(row => {
+    const positive = Number(row.amount) >= 0;
+    const amount = (positive ? "+" : "") + money(row.amount);
+
+    return `
+      <div class="list-item">
+        <div>
+          <strong>${escapeHTML(row.description || row.transaction_type || "Coin Transaction")}</strong>
+          <div class="small">${new Date(row.created_at).toLocaleString()}</div>
+        </div>
+        <strong class="${positive ? "good" : "bad"}">${amount} 🪙</strong>
+      </div>
+    `;
+  }).join("");
+}
+
+async function buyItem(code){
+  if(!currentUser){
+    alert("আগে MP book-এ লগইন করুন।");
+    return;
+  }
+
+  const item = catalog.find(x => x.item_code === code);
+  if(!item) return;
+
+  if(isOwned(code)){
+    alert("এই আইটেমটি আপনার Garage-এ আগে থেকেই আছে।");
+    return;
+  }
+
+  if(!confirm(item.item_name + " কিনতে " + money(item.price) + " Coins খরচ হবে। কিনবেন?")){
+    return;
+  }
+
+  setStatus("কেনা হচ্ছে...",true);
+
+  const {data,error} = await sb.rpc("purchase_coin_item",{
+    p_item_code:code
+  });
+
+  if(error){
+    setStatus("কেনা যায়নি: " + error.message);
+    alert("Purchase failed: " + error.message);
+    return;
+  }
+
+  if(data && data.success === false){
+    setStatus("কেনা যায়নি।");
+    alert(data.message || "Purchase failed");
+    return;
+  }
+
+  alert("🎉 অভিনন্দন! " + (data?.item || item.item_name) + " আপনার Garage-এ যোগ হয়েছে।");
+
+  await refreshAll();
+  setStatus("সফলভাবে কেনা হয়েছে!",true);
+}
+
+async function refreshAll(){
+  await loadBalance();
+  await loadCatalog();
+  await loadInventory();
+  await loadHistory();
+}
+
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click",() => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(x => x.classList.remove("active"));
+
+    button.classList.add("active");
+    $(button.dataset.tab).classList.add("active");
+
+    if(button.dataset.tab === "garage") loadInventory();
+    if(button.dataset.tab === "history") loadHistory();
+  });
 });
+
+async function start(){
+  const {data,error} = await sb.auth.getSession();
+
+  if(error){
+    setStatus(error.message);
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+
+  if(!currentUser){
+    $("balance").textContent = "লগইন প্রয়োজন";
+    $("loginNotice").innerHTML =
+      '⚠️ Coin ব্যবহার করতে <a style="color:#f5c85b" href="index.html">MP book</a>-এ লগইন করুন। তারপর এই পেজটি আবার খুলুন।';
+    $("bikeGrid").innerHTML = '<div class="empty">লগইন করলে Shop ব্যবহার করতে পারবেন।</div>';
+    $("dressGrid").innerHTML = '<div class="empty">লগইন করলে Shop ব্যবহার করতে পারবেন।</div>';
+    return;
+  }
+
+  $("loginNotice").innerHTML = "✅ MP book অ্যাকাউন্ট সংযুক্ত হয়েছে। Shop থেকে আইটেম কিনুন।";
+  await refreshAll();
+}
+
+sb.auth.onAuthStateChange((event,session) => {
+  if(event === "SIGNED_OUT"){
+    currentUser = null;
+    location.reload();
+  }
+});
+
+start();
 </script>
 </body>
 </html>
