@@ -43,7 +43,8 @@ button:disabled{opacity:.55}
 .plus-upload{width:46px;height:46px;border-radius:50%;font-size:27px;padding:0;background:linear-gradient(135deg,#f5c85b,#bd8b28);color:#101827}
 footer{text-align:center;margin:30px 12px 18px;padding:18px;background:#101c30;border:1px solid var(--gold2);border-radius:14px;color:var(--muted);line-height:1.8}
 footer strong{color:var(--gold)}
-/* MENU DESIGN */
+
+/* MENU */
 .menu-shell{max-width:760px;margin:0 auto}
 .menu-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .menu-heading h2{font-size:30px;margin:4px 0;color:var(--text)}
@@ -66,6 +67,7 @@ footer strong{color:var(--gold)}
 .chat-call-actions button{width:42px;height:42px;padding:0;font-size:19px}
 #sendForm{display:flex;gap:8px;margin-top:10px}
 #sendForm input{flex:1;min-width:0}
+
 @media(max-width:700px){
 .layout{grid-template-columns:1fr}
 nav{position:static;display:flex;overflow-x:auto}
@@ -112,12 +114,6 @@ nav a{white-space:nowrap;padding:10px}
 <a href="#" data-page="feed">🏠 News Feed</a>
 <a href="./reels.html">🎬 Reels</a>
 <a href="#" data-page="menu">☰ Menu</a>
-<a href="#" data-page="profile">👤 My Profile</a>
-<a href="#" data-page="friends">👥 Friends</a>
-<a href="#" data-page="messages">💬 Messenger</a>
-<a href="#" data-page="marketing">📢 Marketing Center</a>
-<a href="#" data-page="notifications">🔔 Notifications</a>
-<a href="#" data-page="settings">⚙️ Settings</a>
 </nav>
 </aside>
 
@@ -134,7 +130,41 @@ nav a{white-space:nowrap;padding:10px}
 
 <p class="muted">MP book-এর সব সুবিধা এক জায়গায়</p>
 
+<!-- MAIN MENU OPTIONS -->
 <div class="menu-grid">
+
+<button class="menu-tile" data-menu-page="profile">
+<span class="mi">👤</span> My Profile
+</button>
+
+<button class="menu-tile" data-menu-page="friends">
+<span class="mi">👥</span> Friends
+</button>
+
+<button class="menu-tile" data-menu-page="messages">
+<span class="mi">💬</span> Messenger
+</button>
+
+<button class="menu-tile" data-menu-page="marketing">
+<span class="mi">📢</span> Marketing Center
+</button>
+
+<button class="menu-tile" data-menu-page="notifications">
+<span class="mi">🔔</span> Notifications
+</button>
+
+<button class="menu-tile" data-menu-page="settings">
+<span class="mi">⚙️</span> Settings
+</button>
+
+</div>
+
+<button type="button" class="menu-wide" id="menuSeeMore">
+See more　⌄
+</button>
+
+<!-- EXTRA MENU -->
+<div id="menuMore" class="menu-grid hidden">
 
 <button class="menu-tile" data-menu-page="marketing">
 <span class="mi">▥</span> Business Dashboard
@@ -149,39 +179,15 @@ nav a{white-space:nowrap;padding:10px}
 </button>
 
 <button class="menu-tile" data-menu-page="friends">
-<span class="mi">👥</span> Groups & Friends
-</button>
-
-</div>
-
-<button type="button" class="menu-wide" id="menuSeeMore">
-See more　⌄
-</button>
-
-<div id="menuMore" class="menu-grid hidden">
-
-<button class="menu-tile" data-menu-page="profile">
-<span class="mi">👤</span> My Profile
-</button>
-
-<button class="menu-tile" data-menu-page="messages">
-<span class="mi">💬</span> Messenger
-</button>
-
-<button class="menu-tile" data-menu-page="notifications">
-<span class="mi">🔔</span> Notifications
+<span class="mi">👥</span> Groups
 </button>
 
 <button class="menu-tile" data-menu-page="feed">
 <span class="mi">🏠</span> News Feed
 </button>
 
-<button class="menu-tile" data-menu-page="marketing">
-<span class="mi">📢</span> Marketing Center
-</button>
-
-<button class="menu-tile" data-menu-page="settings">
-<span class="mi">⚙️</span> Settings
+<button class="menu-tile" onclick="location.href='./reels.html'">
+<span class="mi">🎬</span> Reels
 </button>
 
 </div>
@@ -425,6 +431,7 @@ document.dispatchEvent(new CustomEvent("mpbook:marketing-open"));
 }
 }
 
+/* TOP NAVIGATION */
 document.querySelectorAll("[data-page]").forEach(a=>{
 a.onclick=e=>{
 e.preventDefault();
@@ -432,8 +439,7 @@ page(a.dataset.page);
 };
 });
 
-/* MENU SYSTEM */
-
+/* MENU */
 $("menuSeeMore").onclick=()=>{
 const box=$("menuMore");
 box.classList.toggle("hidden");
@@ -470,14 +476,7 @@ return;
 alert(actions[a.dataset.menuAction]||"এই সুবিধাটি যুক্ত করা হবে।");
 });
 
-document.querySelectorAll("[data-menu-page]").forEach(b=>{
-b.addEventListener("click",()=>{
-if(b.dataset.menuPage)page(b.dataset.menuPage);
-});
-});
-
 /* LOGIN */
-
 $("loginTab").onclick=()=>{
 signup=false;
 $("nameWrap").classList.add("hidden");
@@ -516,7 +515,6 @@ note("authMsg",x.message);
 };
 
 /* START APP */
-
 async function start(u){
 user=u;
 
@@ -546,7 +544,6 @@ page("feed");
 }
 
 /* LOGOUT */
-
 $("logoutProfile").onclick=async()=>{
 if(!confirm("আপনি কি Logout করতে চান?"))return;
 
@@ -561,7 +558,6 @@ location.reload();
 $("settingsLogout").onclick=()=>$("logoutProfile").click();
 
 /* STORAGE */
-
 async function upload(file,folder){
 const ext=file.name.split(".").pop()||"dat";
 const path=`${user.id}/${folder}/${crypto.randomUUID()}.${ext}`;
@@ -576,7 +572,6 @@ return sb.storage.from("mpbook-media").getPublicUrl(path).data.publicUrl;
 }
 
 /* UPLOAD MENU */
-
 let selectedPostFile=null;
 
 const uploadInputs={
@@ -611,7 +606,6 @@ $("uploadMenu").classList.add("hidden");
 });
 
 /* POSTS */
-
 function postHTML(p,n,likeCount=0,liked=false,commentCount=0){
 const media=p.media_url
 ?(p.media_type==="video"
@@ -783,7 +777,6 @@ await loadFeed();
 });
 
 /* CREATE POST */
-
 $("postForm").onsubmit=async e=>{
 e.preventDefault();
 
@@ -830,7 +823,6 @@ submit.disabled=false;
 };
 
 /* PROFILE */
-
 async function loadProfile(){
 const r=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
 
@@ -873,7 +865,6 @@ note("profileMsg",x.message);
 };
 
 /* FRIENDS */
-
 async function loadFriends(){
 const term=$("peopleSearch").value.trim();
 
@@ -935,7 +926,6 @@ $("requests").insertAdjacentHTML("beforeend",`
 }
 
 /* OTHER PROFILE */
-
 async function openUserProfile(id){
 if(!id)return;
 
@@ -987,7 +977,6 @@ openUserProfile(target.dataset.viewProfile);
 $("backFromUserProfile").onclick=()=>page("feed");
 
 /* FRIEND ACTIONS */
-
 $("peopleSearch").oninput=()=>loadFriends();
 
 $("friendsPage").onclick=async e=>{
@@ -1016,7 +1005,6 @@ await loadFriends();
 };
 
 /* MESSENGER */
-
 $("chatPeople").onclick=e=>{
 const b=e.target.closest("[data-chat]");
 if(b)openChat(b.dataset.chat);
@@ -1101,7 +1089,6 @@ await loadMessages();
 };
 
 /* NOTIFICATIONS */
-
 async function loadNotifications(){
 const r=await sb.from("notifications").select("*")
 .eq("user_id",user.id)
@@ -1114,7 +1101,6 @@ $("notices").innerHTML=r.error?esc(r.error.message):
 }
 
 /* AUTO LOGIN */
-
 const s=await sb.auth.getSession();
 
 if(s.data.session){
@@ -1124,7 +1110,6 @@ await start(s.data.session.user);
 note("authMsg",x.message);
 }
 }
-
 </script>
 </body>
 </html>
