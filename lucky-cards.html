@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP book | Lucky Cards</title>
+<style>
+:root{--bg:#071321;--panel:#10243a;--gold:#f4c85b;--gold2:#b77b20;--red:#a92832;--green:#1c765e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1c3650 0,#071321 65%);color:#fff;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;min-height:100vh}
+header{padding:14px 16px;background:#0b1b2c;border-bottom:1px solid #b88a36;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:900;color:var(--gold);letter-spacing:.5px;font-size:19px}
+.back{color:#fff;text-decoration:none;border:1px solid #53677a;border-radius:20px;padding:7px 12px;font-size:13px}
+main{width:min(720px,100%);margin:auto;padding:16px 12px 32px}
+h1{text-align:center;color:var(--gold);font-size:26px;margin:12px 0 4px;text-shadow:0 2px 12px #a66b1c}
+.sub{text-align:center;color:#b8c8d7;font-size:13px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat{background:linear-gradient(135deg,#17324b,#0e2033);border:1px solid #8c682c;border-radius:13px;padding:12px;text-align:center}
+.stat small{display:block;color:#bdcbd7;font-size:12px}.stat strong{display:block;color:var(--gold);font-size:22px;margin-top:2px}
+.gamebox{background:linear-gradient(145deg,#16354a,#0a1a2a);border:2px solid #b98a32;border-radius:18px;padding:12px;box-shadow:0 12px 35px #0008}
+.topline{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;color:#f7d77e;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.card{position:relative;aspect-ratio: .72;perspective:700px;min-width:0}
+.cardinner{position:absolute;inset:0;transition:transform .55s;transform-style:preserve-3d}
+.card.reveal .cardinner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:8px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border:2px solid #e5b94c;box-shadow:inset 0 0 0 2px #fff4,0 3px 6px #0008}
+.front{background:linear-gradient(145deg,#fff3a8,#e9b944 55%,#9f681b);color:#24170a;transform:rotateY(180deg)}
+.backface{background:repeating-linear-gradient(45deg,#9f202c 0 5px,#bd3540 5px 8px);border:3px solid #e6b6a1}
+.backface:after{content:"✥";font-size:clamp(24px,6vw,42px);color:#f3c4a9;text-shadow:0 1px 2px #541016}
+.rank{position:absolute;top:4px;left:6px;font-weight:1000;font-size:clamp(13px,3.2vw,23px);line-height:1}
+.suit{font-size:clamp(24px,7vw,43px);line-height:1.1;text-shadow:0 2px 2px #fff8}
+.points{font-family:Georgia,serif;font-weight:1000;font-size:clamp(18px,5.5vw,34px);color:#4b2609;text-shadow:1px 2px #fff1,2px 3px #d69b2f}
+.card.red .suit{color:#a21e29}.card.black .suit{color:#142b50}
+.card.special .front{background:linear-gradient(145deg,#fff9ce,#f1c64e,#d28b22)}
+.controls{display:flex;gap:10px;margin-top:14px}
+button{border:0;border-radius:12px;padding:13px 12px;font-weight:800;font-size:15px;cursor:pointer}
+#spin{flex:1;background:linear-gradient(180deg,#ffe58a,#d89b2d);color:#321d05;box-shadow:0 4px 0 #805018}
+#spin:disabled{opacity:.55;cursor:not-allowed}
+#reset{background:#243d55;color:#e8f2fa;border:1px solid #60788d}
+.message{min-height:48px;text-align:center;padding:12px 6px 2px;color:#f9dc8a;font-weight:700}
+.rules{background:#0e2031;border:1px solid #344e65;border-radius:14px;padding:13px;margin-top:14px;color:#c5d3df;font-size:13px;line-height:1.7}
+.rules b{color:#f6d47b}
+.notice{text-align:center;color:#8ea4b7;font-size:11px;margin-top:13px}
+@media(max-width:390px){main{padding:12px 8px}.gamebox{padding:8px}.grid{gap:5px}.stats{gap:7px}.stat{padding:9px}}
+</style>
+</head>
+<body>
+<header><a class="back" href="games.html">← Racing 3D</a><div class="brand">👑 MP BOOK ARCADE</div></header>
+<main>
+<h1>🃏 Lucky Cards</h1>
+<div class="sub">কার্ড ঘোরান, মিল খুঁজুন, ভার্চুয়াল Coin জিতুন!</div>
+<div class="stats">
+ <div class="stat"><small>🪙 আপনার Coin</small><strong id="coins">0</strong></div>
+ <div class="stat"><small>🏆 মোট জেতা Coin</small><strong id="won">0</strong></div>
+</div>
+<section class="gamebox">
+ <div class="topline"><span>✨ ৫ × ৪ CARD BOARD</span><span id="round">ROUND 1</span></div>
+ <div class="grid" id="grid" aria-label="Lucky cards board"></div>
+ <div class="message" id="message">খেলা শুরু করতে “কার্ড ঘোরান” চাপুন।</div>
+ <div class="controls">
+  <button id="spin">🃏 কার্ড ঘোরান</button>
+  <button id="reset">↻ নতুন খেলা</button>
+ </div>
+</section>
+<section class="rules">
+ <b>🎁 পুরস্কার নিয়ম</b><br>
+ • প্রতিটি বোর্ডে কার্ডের পয়েন্ট যোগ হবে।<br>
+ • একই চিহ্নের ৩টি বা তার বেশি কার্ড থাকলে অতিরিক্ত ৫০ Coin বোনাস।<br>
+ • প্রতিটি রাউন্ডে সর্বোচ্চ ২০০ Coin বোনাস পাওয়া যেতে পারে।<br>
+ • এটি বিনোদনের জন্য ভার্চুয়াল Coin গেম; কোনো বাস্তব অর্থের লেনদেন নেই।
+</section>
+<div class="notice">MP book • Lucky Cards • Virtual coins only</div>
+</main>
+<script>
+(()=>{
+ const symbols=[
+  {rank:'A',suit:'♠',value:200,color:'black'},
+  {rank:'K',suit:'♛',value:150,color:'black'},
+  {rank:'Q',suit:'♛',value:150,color:'red'},
+  {rank:'J',suit:'♜',value:150,color:'black'},
+  {rank:'♥',suit:'♥',value:100,color:'red'},
+  {rank:'●',suit:'♣',value:100,color:'black'},
+  {rank:'10',suit:'♠',value:10,color:'black'},
+  {rank:'A',suit:'♠',value:200,color:'black'},
+  {rank:'A',suit:'♠',value:20,color:'black'}
+ ];
+ const $=id=>document.getElementById(id);
+ let coins=Number(localStorage.getItem('mpLuckyCoins')||0);
+ let won=Number(localStorage.getItem('mpLuckyWon')||0);
+ let round=Number(localStorage.getItem('mpLuckyRound')||1);
+ let busy=false;
+ function update(){
+  $('coins').textContent=coins.toLocaleString('en-US');
+  $('won').textContent=won.toLocaleString('en-US');
+  $('round').textContent='ROUND '+round;
+  localStorage.setItem('mpLuckyCoins',coins);
+  localStorage.setItem('mpLuckyWon',won);
+  localStorage.setItem('mpLuckyRound',round);
+ }
+ function makeBack(){
+  const el=document.createElement('div');el.className='card';
+  el.innerHTML='<div class="cardinner"><div class="face backface"></div><div class="face front"></div></div>';
+  return el;
+ }
+ const grid=$('grid');
+ for(let i=0;i<20;i++)grid.appendChild(makeBack());
+ function play(){
+  if(busy)return;
+  busy=true;$('spin').disabled=true;
+  $('message').textContent='✨ কার্ডগুলো ঘুরছে...';
+  const cards=[...grid.children];
+  const results=cards.map(()=>symbols[Math.floor(Math.random()*symbols.length)]);
+  cards.forEach((card,i)=>{
+   card.className='card '+results[i].color;
+   const s=results[i];
+   card.querySelector('.front').innerHTML=`<span class="rank">${s.rank}</span><span class="suit">${s.suit}</span><span class="points">${s.value}</span>`;
+  });
+  cards.forEach((card,i)=>setTimeout(()=>card.classList.add('reveal'),i*55+100));
+  setTimeout(()=>{
+   const base=results.reduce((sum,c)=>sum+c.value,0);
+   const counts={};results.forEach(c=>counts[c.suit]=(counts[c.suit]||0)+1);
+   const pairs=Object.values(counts).filter(n=>n>=3).length;
+   const bonus=Math.min(200,pairs*50);
+   const reward=base+bonus;
+   coins+=reward;won+=reward;round++;
+   update();
+   $('message').textContent=`🎉 অভিনন্দন! ${reward.toLocaleString('en-US')} Coin জিতেছেন${bonus?' (বোনাস '+bonus+' Coin সহ)':''}!`;
+   busy=false;$('spin').disabled=false;
+  },20*55+700);
+ }
+ function resetBoard(){
+  if(busy)return;
+  [...grid.children].forEach(card=>{
+   card.className='card';
+   card.querySelector('.front').innerHTML='';
+  });
+  $('message').textContent='নতুন বোর্ড তৈরি! কার্ড ঘোরান।';
+ }
+ $('spin').addEventListener('click',play);
+ $('reset').addEventListener('click',resetBoard);
+ update();resetBoard();
+})();
+</script>
+</body>
+</html>
