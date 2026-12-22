@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1424">
+<title>MP book | Buy Coins</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#091321;--card:#14243a;--panel:#1a2e47;--gold:#f5c85b;--gold2:#bd8b28;--text:#edf3ff;--muted:#9aacc4;--green:#35d08a;--red:#ff6877}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#07111e,#10233b);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif}
+header{background:#101e31;border-bottom:1px solid #34445a;padding:15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:bold;color:var(--gold)}a{color:var(--gold)}
+.container{max-width:950px;margin:auto;padding:18px}.card{background:var(--card);border:1px solid #30435d;border-radius:16px;padding:16px;margin:13px 0}
+.balance{text-align:center;background:linear-gradient(130deg,#493817,#172a43);border:1px solid var(--gold2);border-radius:18px;padding:22px}
+.balance strong{display:block;color:var(--gold);font-size:36px;margin:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.package{text-align:center;background:var(--card);border:1px solid #30435d;border-radius:15px;padding:17px}
+.package .coin{font-size:38px}.price{font-size:22px;color:var(--gold);font-weight:bold;margin:10px}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 14px;font-weight:bold;background:linear-gradient(135deg,#b17d24,#f5d16d);color:#17120a}
+button:disabled{opacity:.5}input,select{width:100%;padding:12px;margin:7px 0 13px;background:var(--panel);border:1px solid #455773;border-radius:9px;color:white;font:inherit}
+label{display:block;color:var(--muted)}.muted,.small{color:var(--muted);font-size:13px}.notice{background:#142b3b;border:1px solid #31536a;padding:13px;border-radius:12px;margin:13px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row button{flex:1}.status{padding:10px;color:var(--green);white-space:pre-wrap}
+.order{background:var(--card);border:1px solid #30435d;border-radius:12px;padding:13px;margin:9px 0;overflow-wrap:anywhere}
+.order strong{color:var(--gold)}.admin-actions{display:flex;gap:8px;margin-top:10px}.reject{background:#8b2635;color:white}
+.hidden{display:none!important}
+@media(max-width:520px){.balance strong{font-size:30px}}
+</style>
+</head>
+<body>
+<header><div class="brand">👑 MP book · Buy Coins</div><a href="coins.html">← Coin Balance</a></header>
+<main class="container">
+  <section class="balance">
+    <div>🪙 আপনার বর্তমান Coin Balance</div>
+    <strong id="balance">লোড হচ্ছে...</strong>
+    <div class="small">কয়েন অনুমোদনের পর একই MP book wallet-এ যোগ হবে</div>
+  </section>
+  <div id="loginNotice" class="notice">MP book-এ Login করুন। <a href="index.html">Login পেজ</a></div>
+  <h2 style="color:var(--gold)">কয়েন প্যাকেজ নির্বাচন করুন</h2>
+  <div class="grid" id="packages">
+    <div class="package"><div class="coin">🪙</div><h3>১,০০০ কয়েন</h3><div class="price">৳১০০</div><button type="button" data-package="coins_1000">নির্বাচন</button></div>
+    <div class="package"><div class="coin">🪙</div><h3>২,০০০ কয়েন</h3><div class="price">৳২০০</div><button type="button" data-package="coins_2000">নির্বাচন</button></div>
+    <div class="package"><div class="coin">🪙</div><h3>৫,০০০ কয়েন</h3><div class="price">৳৫০০</div><button type="button" data-package="coins_5000">নির্বাচন</button></div>
+    <div class="package"><div class="coin">🪙</div><h3>১০,০০০ কয়েন</h3><div class="price">৳১,০০০</div><button type="button" data-package="coins_10000">নির্বাচন</button></div>
+  </div>
+  <section class="card">
+    <h2 style="color:var(--gold)">💳 bKash / Nagad পেমেন্ট</h2>
+    <div class="notice"><b>bKash:</b> 01302582736<br><b>Nagad:</b> 01950512523<br><span class="small">নির্বাচিত প্যাকেজের সমপরিমাণ টাকা Send Money করুন।</span></div>
+    <form id="purchaseForm">
+      <label>কয়েন প্যাকেজ</label>
+      <select id="packageCode" required>
+        <option value="">প্যাকেজ নির্বাচন করুন</option>
+        <option value="coins_1000">৳১০০ — ১,০০০ কয়েন</option>
+        <option value="coins_2000">৳২০০ — ২,০০০ কয়েন</option>
+        <option value="coins_5000">৳৫০০ — ৫,০০০ কয়েন</option>
+        <option value="coins_10000">৳১,০০০ — ১০,০০০ কয়েন</option>
+      </select>
+      <label>পেমেন্ট মাধ্যম</label>
+      <select id="paymentMethod" required><option value="bkash">bKash</option><option value="nagad">Nagad</option></select>
+      <label>যে নম্বর থেকে টাকা পাঠিয়েছেন (ঐচ্ছিক)</label>
+      <input id="payerNumber" inputmode="numeric" maxlength="20" placeholder="01XXXXXXXXX">
+      <label>Transaction ID (TrxID)</label>
+      <input id="transactionId" required maxlength="100" placeholder="পেমেন্টের TrxID লিখুন">
+      <button id="submitBtn" type="submit">পেমেন্ট জমা দিন</button>
+      <div id="message" class="status"></div>
+    </form>
+  </section>
+  <section class="card"><h2 style="color:var(--gold)">📜 আমার অর্ডার</h2><div id="myOrders">Login করলে অর্ডার দেখা যাবে।</div></section>
+  <section class="card hidden" id="adminSection"><h2 style="color:var(--gold)">🛡️ Admin Coin Approval</h2><div class="small">পেমেন্ট যাচাই করে তবেই Approve করবেন। Approve করলে একবারই কয়েন যোগ হবে।</div><div id="adminOrders"></div></section>
+</main>
+<script>
+const SUPABASE_URL="https://pdypshgbihrqntvlkhui.supabase.co";
+const SUPABASE_KEY="sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null;
+const packs={coins_1000:{amount:100,coins:1000},coins_2000:{amount:200,coins:2000},coins_5000:{amount:500,coins:5000},coins_10000:{amount:1000,coins:10000}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Number(n||0).toLocaleString("en-US");
+document.querySelectorAll("[data-package]").forEach(b=>b.addEventListener("click",()=>{$("packageCode").value=b.dataset.package;$("purchaseForm").scrollIntoView({behavior:"smooth"});}));
+async function loadBalance(){
+ const {data,error}=await sb.from("coin_wallets").select("balance").eq("user_id",currentUser.id).maybeSingle();
+ if(error){$("balance").textContent="লোড হয়নি";return;}
+ $("balance").textContent="🪙 "+fmt(data?.balance||0);
+}
+function renderOrder(o){
+ const labels={pending:"⏳ Pending",approved:"✅ Approved",rejected:"❌ Rejected"};
+ return `<div class="order"><strong>${esc(o.payment_method.toUpperCase())} · ৳${fmt(o.amount_bdt)}</strong><br>${fmt(o.coins)} Coins · TrxID: ${esc(o.transaction_id)}<div class="small">${new Date(o.created_at).toLocaleString()} · ${labels[o.status]||esc(o.status)}</div>${o.admin_note?`<div class="small">Admin: ${esc(o.admin_note)}</div>`:""}</div>`;
+}
+async function loadMyOrders(){
+ const {data,error}=await sb.from("coin_purchase_requests").select("id,amount_bdt,coins,payment_method,transaction_id,status,admin_note,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+ $("myOrders").innerHTML=error?esc(error.message):(data||[]).map(renderOrder).join("")||"এখনো কোনো অর্ডার নেই।";
+}
+async function loadAdminOrders(){
+ const p=await sb.from("profiles").select("is_admin").eq("id",currentUser.id).maybeSingle();
+ if(p.error){$("adminOrders").textContent=p.error.message;return;}
+ if(!p.data?.is_admin){$("adminSection").classList.add("hidden");return;}
+ $("adminSection").classList.remove("hidden");
+ const {data,error}=await sb.from("coin_purchase_requests").select("id,user_id,amount_bdt,coins,payment_method,transaction_id,payer_number,created_at").eq("status","pending").order("created_at");
+ if(error){$("adminOrders").textContent=error.message;return;}
+ $("adminOrders").innerHTML=(data||[]).map(o=>`<div class="order"><strong>${fmt(o.coins)} Coins · ৳${fmt(o.amount_bdt)}</strong><br>${esc(o.payment_method.toUpperCase())} · TrxID: <b>${esc(o.transaction_id)}</b><br>Sender: ${esc(o.payer_number||"দেওয়া হয়নি")}<div class="small">User ID: ${esc(o.user_id)} · ${new Date(o.created_at).toLocaleString()}</div><div class="admin-actions"><button data-approve="${o.id}">Approve</button><button class="reject" data-reject="${o.id}">Reject</button></div></div>`).join("")||"Pending অর্ডার নেই।";
+}
+$("purchaseForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser){$("message").textContent="আগে Login করুন।";return;}
+ const btn=$("submitBtn");btn.disabled=true;$("message").textContent="জমা হচ্ছে...";
+ try{
+  const {data,error}=await sb.rpc("submit_coin_purchase",{p_package_code:$("packageCode").value,p_payment_method:$("paymentMethod").value,p_transaction_id:$("transactionId").value.trim(),p_payer_number:$("payerNumber").value.trim()||null});
+  if(error)throw error;if(data?.success===false)throw new Error(data.message||"জমা হয়নি");
+  $("message").textContent="✅ অর্ডার Pending হয়েছে। Admin পেমেন্ট যাচাই করে Approve করলে কয়েন যোগ হবে।";
+  $("transactionId").value="";$("payerNumber").value="";await loadMyOrders();
+ }catch(err){$("message").textContent="সমস্যা: "+err.message;}finally{btn.disabled=false;}
+});
+$("adminOrders").addEventListener("click",async e=>{
+ const a=e.target.closest("[data-approve]"),r=e.target.closest("[data-reject]");if(!a&&!r)return;
+ const b=a||r;b.disabled=true;
+ try{
+  const {data,error}=await sb.rpc(a?"admin_approve_coin_purchase":"admin_reject_coin_purchase",{p_request_id:b.dataset[a?"approve":"reject"]});
+  if(error)throw error;if(data?.success===false)throw new Error(data.message||"Already processed");
+  alert(a?"পেমেন্ট Approve হয়েছে; কয়েন যোগ হয়েছে।":"অর্ডার Reject হয়েছে।");
+  await loadAdminOrders();await loadBalance();await loadMyOrders();
+ }catch(err){alert(err.message);b.disabled=false;}
+});
+async function start(){
+ const {data,error}=await sb.auth.getSession();if(error){$("loginNotice").textContent=error.message;return;}
+ currentUser=data.session?.user||null;
+ if(!currentUser){$("balance").textContent="Login প্রয়োজন";$("loginNotice").innerHTML='MP book-এ Login করুন: <a href="index.html">Login পেজ</a>';return;}
+ $("loginNotice").textContent="MP book অ্যাকাউন্ট সংযুক্ত হয়েছে। পেমেন্টের পর TrxID জমা দিন।";
+ await loadBalance();await loadMyOrders();await loadAdminOrders();
+}
+sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){location.href="index.html";}else if(session?.user){currentUser=session.user;start();}});
+start();
+</script>
+</body>
+</html>
