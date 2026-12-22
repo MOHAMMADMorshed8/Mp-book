@@ -1,10 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>MP book | Realistic Racing 3D</title>
+<title>MP book | Racing 3D</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#08111f;color:#edf2fa;font-family:Arial,sans-serif}
@@ -13,14 +14,13 @@ header{padding:15px;background:#101c30;border-bottom:1px solid #f5c85b;display:f
 a{color:#f5c85b;text-decoration:none}
 main{max-width:1000px;margin:18px auto;padding:0 12px}
 .hero,.panel{background:linear-gradient(140deg,#1b304a,#101c30);border:1px solid #344763;border-radius:16px;padding:17px;margin-bottom:14px}
-.hero{border-color:#8c713b}
-h1{color:#f5c85b;font-size:30px}
+h1{color:#f5c85b;font-size:28px}
 .muted{color:#a9b6c9;line-height:1.7}
 #game{height:62vh;min-height:380px;max-height:650px;background:#101c30;border-radius:13px;overflow:hidden;position:relative}
 canvas{display:block;width:100%;height:100%}
-.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+.hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap;z-index:2}
 .hud span{background:#08111fdd;padding:9px;border-radius:9px;border:1px solid #80652c}
-#overlay{position:absolute;inset:0;background:#07101dbb;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px}
+#overlay{position:absolute;inset:0;background:#07101dbb;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;z-index:3}
 #overlay.hidden{display:none}
 .dialog{background:#172943;border:1px solid #f5c85b;border-radius:16px;padding:22px;max-width:330px}
 button{border:1px solid #80652c;background:#263c58;color:#ffda7b;padding:12px 18px;border-radius:10px;font-weight:bold;font-size:16px}
@@ -31,7 +31,7 @@ button{border:1px solid #80652c;background:#263c58;color:#ffda7b;padding:12px 18
 .stat{background:#0c192a;border-radius:10px;padding:13px;text-align:center}
 .stat b{display:block;color:#f5c85b;font-size:20px;margin-top:5px}
 #rewardStatus{color:#f5c85b;line-height:1.6}
-@media(max-width:500px){h1{font-size:25px}.stats{grid-template-columns:1fr 1fr}#game{height:58vh}}
+@media(max-width:500px){h1{font-size:24px}.stats{grid-template-columns:1fr 1fr}#game{height:58vh}}
 </style>
 </head>
 <body>
@@ -44,14 +44,14 @@ button{border:1px solid #80652c;background:#263c58;color:#ffda7b;padding:12px 18
 <section class="hero">
   <small style="color:#f5c85b">MP BOOK ARCADE</small>
   <h1>🏍️ MP Racing 3D</h1>
-  <p class="muted">বাস্তবধর্মী 3D বাইক, রাইডার ও গাড়ি নিয়ে রেসিং করুন। মাইলস্টোন পূরণ করে Coin জিতুন!</p>
+  <p class="muted">বাস্তবধর্মী মোটরবাইক নিয়ে রেসিং করুন। সামনে আসা গাড়ি এড়িয়ে চলুন এবং Coin জিতুন!</p>
 </section>
 
 <section class="panel">
   <div class="stats">
     <div class="stat">🪙 Coin Balance<b id="coins">লোড হচ্ছে...</b></div>
     <div class="stat">🏁 মোট দূরত্ব<b id="distance">0 KM</b></div>
-    <div class="stat">🎁 পরবর্তী পুরস্কার<b id="nextReward">100 Coin</b></div>
+    <div class="stat">🎁 পরবর্তী পুরস্কার<b id="nextReward">1000 Coin</b></div>
   </div>
   <p id="rewardStatus">Supabase সংযোগ হচ্ছে...</p>
 </section>
@@ -92,10 +92,10 @@ button{border:1px solid #80652c;background:#263c58;color:#ffda7b;padding:12px 18
 <section class="panel">
   <h3 style="color:#f5c85b">🎁 Coin Reward Rules</h3>
   <p class="muted">
-    ১,০০০ KM = ১০০ Coin<br>
-    ২,০০০ KM = ২০০ Coin<br>
-    ৩,০০০ KM = ৩০০ Coin<br>
-    প্রতি ১,০০০ KM-এ পুরস্কার ১০০ Coin করে বাড়বে।
+    ১,০০০ KM = ১,০০০ Coin<br>
+    ২,০০০ KM = ২,০০০ Coin<br>
+    ৩,০০০ KM = ৩,০০০ Coin<br>
+    প্রতি ১,০০০ KM-এ পুরস্কার ১,০০০ Coin করে বাড়বে।
   </p>
   <p class="muted">Coin Balance: <a href="./coins.html">এখানে দেখুন</a></p>
 </section>
@@ -112,15 +112,15 @@ const $=id=>document.getElementById(id);
 
 let user=null,walletBalance=0,winCount=0;
 let nextMilestone=1000,claiming=false;
-
 let totalKm=Number(localStorage.getItem("mp-racing-total-km")||0);
 if(!Number.isFinite(totalKm)||totalKm<0)totalKm=0;
 
 function status(t){$("rewardStatus").textContent=t}
+
 function updateDistance(){
   $("distance").textContent=totalKm.toFixed(1)+" KM";
   $("gameKm").textContent=totalKm.toFixed(1);
-  $("nextReward").textContent=(winCount+1)*100+" Coin";
+  $("nextReward").textContent=(winCount+1)*1000+" Coin";
 }
 
 async function loadAccount(){
@@ -128,6 +128,7 @@ async function loadAccount(){
     const {data,error}=await sb.auth.getUser();
     if(error)throw error;
     user=data.user;
+
     if(!user){
       $("coins").textContent="Login প্রয়োজন";
       status("Coin পুরস্কার পেতে MP book-এ Login করুন।");
@@ -137,6 +138,7 @@ async function loadAccount(){
     const {data:w,error:we}=await sb.from("coin_wallets")
       .select("balance").eq("user_id",user.id).maybeSingle();
     if(we)throw we;
+
     walletBalance=Number(w?.balance||0);
     $("coins").textContent=walletBalance;
 
@@ -158,11 +160,15 @@ async function loadAccount(){
 async function checkReward(){
   if(!user||claiming||totalKm<nextMilestone)return;
   claiming=true;
+
   try{
     while(user&&totalKm>=nextMilestone){
       const milestone=nextMilestone;
       status(milestone+" KM পুরস্কার যাচাই হচ্ছে...");
-      const {data,error}=await sb.rpc("claim_racing_win",{p_milestone:milestone});
+
+      const {data,error}=await sb.rpc(
+        "claim_racing_win",{p_milestone:milestone}
+      );
       if(error)throw error;
       if(!data?.success)throw new Error("পুরস্কার নিশ্চিত হয়নি");
 
@@ -170,12 +176,15 @@ async function checkReward(){
       $("coins").textContent=walletBalance;
       winCount++;
       nextMilestone=(winCount+1)*1000;
+
       status("🎉 অভিনন্দন! "+milestone+" KM পূর্ণ। "+data.reward+" Coin পেয়েছেন!");
       updateDistance();
     }
   }catch(e){
     status("Coin Reward সমস্যা: "+e.message);
-  }finally{claiming=false}
+  }finally{
+    claiming=false;
+  }
 }
 
 sb.auth.onAuthStateChange((_event,session)=>{
@@ -186,10 +195,11 @@ sb.auth.onAuthStateChange((_event,session)=>{
     status("Coin পুরস্কার পেতে Login করুন।");
   }
 });
+
 loadAccount();
 updateDistance();
 
-/* 3D WORLD */
+/* THREE.JS WORLD */
 const host=$("game");
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91b8d6);
@@ -219,11 +229,9 @@ scene.add(sun);
 const mat=(color,roughness=.65,metalness=0)=>
   new THREE.MeshStandardMaterial({color,roughness,metalness});
 
-const roadMat=mat(0x292e35,.95);
-const grassMat=mat(0x37633e);
-const whiteMat=mat(0xe8e8e8);
-const blackMat=mat(0x101318);
-const metalMat=mat(0x89949c,.3,.8);
+const rubber=mat(0x090a0c,.95);
+const silver=mat(0xb5c0c9,.22,.8);
+const scenery=[];
 
 function mesh(geo,material,parent,x=0,y=0,z=0){
   const m=new THREE.Mesh(geo,material);
@@ -247,37 +255,41 @@ function cylinderBetween(parent,a,b,r1,r2,color){
     mat(color,.35,.7),parent
   );
   m.position.copy(start).add(end).multiplyScalar(.5);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+  m.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0,1,0),direction.normalize()
+  );
   return m;
 }
 
-/* Ground and road */
-const ground=mesh(new THREE.PlaneGeometry(230,260),grassMat,scene,0,-.13,-90);
+/* Road and grass */
+const ground=mesh(new THREE.PlaneGeometry(230,260),mat(0x37633e),scene,0,-.13,-90);
 ground.rotation.x=-Math.PI/2;
 
-const road=mesh(new THREE.PlaneGeometry(13,250),roadMat,scene,0,0,-100);
+const road=mesh(new THREE.PlaneGeometry(13,250),mat(0x292e35,.95),scene,0,0,-100);
 road.rotation.x=-Math.PI/2;
 
 for(const x of [-6.55,6.55]){
   block(scene,.16,.12,250,0xe7c35c,x,.06,-100);
 }
+
+const roadMarks=[];
 for(let z=15;z>-220;z-=8){
   for(const x of [-2.15,2.15]){
-    block(scene,.13,.035,3.7,0xf4f0d8,x,.045,z);
+    const mark=block(scene,.13,.035,3.7,0xf4f0d8,x,.045,z);
+    roadMarks.push(mark);
   }
 }
 
 /* Trees */
-const scenery=[];
 function makeTree(x,z){
   const g=new THREE.Group();
   g.position.set(x,0,z);
   block(g,.3,2.1,.3,0x66452c,0,1,0);
-  const leaves=mesh(new THREE.ConeGeometry(1.25,3.2,8),mat(0x24613a),g,0,3.1,0);
-  leaves.castShadow=true;
+  mesh(new THREE.ConeGeometry(1.25,3.2,8),mat(0x24613a),g,0,3.1,0);
   scene.add(g);
   scenery.push(g);
 }
+
 for(let z=12;z>-210;z-=13){
   makeTree(-10-Math.random()*3,z);
   makeTree(10+Math.random()*3,z-5);
@@ -288,22 +300,24 @@ function makeLamp(x,z){
   const g=new THREE.Group();
   cylinderBetween(g,[0,0,0],[0,5.4,0],.12,.09,0x444b53);
   cylinderBetween(g,[0,5.4,0],[x>0?-1.2:1.2,5.4,0],.09,.06,0x444b53);
-  const lamp=mesh(new THREE.BoxGeometry(.6,.2,.35),mat(0xffedb2),g,x>0?-1.2:1.2,5.3,0);
+  mesh(new THREE.BoxGeometry(.6,.2,.35),mat(0xffedb2),g,x>0?-1.2:1.2,5.3,0);
   scene.add(g);
   g.position.set(x,0,z);
   scenery.push(g);
 }
+
 for(let z=5;z>-190;z-=30){
   makeLamp(-8,z);
   makeLamp(8,z-14);
 }
 
-/* Distant roadside buildings */
+/* Distant buildings */
 function makeBuilding(x,z){
   const h=8+Math.random()*15;
   const w=4+Math.random()*4;
   const g=new THREE.Group();
-  block(g,w,h,5,[0x788b9a,0x9a8d7a,0x64798d][Math.floor(Math.random()*3)],0,h/2,0);
+  block(g,w,h,5,0x788b9a,0,h/2,0);
+
   for(let y=2;y<h-1;y+=2.5){
     for(let xx=-w/2+.8;xx<w/2-.3;xx+=1.5){
       block(g,.55,.85,.05,0x273f55,xx,y,2.53);
@@ -313,12 +327,13 @@ function makeBuilding(x,z){
   g.position.set(x,0,z);
   scenery.push(g);
 }
+
 for(let z=-5;z>-200;z-=24){
   makeBuilding(-17-Math.random()*5,z);
   makeBuilding(17+Math.random()*5,z-10);
 }
 
-/* Detailed sport motorcycle */
+/* Motorcycle */
 const bike=new THREE.Group();
 scene.add(bike);
 bike.position.set(0,0,3.2);
@@ -326,47 +341,38 @@ bike.position.set(0,0,3.2);
 const bikeRed=mat(0xc81025,.27,.45);
 const bikeBlack=mat(0x101319,.3,.4);
 const bikeSilver=mat(0xb5c0c9,.22,.8);
-const rubber=mat(0x090a0c,.95);
 const gold=mat(0xffc94a,.25,.6);
 
-function wheel(parent,z){
-  const tire=mesh(new THREE.TorusGeometry(.48,.13,16,36),rubber,parent,0,.52,z);
+function bikeWheel(z){
+  const tire=mesh(new THREE.TorusGeometry(.48,.13,16,36),rubber,bike,0,.52,z);
   tire.rotation.y=Math.PI/2;
-  const rim=mesh(new THREE.TorusGeometry(.32,.035,8,28),bikeSilver,parent,0,.52,z);
+
+  const rim=mesh(new THREE.TorusGeometry(.32,.035,8,28),bikeSilver,bike,0,.52,z);
   rim.rotation.y=Math.PI/2;
-  const hub=mesh(new THREE.CylinderGeometry(.09,.09,.2,16),bikeSilver,parent,0,.52,z);
-  hub.rotation.z=Math.PI/2;
-  for(let i=0;i<8;i++){
-    const a=i*Math.PI/4;
-    cylinderBetween(parent,
-      [0,.52+Math.cos(a)*.08,z],
-      [0,.52+Math.cos(a)*.31,z],
-      .018,.018,0xc6cbd0);
-  }
+
+  mesh(new THREE.CylinderGeometry(.09,.09,.2,16),bikeSilver,bike,0,.52,z)
+    .rotation.z=Math.PI/2;
 }
 
-wheel(bike,-1.05);
-wheel(bike,1.05);
+bikeWheel(-1.05);
+bikeWheel(1.05);
 
-/* Bike frame, forks and engine */
 cylinderBetween(bike,[0,.65,-1.05],[0,1.25,-.2],.07,.07,0x9ca8b2);
 cylinderBetween(bike,[0,.65,1.05],[0,1.15,.1],.07,.07,0x9ca8b2);
 cylinderBetween(bike,[0,1.15,.1],[0,.65,-1.05],.07,.07,0x9ca8b2);
 
 cylinderBetween(bike,[0,.55,-1.05],[0,1.35,-.45],.055,.055,0xd0d7df);
-cylinderBetween(bike,[0,.55,-1.05],[0,1.35,-.45],.055,.055,0xd0d7df);
 
 block(bike,.62,.52,.66,0x3c454d,0,.91,.05);
-const engine=mesh(new THREE.CylinderGeometry(.3,.3,.55,20),mat(0x707a82,.35,.8),bike,0,.95,.15);
-engine.rotation.z=Math.PI/2;
+mesh(new THREE.CylinderGeometry(.3,.3,.55,20),mat(0x707a82,.35,.8),bike,0,.95,.15)
+  .rotation.z=Math.PI/2;
 
-/* Fuel tank */
 const tank=mesh(new THREE.SphereGeometry(1,24,18),bikeRed,bike,0,1.52,-.18);
 tank.scale.set(.47,.39,.68);
 
-/* Fairings */
 const leftFair=mesh(new THREE.SphereGeometry(1,20,16),bikeRed,bike,-.28,1.12,-.55);
 leftFair.scale.set(.18,.45,.7);
+
 const rightFair=mesh(new THREE.SphereGeometry(1,20,16),bikeRed,bike,.28,1.12,-.55);
 rightFair.scale.set(.18,.45,.7);
 
@@ -374,43 +380,36 @@ block(bike,.4,.12,.55,bikeBlack,0,1.83,.4);
 block(bike,.15,.17,.2,gold,0,1.56,-.72);
 block(bike,.65,.08,.12,bikeSilver,0,1.9,-.45);
 
-/* Handle bars and mirrors */
 cylinderBetween(bike,[-.55,1.8,-.5],[.55,1.8,-.5],.045,.045,0x252a30);
+
 for(const x of [-.5,.5]){
   cylinderBetween(bike,[x,1.8,-.5],[x*1.2,2.1,-.65],.025,.025,0x33383d);
   mesh(new THREE.SphereGeometry(.09,12,10),bikeSilver,bike,x*1.2,2.12,-.65);
 }
 
-/* Exhaust */
 cylinderBetween(bike,[.3,.65,.15],[.4,.48,.9],.1,.08,0x777f87);
 cylinderBetween(bike,[.4,.48,.9],[.4,.48,1.18],.08,.08,0x30363c);
 
-/* Rider: torso, legs, arms, gloves, boots, helmet */
+/* Rider */
 const rider=new THREE.Group();
 bike.add(rider);
 
 const suit=mat(0x152b49,.65);
-const pants=mat(0x15191f,.85);
 const gloves=mat(0x111317);
 const helmetMat=mat(0xf2c94c,.2,.3);
 const visorMat=new THREE.MeshStandardMaterial({
   color:0x101e2c,metalness:.8,roughness:.15
 });
 
-/* Body leaning forward */
 const torso=mesh(new THREE.CapsuleGeometry(.27,.65,6,12),suit,rider,0,2.05,.05);
 torso.rotation.x=-.48;
 
-/* Neck */
 cylinderBetween(rider,[0,2.3,.02],[0,2.52,-.08],.12,.12,0xc48c68);
 
-/* Helmet */
-const head=mesh(new THREE.SphereGeometry(.29,24,18),helmetMat,rider,0,2.68,-.1);
-head.scale.set(1,1.05,1.05);
+mesh(new THREE.SphereGeometry(.29,24,18),helmetMat,rider,0,2.68,-.1);
 const visor=mesh(new THREE.SphereGeometry(.2,16,12),visorMat,rider,0,2.68,-.34);
 visor.scale.set(.95,.48,.35);
 
-/* Arms reaching handlebars */
 for(const side of [-1,1]){
   cylinderBetween(rider,[side*.2,2.25,0],[side*.42,2.02,-.35],.13,.105,0x152b49);
   cylinderBetween(rider,[side*.42,2.02,-.35],[side*.47,1.82,-.53],.09,.075,0x152b49);
@@ -421,64 +420,175 @@ for(const side of [-1,1]){
   mesh(new THREE.BoxGeometry(.2,.18,.38),gloves,rider,side*.28,.62,1.0);
 }
 
-/* Rear tail and red light */
 block(bike,.38,.18,.65,0x181d25,0,1.25,.8);
 block(bike,.3,.09,.08,0xff2020,0,1.34,1.14);
 
-/* Traffic cars */
+/* Realistic sedan cars */
 const traffic=[];
-const carColors=[0xc92727,0x2868a4,0xd8d8d8,0x1d252c,0xc6a43c,0x4e8c66];
+const carColors=[
+  0xf2f2f2,
+  0xc92727,
+  0x2868a4,
+  0x1d252c,
+  0xc6a43c,
+  0x4e8c66
+];
 
-function makeCar(color){
+const carGlass=new THREE.MeshPhysicalMaterial({
+  color:0x263a49,
+  roughness:.16,
+  metalness:.25,
+  transparent:true,
+  opacity:.92,
+  clearcoat:1
+});
+
+const chrome=mat(0xbfc5ca,.22,.85);
+const headLamp=new THREE.MeshStandardMaterial({
+  color:0xfff2cc,
+  emissive:0xffd77a,
+  emissiveIntensity:1
+});
+const tailLamp=new THREE.MeshStandardMaterial({
+  color:0xe51b2b,
+  emissive:0xb90016,
+  emissiveIntensity:.8
+});
+
+function makeCar(color=0xf2f2f2){
   const g=new THREE.Group();
-  const body=mesh(new THREE.BoxGeometry(1.65,.62,2.9),mat(color,.32,.3),g,0,.65,0);
-  const cabin=mesh(new THREE.BoxGeometry(1.35,.62,1.45),mat(0x273d50,.22,.4),g,0,1.22,-.15);
-  cabin.scale.set(1,1,.95);
-  block(g,.18,.12,.12,0xffe6a0,-.48,.65,-1.48);
-  block(g,.18,.12,.12,0xffe6a0,.48,.65,-1.48);
-  block(g,.2,.14,.12,0xff2828,-.5,.65,1.48);
-  block(g,.2,.14,.12,0xff2828,.5,.65,1.48);
+  const paint=mat(color,.24,.28);
+  const dark=mat(0x171b20,.45,.2);
 
-  for(const x of [-.82,.82]){
-    for(const z of [-.9,.9]){
-      const tire=mesh(new THREE.CylinderGeometry(.29,.29,.18,18),rubber,g,x,.38,z);
+  // Main sedan body
+  mesh(new THREE.BoxGeometry(1.82,.48,3.35),paint,g,0,.66,0);
+  mesh(new THREE.BoxGeometry(1.76,.24,1.05),paint,g,0,.88,1.05);
+  mesh(new THREE.BoxGeometry(1.78,.15,.16),paint,g,0,.49,1.72);
+  mesh(new THREE.BoxGeometry(1.72,.24,.72),paint,g,0,.88,-1.28);
+  mesh(new THREE.BoxGeometry(1.78,.15,.16),paint,g,0,.49,-1.72);
+
+  // Cabin
+  const cabinGeo=new THREE.BufferGeometry();
+  const vertices=new Float32Array([
+    -.76,.88,.72, .76,.88,.72,
+    -.58,1.52,.30, .58,1.52,.30,
+    -.58,1.52,-.72, .58,1.52,-.72,
+    -.76,.88,-1.02, .76,.88,-1.02
+  ]);
+
+  const indices=[
+    0,1,3,0,3,2,
+    2,3,5,2,5,4,
+    4,5,7,5,6,7,
+    0,2,6,0,6,7,
+    1,5,3,1,7,5,
+    0,7,1,1,7,6
+  ];
+
+  cabinGeo.setAttribute("position",new THREE.BufferAttribute(vertices,3));
+  cabinGeo.setIndex(indices);
+  cabinGeo.computeVertexNormals();
+
+  const cabin=new THREE.Mesh(cabinGeo,paint);
+  cabin.castShadow=true;
+  cabin.receiveShadow=true;
+  g.add(cabin);
+
+  // Windshields
+  const frontGlass=mesh(
+    new THREE.BoxGeometry(1.28,.43,.035),
+    carGlass,g,0,1.25,.70
+  );
+  frontGlass.rotation.x=-.45;
+
+  const rearGlass=mesh(
+    new THREE.BoxGeometry(1.27,.42,.035),
+    carGlass,g,0,1.25,-.88
+  );
+  rearGlass.rotation.x=.45;
+
+  // Windows and side mirrors
+  for(const side of [-1,1]){
+    mesh(new THREE.BoxGeometry(.035,.42,1.38),carGlass,g,side*.765,1.25,-.12);
+    mesh(new THREE.BoxGeometry(.045,.66,.045),dark,g,side*.78,1.19,-.12);
+
+    for(const z of [-.48,.48]){
+      mesh(new THREE.BoxGeometry(.035,.045,.19),chrome,g,side*.92,.83,z);
+    }
+
+    mesh(new THREE.BoxGeometry(.22,.13,.25),paint,g,side*.96,1.22,.59);
+    mesh(new THREE.BoxGeometry(.035,.09,2.0),chrome,g,side*.916,.62,0);
+  }
+
+  // Front grille
+  mesh(new THREE.BoxGeometry(.78,.22,.045),dark,g,0,.65,1.72);
+
+  for(let i=0;i<3;i++){
+    mesh(new THREE.BoxGeometry(.7,.025,.025),chrome,g,0,.59+i*.065,1.75);
+  }
+
+  // Headlights and tail lights
+  for(const x of [-.65,.65]){
+    mesh(new THREE.BoxGeometry(.38,.19,.08),headLamp,g,x,.82,1.73);
+    mesh(new THREE.BoxGeometry(.34,.19,.08),tailLamp,g,x,.82,-1.73);
+  }
+
+  // Wheels
+  for(const x of [-.91,.91]){
+    for(const z of [-1.05,1.05]){
+      const tire=mesh(
+        new THREE.CylinderGeometry(.34,.34,.2,32),
+        rubber,g,x,.39,z
+      );
       tire.rotation.z=Math.PI/2;
-      mesh(new THREE.CylinderGeometry(.14,.14,.19,12),bikeSilver,g,x,.38,z).rotation.z=Math.PI/2;
+
+      const rim=mesh(
+        new THREE.CylinderGeometry(.22,.22,.215,24),
+        chrome,g,x,.39,z
+      );
+      rim.rotation.z=Math.PI/2;
+
+      const hub=mesh(
+        new THREE.CylinderGeometry(.09,.09,.23,16),
+        dark,g,x,.39,z
+      );
+      hub.rotation.z=Math.PI/2;
     }
   }
+
+  // Number plate
+  mesh(new THREE.BoxGeometry(.48,.13,.035),mat(0xffffff),g,0,.57,1.78);
+
   return g;
 }
 
 function spawnCar(){
-  const car=makeCar(carColors[Math.floor(Math.random()*carColors.length)]);
+  const color=carColors[Math.floor(Math.random()*carColors.length)];
+  const car=makeCar(color);
   const laneX=[-4,0,4][Math.floor(Math.random()*3)];
   car.position.set(laneX,0,-120);
   scene.add(car);
   traffic.push(car);
 }
 
-/* Decorative roadside parked cars */
-function parkedCar(x,z){
-  const car=makeCar(0x66717c);
-  car.scale.set(.85,.85,.85);
-  car.position.set(x,0,z);
-  scene.add(car);
-  scenery.push(car);
-}
-parkedCar(-9,-20);
-parkedCar(9,-65);
-
 /* Game controls */
 let lane=1,running=false,last=0,score=0,scoreProgress=0;
 let speed=25,spawnTimer=0;
 let best=Number(localStorage.getItem("mp-racing-best")||0);
+
 $("best").textContent=$("best2").textContent=best;
 
 function move(d){
   if(running)lane=Math.max(0,Math.min(2,lane+d));
 }
-$("left").addEventListener("pointerdown",e=>{e.preventDefault();move(-1)});
-$("right").addEventListener("pointerdown",e=>{e.preventDefault();move(1)});
+
+$("left").addEventListener("pointerdown",e=>{
+  e.preventDefault();move(-1);
+});
+$("right").addEventListener("pointerdown",e=>{
+  e.preventDefault();move(1);
+});
+
 addEventListener("keydown",e=>{
   if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")move(-1);
   if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")move(1);
@@ -493,8 +603,11 @@ function updateStats(){
 function reset(){
   traffic.forEach(o=>scene.remove(o));
   traffic.length=0;
-  score=0;scoreProgress=0;speed=25;
-  lane=1;spawnTimer=0;
+  score=0;
+  scoreProgress=0;
+  speed=25;
+  lane=1;
+  spawnTimer=0;
   bike.position.x=0;
   updateStats();
 }
@@ -504,13 +617,16 @@ function finish(){
   best=Math.max(best,score);
   localStorage.setItem("mp-racing-best",best);
   updateStats();
+
   $("overlay").innerHTML=`
     <div class="dialog">
       <h2 style="color:#f5c85b">🏁 রেস শেষ!</h2>
       <p>আপনার স্কোর: ${score}</p>
       <p>মোট দূরত্ব: ${totalKm.toFixed(1)} KM</p>
       <button class="primary" id="restart">↻ আবার খেলুন</button>
-    </div>`;
+    </div>
+  `;
+
   $("overlay").classList.remove("hidden");
   $("restart").onclick=start;
 }
@@ -522,11 +638,13 @@ function start(){
   last=performance.now();
   requestAnimationFrame(loop);
 }
+
 $("start").onclick=start;
 
-/* Animation */
+/* Game animation */
 function loop(now){
   if(!running)return;
+
   const dt=Math.min((now-last)/1000,.04);
   last=now;
 
@@ -538,33 +656,33 @@ function loop(now){
   }
 
   speed=Math.min(48,25+score*.015);
+
   totalKm+=(speed*dt)/10;
   localStorage.setItem("mp-racing-total-km",String(totalKm));
   updateDistance();
+
   if(totalKm>=nextMilestone)checkReward();
 
-  bike.position.x+=( [-4,0,4][lane]-bike.position.x)*Math.min(1,dt*8);
+  bike.position.x+=([-4,0,4][lane]-bike.position.x)*Math.min(1,dt*8);
   bike.rotation.z=(bike.position.x-[-4,0,4][lane])*.04;
   bike.position.y=Math.sin(now*.009)*.015;
 
   camera.position.x+=(bike.position.x*.18-camera.position.x)*dt*2;
   camera.lookAt(bike.position.x*.15,1,-8);
 
-  /* Move road markings */
-  scene.traverse(obj=>{
-    if(obj.userData.roadMark){
-      obj.position.z+=speed*dt;
-      if(obj.position.z>12)obj.position.z-=240;
-    }
-  });
+  // Road markings
+  for(const mark of roadMarks){
+    mark.position.z+=speed*dt;
+    if(mark.position.z>12)mark.position.z-=240;
+  }
 
-  /* Move roadside scenery */
+  // Roadside scenery
   for(const obj of scenery){
     obj.position.z+=speed*dt;
     if(obj.position.z>25)obj.position.z-=230;
   }
 
-  /* Spawn traffic */
+  // Traffic
   spawnTimer+=dt;
   if(spawnTimer>Math.max(.65,1.45-score/1800)){
     spawnCar();
@@ -575,8 +693,10 @@ function loop(now){
     const car=traffic[i];
     car.position.z+=speed*dt;
 
-    if(Math.abs(car.position.z-bike.position.z)<1.65 &&
-       Math.abs(car.position.x-bike.position.x)<1.25){
+    if(
+      Math.abs(car.position.z-bike.position.z)<1.65 &&
+      Math.abs(car.position.x-bike.position.x)<1.25
+    ){
       finish();
       return;
     }
@@ -592,21 +712,15 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 
-/* Tag road markers for scrolling */
-scene.traverse(obj=>{
-  if(obj.geometry?.type==="BoxGeometry" &&
-     obj.position.y===.045 &&
-     Math.abs(obj.position.x)===2.15){
-    obj.userData.roadMark=true;
-  }
-});
-
+/* Responsive screen */
 function resize(){
-  const w=host.clientWidth,h=host.clientHeight;
+  const w=host.clientWidth;
+  const h=host.clientHeight;
   camera.aspect=w/h;
   camera.updateProjectionMatrix();
   renderer.setSize(w,h);
 }
+
 new ResizeObserver(resize).observe(host);
 resize();
 renderer.render(scene,camera);
