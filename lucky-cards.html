@@ -78,20 +78,17 @@ button{border:0;border-radius:12px;padding:13px 12px;font-weight:800;font-size:1
  <div class="message" id="message">খেলা শুরু করতে “কার্ড ঘোরান” চাপুন।</div>
 
  <div class="controls">
-  <button id="spin" disabled>🃏 ১,০০০ Coin দিয়ে খেলুন</button>
+  <button id="spin" disabled>🃏 ৩০০ Coin দিয়ে খেলুন</button>
   <button id="reset">↻ নতুন খেলা</button>
  </div>
 </section>
 
 <section class="rules">
  <b>🎁 পুরস্কার নিয়ম</b><br>
- • প্রতিটি রাউন্ড খেলতে ১,০০০ Coin খরচ হবে।<br>
+ • প্রতিটি রাউন্ড খেলতে ৩০০ Coin খরচ হবে।<br>
  • কার্ডের পয়েন্ট যোগ করে পুরস্কার নির্ধারণ হবে।<br>
  • একই চিহ্নের ৩টি বা তার বেশি কার্ড থাকলে অতিরিক্ত ৫০ Coin বোনাস।<br>
- • প্রতি রাউন্ডে সর্বোচ্চ ২০০ Coin কার্ড বোনাস পাওয়া যাবে।<br>
- • ২০% সম্ভাবনায় ১০০, ৪০০, ৫০০, ৮০০ অথবা ১,৫০০ Coin সারপ্রাইজ বোনাস পাওয়া যাবে।<br>
- • সাধারণ পুরস্কার ও সারপ্রাইজ বোনাস একই MP book Coin Balance-এ জমা হবে।<br>
- • এটি বিনোদনের জন্য ভার্চুয়াল Coin গেম; বাস্তব অর্থের লেনদেন নেই।
+ ।<br>
 </section>
 
 <div class="notice">MP book • Lucky Cards • Shared Virtual Coins</div>
@@ -188,7 +185,7 @@ async function loadWallet() {
  coins = Number(data?.balance || 0);
  updateStats();
  $('spin').disabled = false;
- $('spin').textContent = '🃏 ১,০০০ Coin দিয়ে খেলুন';
+ $('spin').textContent = '🃏 ৩০০ Coin দিয়ে খেলুন';
  setMessage('আপনার Coin Balance প্রস্তুত। খেলা শুরু করুন।');
 }
 
