@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101426">
+<title>MP book - iOS Launcher</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ color:white;background:#101426;min-height:100vh;
+}
+.phone{
+ min-height:100vh;max-width:520px;margin:auto;position:relative;
+ overflow:hidden;background:linear-gradient(145deg,#152c54,#563b85,#11182d);
+}
+.status{
+ height:48px;padding:13px 24px;display:flex;
+ justify-content:space-between;font-size:14px;font-weight:600;
+}
+.header{text-align:center;padding:25px 10px 15px}
+.clock{font-size:65px;font-weight:300;letter-spacing:-3px}
+.date{font-size:17px;opacity:.85}
+.search{
+ margin:15px 22px;background:#ffffff25;border-radius:25px;
+ padding:12px 18px;backdrop-filter:blur(15px);
+}
+.grid{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:27px 12px;padding:25px 16px;
+}
+.app{text-align:center;cursor:pointer;min-width:0}
+.app-icon{
+ width:62px;height:62px;margin:auto;border-radius:17px;
+ display:flex;align-items:center;justify-content:center;
+ font-size:32px;background:#ffffff25;
+ box-shadow:0 7px 20px #0003;backdrop-filter:blur(15px);
+}
+.app-name{font-size:12px;margin-top:7px;text-shadow:0 1px 4px #000}
+.dock{
+ position:absolute;bottom:22px;left:15px;right:15px;
+ display:flex;justify-content:space-around;align-items:center;
+ background:#ffffff35;border:1px solid #ffffff25;
+ border-radius:28px;padding:13px 5px;backdrop-filter:blur(25px);
+}
+.dock .app-icon{width:54px;height:54px}
+.page{display:none;min-height:100vh;padding-bottom:30px}
+.page.active{display:block}
+.top{
+ padding:18px 20px;display:flex;align-items:center;gap:15px;
+}
+.back{
+ border:0;color:#fff;background:#ffffff25;border-radius:12px;
+ padding:10px 15px;font-size:16px;
+}
+h2{font-size:27px;margin:10px 20px}
+.card{
+ margin:12px 16px;padding:17px;background:#ffffff18;
+ border:1px solid #ffffff15;border-radius:19px;
+ backdrop-filter:blur(15px);
+}
+.setting{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:15px 0;border-bottom:1px solid #ffffff20;
+ cursor:pointer;
+}
+.setting:last-child{border:0}
+.switch{accent-color:#34c759;width:21px;height:21px}
+button{cursor:pointer}
+.control-grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.control{
+ padding:23px 8px;border-radius:20px;text-align:center;
+ background:#ffffff25;font-size:16px;
+}
+.control.on{background:#087cff}
+input[type=range]{width:100%;accent-color:white}
+.wallpapers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wall{
+ height:120px;border-radius:16px;border:2px solid #ffffff50;
+}
+.modal{
+ display:none;position:fixed;inset:0;background:#0009;
+ z-index:10;align-items:center;justify-content:center;padding:20px;
+}
+.modal.show{display:flex}
+.modal-content{
+ width:100%;max-width:400px;background:#202c46;
+ padding:25px;border-radius:25px;
+}
+.small{opacity:.7;font-size:13px}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+<!-- HOME -->
+<section id="home" class="page active">
+ <div class="status">
+  <span id="statusTime">12:00</span>
+  <span>● Wi-Fi ▰ 100%</span>
+ </div>
+ <div class="header">
+  <div class="clock" id="clock">12:00</div>
+  <div class="date" id="date"></div>
+ </div>
+ <div class="search">🔍 Search</div>
+
+ <div class="grid">
+  <div class="app" onclick="openApp('phone')">
+   <div class="app-icon">📞</div><div class="app-name">Phone</div>
+  </div>
+  <div class="app" onclick="openApp('messages')">
+   <div class="app-icon">💬</div><div class="app-name">Messages</div>
+  </div>
+  <div class="app" onclick="openApp('photos')">
+   <div class="app-icon">🌈</div><div class="app-name">Photos</div>
+  </div>
+  <div class="app" onclick="openApp('camera')">
+   <div class="app-icon">📷</div><div class="app-name">Camera</div>
+  </div>
+  <div class="app" onclick="openApp('settings')">
+   <div class="app-icon">⚙️</div><div class="app-name">Settings</div>
+  </div>
+  <div class="app" onclick="openApp('weather')">
+   <div class="app-icon">🌤️</div><div class="app-name">Weather</div>
+  </div>
+  <div class="app" onclick="openApp('music')">
+   <div class="app-icon">🎵</div><div class="app-name">Music</div>
+  </div>
+  <div class="app" onclick="openApp('calendar')">
+   <div class="app-icon">📅</div><div class="app-name">Calendar</div>
+  </div>
+  <div class="app" onclick="openApp('mpbook')">
+   <div class="app-icon">👑</div><div class="app-name">MP book</div>
+  </div>
+  <div class="app" onclick="openApp('library')">
+   <div class="app-icon">📚</div><div class="app-name">App Library</div>
+  </div>
+  <div class="app" onclick="openApp('control')">
+   <div class="app-icon">🎛️</div><div class="app-name">Control</div>
+  </div>
+  <div class="app" onclick="openApp('browser')">
+   <div class="app-icon">🌐</div><div class="app-name">Browser</div>
+  </div>
+ </div>
+
+ <div class="dock">
+  <div class="app" onclick="openApp('phone')"><div class="app-icon">📞</div></div>
+  <div class="app" onclick="openApp('messages')"><div class="app-icon">💬</div></div>
+  <div class="app" onclick="openApp('browser')"><div class="app-icon">🌐</div></div>
+  <div class="app" onclick="openApp('music')"><div class="app-icon">🎵</div></div>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="page">
+ <div class="top"><button class="back" onclick="goHome()">‹ Home</button></div>
+ <h2>Settings</h2>
+ <div class="card">
+  <div style="font-size:21px">👤 My Account</div>
+  <div class="small">MP book iOS Experience</div>
+ </div>
+ <div class="card">
+  <div class="setting" onclick="openApp('wifi')">📶 Wi-Fi <span>›</span></div>
+  <div class="setting" onclick="openApp('bluetooth')">ᛒ Bluetooth <span>›</span></div>
+  <div class="setting" onclick="openApp('display')">☀️ Display & Brightness <span>›</span></div>
+  <div class="setting" onclick="openApp('wallpaper')">🖼️ Wallpaper <span>›</span></div>
+  <div class="setting" onclick="openApp('sounds')">🔔 Sounds & Haptics <span>›</span></div>
+  <div class="setting" onclick="openApp('privacy')">🔒 Privacy & Security <span>›</span></div>
+  <div class="setting" onclick="openApp('about')">ℹ️ About <span>›</span></div>
+ </div>
+ <div class="card">
+  <div class="setting" onclick="openApp('control')">🎛️ Control Center <span>›</span></div>
+  <div class="setting" onclick="openApp('library')">📱 App Library <span>›</span></div>
+  <div class="setting" onclick="openApp('mpbook')">👑 Return to MP book <span>›</span></div>
+ </div>
+</section>
+
+<!-- CONTROL CENTER -->
+<section id="control" class="page">
+ <div class="top"><button class="back" onclick="goHome()">‹ Home</button></div>
+ <h2>Control Center</h2>
+ <div class="card">
+  <div class="control-grid">
+   <div class="control on" onclick="toggle(this)">📶<br>Wi-Fi</div>
+   <div class="control" onclick="toggle(this)">ᛒ<br>Bluetooth</div>
+   <div class="control" onclick="toggle(this)">✈️<br>Airplane</div>
+   <div class="control" onclick="toggle(this)">🌙<br>Focus</div>
+  </div>
+ </div>
+ <div class="card">
+  <p>☀️ Brightness</p>
+  <input type="range" min="20" max="100" value="85" oninput="brightness(this.value)">
+  <p>🔊 Volume</p>
+  <input type="range" min="0" max="100" value="60">
+ </div>
+</section>
+
+<!-- WALLPAPER -->
+<section id="wallpaper" class="page">
+ <div class="top"><button class="back" onclick="openApp('settings')">‹ Settings</button></div>
+ <h2>Wallpaper</h2>
+ <div class="card wallpapers">
+  <div class="wall" style="background:linear-gradient(135deg,#00c6ff,#0072ff)" onclick="wallpaper(1)"></div>
+  <div class="wall" style="background:linear-gradient(135deg,#f953c6,#b91d73)" onclick="wallpaper(2)"></div>
+  <div class="wall" style="background:linear-gradient(135deg,#11998e,#38ef7d)" onclick="wallpaper(3)"></div>
+  <div class="wall" style="background:linear-gradient(135deg,#654ea3,#eaafc8)" onclick="wallpaper(4)"></div>
+  <div class="wall" style="background:linear-gradient(135deg,#232526,#414345)" onclick="wallpaper(5)"></div>
+  <div class="wall" style="background:linear-gradient(135deg,#fc4a1a,#f7b733)" onclick="wallpaper(6)"></div>
+ </div>
+ <p class="small" style="text-align:center">একটি Wallpaper নির্বাচন করো</p>
+</section>
+
+<!-- OTHER APPS -->
+<section id="other" class="page">
+ <div class="top"><button class="back" onclick="goHome()">‹ Home</button></div>
+ <h2 id="otherTitle">App</h2>
+ <div class="card" id="otherContent"></div>
+</section>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+ <div class="modal-content">
+  <h2>MP book iOS</h2>
+  <p>তোমার iOS স্টাইল Launcher</p>
+  <button class="back" onclick="closeModal()">Close</button>
+ </div>
+</div>
+
+</div>
+
+<script>
+const pages=['home','settings','control','wallpaper','other'];
+
+function goHome(){
+ pages.forEach(id=>document.getElementById(id).classList.remove('active'));
+ document.getElementById('home').classList.add('active');
+}
+
+function openApp(app){
+ pages.forEach(id=>document.getElementById(id).classList.remove('active'));
+
+ if(pages.includes(app)){
+  document.getElementById(app).classList.add('active');
+  return;
+ }
+
+ if(app==='mpbook'){
+  location.href='./index.html';
+  return;
+ }
+
+ const names={
+ phone:'Phone',messages:'Messages',photos:'Photos',
+ camera:'Camera',weather:'Weather',music:'Music',
+ calendar:'Calendar',library:'App Library',
+ browser:'Browser',wifi:'Wi-Fi',bluetooth:'Bluetooth',
+ display:'Display & Brightness',sounds:'Sounds & Haptics',
+ privacy:'Privacy & Security',about:'About This Launcher'
+ };
+
+ const descriptions={
+ phone:'ফোন কল করার জন্য তোমার ফোনের Dialer ব্যবহার করো।',
+ messages:'এটি একটি Demo Messages পেজ।',
+ photos:'তোমার ছবি দেখতে ফোনের Gallery ব্যবহার করো।',
+ camera:'ক্যামেরা খুলতে ফোনের Camera App ব্যবহার করো।',
+ weather:'আবহাওয়ার তথ্য দেখতে ইন্টারনেট সংযোগ প্রয়োজন।',
+ music:'Music Player Demo',
+ calendar:'Calendar App Demo',
+ library:'তোমার Launcher-এর সব অ্যাপ এখানে থাকবে।',
+ browser:'তোমার ফোনের Browser ব্যবহার করো।',
+ wifi:'Wi-Fi-এর আসল সেটিংস পরিবর্তন করতে Android Settings ব্যবহার করো।',
+ bluetooth:'Bluetooth-এর আসল সেটিংস Android Settings থেকে পরিবর্তন করো।',
+ display:'এই Launcher-এর Brightness Control ব্যবহার করো।',
+ sounds:'সাউন্ড সেটিংস ফোনের Android Settings-এ রয়েছে।',
+ privacy:'তোমার ব্যক্তিগত তথ্য Android Settings থেকে নিয়ন্ত্রণ করো।',
+ about:'MP book iOS Launcher Version 1.0'
+ };
+
+ document.getElementById('otherTitle').textContent=names[app]||app;
+ document.getElementById('otherContent').innerHTML=
+ '<p style="font-size:35px;text-align:center">🍎</p><p>'+
+ (descriptions[app]||'এই অ্যাপটি Demo হিসেবে তৈরি করা হয়েছে।')+
+ '</p><p class="small">এটি MP book-এর iOS-style interface।</p>';
+ document.getElementById('other').classList.add('active');
+}
+
+function toggle(el){el.classList.toggle('on')}
+
+function brightness(v){
+ document.getElementById('phone').style.filter=
+ 'brightness('+ (0.5+v/200)+')';
+}
+
+function wallpaper(n){
+ const backgrounds=[
+ '',
+ 'linear-gradient(135deg,#00c6ff,#0072ff)',
+ 'linear-gradient(135deg,#f953c6,#b91d73)',
+ 'linear-gradient(135deg,#11998e,#38ef7d)',
+ 'linear-gradient(135deg,#654ea3,#eaafc8)',
+ 'linear-gradient(135deg,#232526,#414345)',
+ 'linear-gradient(135deg,#fc4a1a,#f7b733)'
+ ];
+ document.getElementById('phone').style.background=backgrounds[n];
+ localStorage.setItem('mpiosWallpaper',n);
+}
+
+function closeModal(){
+ document.getElementById('modal').classList.remove('show');
+}
+
+function updateClock(){
+ const d=new Date();
+ const time=d.toLocaleTimeString('en-US',{
+ hour:'2-digit',minute:'2-digit',hour12:false
+ });
+ document.getElementById('clock').textContent=time;
+ document.getElementById('statusTime').textContent=time;
+ document.getElementById('date').textContent=
+ d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+}
+updateClock();
+setInterval(updateClock,1000);
+
+const saved=localStorage.getItem('mpiosWallpaper');
+if(saved) wallpaper(Number(saved));
+</script>
+</body>
+</html>
