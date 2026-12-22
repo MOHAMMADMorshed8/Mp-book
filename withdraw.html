@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091321">
+<title>MP book | Coin Withdraw</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#091321;--card:#14243a;--panel:#1a2e47;--gold:#f5c85b;--line:#34465e;--text:#edf3ff;--muted:#9aacc4;--green:#35d08a;--red:#ff6877}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#07111e,#10233b);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif}
+header{padding:15px;background:#101e31;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.brand{font-weight:bold;color:var(--gold);font-size:20px}a{color:var(--gold)}.back{border:1px solid #8b682c;padding:8px 12px;border-radius:9px;text-decoration:none}
+main{max-width:850px;margin:auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin:13px 0}.hero{text-align:center;background:linear-gradient(130deg,#493817,#172a43);border-color:#bd8b28}.hero strong{display:block;color:var(--gold);font-size:30px;margin:7px}
+label{display:block;margin:12px 0 6px;color:#d9e4f3}input,select{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:white;font:inherit}
+button{border:0;border-radius:10px;padding:12px 15px;background:linear-gradient(135deg,#b17d24,#f5d16d);color:#17120a;font-weight:bold;cursor:pointer}button:disabled{opacity:.5}.wide{width:100%;margin-top:15px}.muted,.small{color:var(--muted);font-size:13px}.status{padding:11px;border-radius:9px;background:#102b3c;margin-top:12px;white-space:pre-wrap}.good{color:var(--green)}.bad{color:var(--red)}.item{padding:13px;margin:9px 0;border:1px solid var(--line);border-radius:11px;background:var(--panel)}.item strong{color:var(--gold)}.actions{display:flex;gap:8px;margin-top:10px}.reject{background:#853344;color:white}.empty{text-align:center;color:var(--muted);padding:20px}
+</style>
+</head>
+<body>
+<header><div class="brand">👑 MP book · Withdraw</div><a class="back" href="coins.html">← Coin Balance</a></header>
+<main>
+ <section class="card hero"><div>🪙 Withdraw Rate</div><strong>১০,০০০ কয়েন = ৳৫০০</strong><div class="muted">সর্বনিম্ন Withdraw ১০,০০০ কয়েন · ২০ কয়েন = ১ টাকা</div><p id="balance">Balance লোড হচ্ছে...</p></section>
+ <section class="card">
+  <h2 style="color:var(--gold)">💸 টাকা উত্তোলনের আবেদন</h2>
+  <p class="muted">আবেদন জমা হলে কয়েন Wallet থেকে কেটে Pending থাকবে। Admin Reject করলে কয়েন ফেরত যাবে।</p>
+  <form id="withdrawForm">
+   <label for="coins">কত কয়েন Withdraw করবেন?</label><input id="coins" type="number" min="10000" step="1" value="10000" required>
+   <p class="small" id="amountPreview">আপনি পাবেন: ৳৫০০</p>
+   <label for="method">পেমেন্ট মাধ্যম</label><select id="method" required><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option></select>
+   <label for="number">বিকাশ / নগদ নম্বর</label><input id="number" type="tel" inputmode="numeric" autocomplete="tel" minlength="10" maxlength="15" placeholder="01XXXXXXXXX" required>
+   <button class="wide" id="submitBtn" type="submit">Withdraw Request জমা দিন</button>
+   <div id="formStatus" class="status" hidden></div>
+  </form>
+ </section>
+ <section class="card"><h2 style="color:var(--gold)">📜 আমার Withdraw History</h2><div id="history" class="empty">লোড হচ্ছে...</div></section>
+ <section class="card" id="adminPanel" hidden><h2 style="color:var(--gold)">🛡️ Admin Withdraw Approval</h2><div id="adminList" class="empty">লোড হচ্ছে...</div></section>
+</main>
+<script>
+const sb=window.supabase.createClient("https://pdypshgbihrqntvlkhui.supabase.co","sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO");
+const $=id=>document.getElementById(id);let user=null;let balance=0;
+const fmt=n=>Number(n||0).toLocaleString("en-US");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function status(msg,good=false){$("formStatus").hidden=false;$("formStatus").className="status "+(good?"good":"bad");$("formStatus").textContent=msg}
+function refreshPreview(){const n=Math.max(0,Number($("coins").value)||0);$("amountPreview").textContent="আপনি পাবেন: ৳"+fmt(n/20)+" (২০ কয়েন = ১ টাকা)"}$("coins").addEventListener("input",refreshPreview);
+async function loadBalance(){const {data,error}=await sb.from("coin_wallets").select("balance").eq("user_id",user.id).maybeSingle();if(error)throw error;balance=Number(data?.balance||0);$("balance").textContent="আপনার বর্তমান ব্যালেন্স: "+fmt(balance)+" কয়েন"}
+async function loadHistory(){const {data,error}=await sb.from("coin_withdrawals").select("id,coins,amount_bdt,payment_method,payment_number,status,admin_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100);if(error)throw error;if(!data?.length){$("history").innerHTML='<div class="empty">এখনো কোনো আবেদন নেই।</div>';return}$("history").innerHTML=data.map(x=>'<div class="item"><strong>#'+x.id+' · '+fmt(x.coins)+' কয়েন = ৳'+fmt(x.amount_bdt)+'</strong><div>'+ (x.payment_method==="bkash"?"বিকাশ":"নগদ")+' · '+esc(x.payment_number)+'</div><div class="small">'+new Date(x.created_at).toLocaleString()+'</div><div>স্ট্যাটাস: '+(x.status==="pending"?"⏳ Pending":x.status==="approved"?"✅ Approved":"❌ Rejected")+'</div>'+(x.admin_note?'<div class="small">Admin Note: '+esc(x.admin_note)+'</div>':'')+'</div>').join("")}
+async function loadAdmin(){const {data:profile,error:pe}=await sb.from("profiles").select("is_admin").eq("id",user.id).maybeSingle();if(pe)throw pe;if(!profile?.is_admin)return;$("adminPanel").hidden=false;const {data,error}=await sb.rpc("admin_list_coin_withdrawals");if(error)throw error;if(!data?.length){$("adminList").innerHTML='<div class="empty">কোনো Withdraw Request নেই।</div>';return}$("adminList").innerHTML=data.map(x=>'<div class="item"><strong>#'+x.id+' · '+fmt(x.coins)+' কয়েন / ৳'+fmt(x.amount_bdt)+'</strong><div>User: '+esc(x.user_id)+'</div><div>পেমেন্ট: '+(x.payment_method==="bkash"?"বিকাশ":"নগদ")+' · '+esc(x.payment_number)+'</div><div class="small">'+new Date(x.created_at).toLocaleString()+'</div><div>স্ট্যাটাস: '+esc(x.status)+'</div>'+(x.status==="pending"?'<div class="actions"><button onclick="review('+x.id+',&#39;approved&#39;)">Approve</button><button class="reject" onclick="review('+x.id+',&#39;rejected&#39;)">Reject + কয়েন ফেরত</button></div>':'')+'</div>').join("")}
+window.review=async(id,decision)=>{const note=prompt("Admin note (ঐচ্ছিক):")||"";if(!confirm(decision==="approved"?"পেমেন্ট সম্পন্ন হয়েছে নিশ্চিত করে Approve করবেন?":"Reject করলে কয়েন Wallet-এ ফেরত যাবে। নিশ্চিত?"))return;const {data,error}=await sb.rpc("review_coin_withdrawal",{p_withdrawal_id:id,p_decision:decision,p_admin_note:note});if(error){alert(error.message);return}if(!data?.success){alert(data?.message||"Review failed");return}alert(decision==="approved"?"Approved":"Rejected; কয়েন ফেরত দেওয়া হয়েছে");await loadAdmin();await loadHistory();await loadBalance()};
+$("withdrawForm").addEventListener("submit",async e=>{e.preventDefault();const n=Number($("coins").value);const phone=$("number").value.trim();if(!Number.isInteger(n)||n<10000){status("সর্বনিম্ন ১০,০০০ পূর্ণ কয়েন Withdraw করতে হবে।");return}if(!/^[0-9]{10,15}$/.test(phone)){status("সঠিক বিকাশ/নগদ নম্বর দিন।");return}if(n>balance){status("আপনার পর্যাপ্ত কয়েন নেই।");return}if(!confirm(fmt(n)+" কয়েনের বিনিময়ে ৳"+fmt(n/20)+" Withdraw Request জমা দেবেন?"))return;$("submitBtn").disabled=true;try{const {data,error}=await sb.rpc("request_coin_withdrawal",{p_coins:n,p_payment_method:$("method").value,p_payment_number:phone});if(error)throw error;if(!data?.success)throw new Error(data?.message||"আবেদন জমা হয়নি");status("✅ আবেদন জমা হয়েছে। Request #"+data.withdrawal_id+" · ৳"+fmt(data.amount_bdt),true);await loadBalance();await loadHistory()}catch(err){status("সমস্যা: "+err.message)}finally{$("submitBtn").disabled=false}});
+async function start(){const {data,error}=await sb.auth.getSession();if(error)throw error;user=data.session?.user;if(!user){$("balance").textContent="Withdraw করতে MP book-এ লগইন করুন।";$("withdrawForm").hidden=true;$("history").textContent="লগইন প্রয়োজন";return}await loadBalance();await loadHistory();await loadAdmin()}
+start().catch(e=>{ $("balance").textContent="সমস্যা: "+e.message;status(e.message) });
+</script>
+</body></html>
