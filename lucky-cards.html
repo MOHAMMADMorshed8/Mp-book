@@ -47,6 +47,7 @@ button{border:0;border-radius:12px;padding:13px 12px;font-weight:800;font-size:1
 </style>
 </head>
 <body>
+
 <header>
  <a class="back" href="games.html">← Racing 3D</a>
  <div class="brand">👑 MP BOOK ARCADE</div>
@@ -87,8 +88,9 @@ button{border:0;border-radius:12px;padding:13px 12px;font-weight:800;font-size:1
  • প্রতিটি রাউন্ড খেলতে ১,০০০ Coin খরচ হবে।<br>
  • কার্ডের পয়েন্ট যোগ করে পুরস্কার নির্ধারণ হবে।<br>
  • একই চিহ্নের ৩টি বা তার বেশি কার্ড থাকলে অতিরিক্ত ৫০ Coin বোনাস।<br>
- • প্রতি রাউন্ডে সর্বোচ্চ ২০০ Coin বোনাস পাওয়া যাবে।<br>
- • জেতা Coin আপনার MP book-এর মূল Coin Balance-এ জমা হবে।<br>
+ • প্রতি রাউন্ডে সর্বোচ্চ ২০০ Coin কার্ড বোনাস পাওয়া যাবে।<br>
+ • ২০% সম্ভাবনায় ১০০, ৪০০, ৫০০, ৮০০ অথবা ১,৫০০ Coin সারপ্রাইজ বোনাস পাওয়া যাবে।<br>
+ • সাধারণ পুরস্কার ও সারপ্রাইজ বোনাস একই MP book Coin Balance-এ জমা হবে।<br>
  • এটি বিনোদনের জন্য ভার্চুয়াল Coin গেম; বাস্তব অর্থের লেনদেন নেই।
 </section>
 
@@ -238,7 +240,7 @@ async function play() {
  setMessage('✨ Coin যাচাই হচ্ছে, কার্ড তৈরি হচ্ছে...');
 
  try {
-  // সার্ভারই Coin কাটবে, কার্ড তৈরি করবে এবং পুরস্কার জমা দেবে।
+  // সার্ভার Coin কাটবে, কার্ড তৈরি করবে এবং পুরস্কার জমা দেবে।
   const { data, error } = await sb.rpc('play_lucky_cards');
 
   if (error) throw error;
@@ -257,20 +259,23 @@ async function play() {
   coins = Number(data.balance);
   const reward = Number(data.reward || 0);
   const bonus = Number(data.bonus || 0);
+  const surprise = Number(data.surprise || 0);
 
   [...grid.children].forEach((card, i) => {
    setTimeout(() => card.classList.add('reveal'), i * 55 + 100);
   });
 
   setTimeout(() => {
-   won += reward;
+   // মোট জেতা Coin-এ সাধারণ পুরস্কার ও সারপ্রাইজ যোগ হবে।
+   won += reward + surprise;
    round++;
 
    updateStats();
 
    setMessage(
     `🎉 অভিনন্দন! ${reward.toLocaleString('en-US')} Coin জিতেছেন` +
-    (bonus ? ` (বোনাস ${bonus.toLocaleString('en-US')} Coin সহ)` : '') +
+    (bonus ? ` (কার্ড বোনাস ${bonus.toLocaleString('en-US')} Coin সহ)` : '') +
+    (surprise ? ` 🎁 সারপ্রাইজ বোনাস: ${surprise.toLocaleString('en-US')} Coin!` : '') +
     `!`
    );
 
@@ -281,7 +286,9 @@ async function play() {
    if (coins < 1000) {
     $('spin').disabled = true;
     setMessage(
-     `🎉 ${reward.toLocaleString('en-US')} Coin জিতেছেন! নতুন রাউন্ড খেলতে ১,০০০ Coin প্রয়োজন।`
+     `🎉 ${reward.toLocaleString('en-US')} Coin জিতেছেন` +
+     (surprise ? ` এবং 🎁 ${surprise.toLocaleString('en-US')} সারপ্রাইজ Coin পেয়েছেন` : '') +
+     `! নতুন রাউন্ড খেলতে ১,০০০ Coin প্রয়োজন।`
     );
    }
   }, 20 * 55 + 700);
