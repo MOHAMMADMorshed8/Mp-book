@@ -39,6 +39,7 @@ button{border:0;border-radius:12px;padding:13px 12px;font-weight:800;font-size:1
 #spin{flex:1;background:linear-gradient(180deg,#ffe58a,#d89b2d);color:#321d05;box-shadow:0 4px 0 #805018}
 #spin:disabled{opacity:.55;cursor:not-allowed}
 #reset{background:#243d55;color:#e8f2fa;border:1px solid #60788d}
+#soundToggle{width:100%;margin-top:10px;background:#173c42;color:#b8f5d5;border:1px solid #31856a}
 .message{min-height:48px;text-align:center;padding:12px 6px 2px;color:#f9dc8a;font-weight:700}
 .rules{background:#0e2031;border:1px solid #344e65;border-radius:14px;padding:13px;margin-top:14px;color:#c5d3df;font-size:13px;line-height:1.7}
 .rules b{color:#f6d47b}
@@ -78,17 +79,19 @@ button{border:0;border-radius:12px;padding:13px 12px;font-weight:800;font-size:1
  <div class="message" id="message">খেলা শুরু করতে “কার্ড ঘোরান” চাপুন।</div>
 
  <div class="controls">
-  <button id="spin" disabled>🃏 450 Coin দিয়ে খেলুন</button>
+  <button id="spin" disabled>🃏 Coin দিয়ে খেলুন</button>
   <button id="reset">↻ নতুন খেলা</button>
  </div>
+
+ <button id="soundToggle" type="button">🔊 সাউন্ড ON</button>
 </section>
 
 <section class="rules">
  <b>🎁 পুরস্কার নিয়ম</b><br>
- • প্রতিটি রাউন্ড খেলতে 450 Coin খরচ হবে।<br>
+ • প্রতিটি রাউন্ড খেলতে সার্ভারের নির্ধারিত Coin খরচ হবে।<br>
  • কার্ডের পয়েন্ট যোগ করে পুরস্কার নির্ধারণ হবে।<br>
- • একই চিহ্নের ৩টি বা তার বেশি কার্ড থাকলে অতিরিক্ত ৫০ Coin বোনাস।<br>
- ।<br>
+ • একই চিহ্নের ৩টি বা তার বেশি কার্ড থাকলে অতিরিক্ত বোনাস পাওয়া যেতে পারে।<br>
+ • সাউন্ড বন্ধ বা চালু করতে সাউন্ড বাটনে চাপ দিন।
 </section>
 
 <div class="notice">MP book • Lucky Cards • Shared Virtual Coins</div>
@@ -102,7 +105,6 @@ const SUPABASE_URL = 'https://pdypshgbihrqntvlkhui.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const $ = id => document.getElementById(id);
 
 let user = null;
@@ -111,7 +113,78 @@ let busy = false;
 let round = Number(localStorage.getItem('mpLuckyRound') || 1);
 let won = Number(localStorage.getItem('mpLuckyWon') || 0);
 
-const grid = $('grid');
+/* Sound system */
+let soundEnabled = localStorage.getItem('mpLuckySound') !== 'off';
+let audioContext = null;
+
+function playTone(frequency, duration, type='sine', volume=0.12, delay=0) {
+ if (!soundEnabled) return;
+
+ try {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+
+  if (!audioContext) audioContext = new AudioCtx();
+  if (audioContext.state === 'suspended') audioContext.resume();
+
+  const start = audioContext.currentTime + delay;
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+
+  gain.gain.setValueAtTime(0.001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.03);
+ } catch (e) {
+  console.warn('Sound unavailable:', e);
+ }
+}
+
+function playGameSound(kind) {
+ if (!soundEnabled) return;
+
+ if (kind === 'flip') {
+  playTone(520, 0.09, 'triangle', 0.07);
+ } else if (kind === 'match') {
+  playTone(660, 0.13, 'sine', 0.10, 0);
+  playTone(830, 0.13, 'sine', 0.10, 0.13);
+  playTone(990, 0.18, 'sine', 0.10, 0.26);
+ } else if (kind === 'win') {
+  [523,659,784,1047].forEach((f,i) =>
+   playTone(f, 0.22, 'sine', 0.12, i * 0.15)
+  );
+ } else if (kind === 'coin') {
+  playTone(880, 0.12, 'triangle', 0.10, 0);
+  playTone(1320, 0.18, 'triangle', 0.10, 0.13);
+ } else if (kind === 'error') {
+  playTone(260, 0.16, 'sawtooth', 0.07, 0);
+  playTone(190, 0.20, 'sawtooth', 0.07, 0.17);
+ }
+}
+
+function updateSoundButton() {
+ const btn = $('soundToggle');
+ if (!btn) return;
+ btn.textContent = soundEnabled ? '🔊 সাউন্ড ON' : '🔇 সাউন্ড OFF';
+ btn.setAttribute('aria-pressed', String(soundEnabled));
+}
+
+$('soundToggle').addEventListener('click', () => {
+ soundEnabled = !soundEnabled;
+ localStorage.setItem('mpLuckySound', soundEnabled ? 'on' : 'off');
+ updateSoundButton();
+ if (soundEnabled) playGameSound('match');
+});
+
+let grid = $('grid');
 
 function updateStats() {
  $('coins').textContent = Number(coins).toLocaleString('en-US');
@@ -185,7 +258,7 @@ async function loadWallet() {
  coins = Number(data?.balance || 0);
  updateStats();
  $('spin').disabled = false;
- $('spin').textContent = '🃏 ৩০০ Coin দিয়ে খেলুন';
+ $('spin').textContent = '🃏 Coin দিয়ে খেলুন';
  setMessage('আপনার Coin Balance প্রস্তুত। খেলা শুরু করুন।');
 }
 
@@ -223,11 +296,13 @@ async function play() {
 
  if (!user) {
   setMessage('প্রথমে MP book-এ লগইন করুন।');
+  playGameSound('error');
   return;
  }
 
  if (coins < 1000) {
   setMessage('দুঃখিত! খেলতে কমপক্ষে ১,০০০ Coin প্রয়োজন।');
+  playGameSound('error');
   return;
  }
 
@@ -237,7 +312,6 @@ async function play() {
  setMessage('✨ Coin যাচাই হচ্ছে, কার্ড তৈরি হচ্ছে...');
 
  try {
-  // সার্ভার Coin কাটবে, কার্ড তৈরি করবে এবং পুরস্কার জমা দেবে।
   const { data, error } = await sb.rpc('play_lucky_cards');
 
   if (error) throw error;
@@ -250,7 +324,6 @@ async function play() {
    throw new Error(data?.message || 'এই রাউন্ডটি খেলা যায়নি।');
   }
 
-  // সার্ভারের তৈরি কার্ডই স্ক্রিনে দেখানো হবে।
   renderServerCards(data.cards);
 
   coins = Number(data.balance);
@@ -259,15 +332,31 @@ async function play() {
   const surprise = Number(data.surprise || 0);
 
   [...grid.children].forEach((card, i) => {
-   setTimeout(() => card.classList.add('reveal'), i * 55 + 100);
+   setTimeout(() => {
+    card.classList.add('reveal');
+    playGameSound('flip');
+   }, i * 55 + 100);
   });
 
   setTimeout(() => {
-   // মোট জেতা Coin-এ সাধারণ পুরস্কার ও সারপ্রাইজ যোগ হবে।
    won += reward + surprise;
    round++;
 
    updateStats();
+
+   const suitCounts = {};
+   (data.cards || []).forEach(card => {
+    const suit = String(card.suit || '');
+    suitCounts[suit] = (suitCounts[suit] || 0) + 1;
+   });
+
+   const hasMatch = Object.values(suitCounts).some(count => count >= 3);
+   if (hasMatch) playGameSound('match');
+
+   if (reward > 0 || bonus > 0 || surprise > 0) {
+    playGameSound('win');
+    playGameSound('coin');
+   }
 
    setMessage(
     `🎉 অভিনন্দন! ${reward.toLocaleString('en-US')} Coin জিতেছেন` +
@@ -292,10 +381,10 @@ async function play() {
 
  } catch (error) {
   console.error('Lucky Cards error:', error);
+  playGameSound('error');
 
   setMessage('খেলা হয়নি: ' + (error.message || 'অজানা সমস্যা'));
 
-  // ব্যর্থ হলে সার্ভার থেকে আসল ব্যালেন্স আবার পড়ুন।
   await loadWallet();
 
   busy = false;
@@ -309,6 +398,7 @@ $('reset').addEventListener('click', resetBoard);
 
 createBoard();
 updateStats();
+updateSoundButton();
 loadWallet();
 
 sb.auth.onAuthStateChange(() => {
