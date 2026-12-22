@@ -52,6 +52,11 @@ jobs:
 
           mkdir -p app/src/main/java/com/mdmorshed/mpbook
 
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "app/src/main/res/mipmap-$density"
+            cp ic_launcher.png "app/src/main/res/mipmap-$density/ic_launcher.png"
+          done
+
           cat > settings.gradle <<'EOF'
           pluginManagement {
               repositories {
@@ -106,6 +111,8 @@ jobs:
               <application
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
                   android:label="MP book"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
                   android:usesCleartextTraffic="false"
                   android:hardwareAccelerated="true">
 
