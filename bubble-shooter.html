@@ -4,120 +4,205 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10152f">
 <title>MP book - Babul Shot</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:radial-gradient(circle,#252052,#071321);
- color:white;font-family:Arial;text-align:center
+ margin:0;background:radial-gradient(circle,#34205b,#071321);
+ color:white;font-family:Arial,sans-serif;text-align:center
 }
 header{
- padding:18px;font-size:25px;font-weight:bold;
- background:linear-gradient(90deg,#ff0080,#7928ca,#00c6ff)
+ padding:18px;background:linear-gradient(90deg,#ff0080,#7928ca,#00c6ff);
+ font-size:25px;font-weight:bold
 }
 .panel{
- max-width:500px;margin:15px auto;padding:12px;
+ max-width:500px;margin:15px auto;padding:15px;
  background:#15243a;border:2px solid #a855f7;
  border-radius:20px
 }
-.info{display:flex;justify-content:space-around;color:#ffe66d}
+.info{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;color:#ffe66d}
 canvas{
  width:100%;height:auto;display:block;
  background:radial-gradient(#202c56,#10152f);
  border:2px solid #00eaff;border-radius:14px;
- touch-action:pan-y
+ touch-action:manipulation
 }
 button{
- border:0;border-radius:25px;padding:13px 25px;
- margin:8px;background:linear-gradient(90deg,#ff0080,#ffb000);
- color:white;font-size:17px;font-weight:bold
+ border:0;border-radius:25px;padding:13px 22px;
+ margin:7px;background:linear-gradient(90deg,#ff0080,#ffb000);
+ color:white;font-size:16px;font-weight:bold
 }
-#msg{color:#ffe66d;min-height:30px;font-size:17px}
+button:disabled{opacity:.5}
+#msg{color:#ffe66d;min-height:35px;padding:8px}
+input{
+ padding:12px;width:100%;margin:7px 0;
+ border-radius:8px;border:1px solid #a855f7;
+ background:#101c30;color:white
+}
+#ticker{
+ overflow:hidden;white-space:nowrap;color:#00f5ff;
+ padding:12px;font-weight:bold
+}
+#ticker span{display:inline-block;animation:scroll 12s linear infinite}
+@keyframes scroll{to{transform:translateX(-100%)}}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 <header>🎯 BABUL SHOT 🎯</header>
+<div id="ticker"><span>🌈 রং মেলাও • বাবল ভাঙো • জিতে নাও ২০০০ কয়েন • MP book 🌈</span></div>
+
 <div class="panel">
+<div id="loginBox">
+<h2>MP book Login</h2>
+<input id="email" type="email" placeholder="MP book Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="gameBox" class="hidden">
 <h2>🌈 Color Matching Shooter</h2>
 <div class="info">
 <span>💰 Entry: 1000</span>
-<span>🏆 Prize: 1000</span>
+<span>🏆 Win: 2000</span>
+<span id="balance">Coin: --</span>
 </div>
+
 <canvas id="game" width="400" height="540"></canvas>
 <div class="info">
 <span id="score">Score: 0</span>
-<span id="balls">Shots: 0</span>
+<span id="shots">Shots: 0</span>
 </div>
-<div id="msg">গুলির রং মিলিয়ে বাবল ভাঙো!</div>
-<button onclick="start()">🚀 START</button>
-<button onclick="reset()">🔄 RESET</button>
-<p>নিচের কামান টেনে বা ট্যাপ করে লক্ষ্য ঠিক করো।</p>
+<div id="msg">একই রঙের বাবল মিলিয়ে ভাঙো!</div>
+<button id="startBtn" onclick="startGame()">🚀 START GAME</button>
+<button onclick="logout()">Logout</button>
+</div>
 </div>
 
-<script>
-const c=document.getElementById("game");
-const ctx=c.getContext("2d");
+<script type="module">
+import {createClient} from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const sb=createClient(
+"https://pdypshgbihrqntvlkhui.supabase.co",
+"sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO"
+);
+
+const $=id=>document.getElementById(id);
+let user=null,roundId=null;
+let balance=0;
+
+async function init(){
+ const {data,error}=await sb.auth.getSession();
+ if(error)return;
+ if(data.session){
+  user=data.session.user;
+  await showGame();
+ }else{
+  $("loginBox").classList.remove("hidden");
+  $("gameBox").classList.add("hidden");
+ }
+}
+window.login=async()=>{
+ $("loginMsg").textContent="অপেক্ষা করুন...";
+ const {data,error}=await sb.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+ if(error){
+  $("loginMsg").textContent=error.message;
+  return;
+ }
+ user=data.user;
+ await showGame();
+};
+
+async function showGame(){
+ $("loginBox").classList.add("hidden");
+ $("gameBox").classList.remove("hidden");
+ await loadBalance();
+}
+
+async function loadBalance(){
+ const {data,error}=await sb.rpc("get_my_coin_balance");
+ if(!error){
+  balance=typeof data==="number"?data:
+   Number(data?.balance??data?.[0]?.balance??0);
+  $("balance").textContent="Coin: "+balance;
+ }
+}
+
+window.logout=async()=>{
+ if(roundId){
+  $("msg").textContent="চলমান রাউন্ড শেষ করুন।";
+  return;
+ }
+ await sb.auth.signOut();
+ user=null;
+ location.reload();
+};
+
+// Bubble shooter
+const c=$("game"),ctx=c.getContext("2d");
 const colors=["#ff304f","#00d9ff","#ffdb00",
-"#9b5cff","#20ee80","#ff8b24"];
-let grid=[],current=0,score=0,shots=0;
-let active=false,started=false,projectile=null;
-let aiming={x:200,y:100};
+ "#9b5cff","#20ee80","#ff8b24"];
 const R=16,DX=32,DY=29,ROWS=10,COLS=11;
+let grid=[],current=0,score=0,shots=0;
+let active=false,projectile=null;
+let aiming={x:200,y:100};
 
-function init(){
+function initGrid(){
  grid=[];
  for(let r=0;r<ROWS;r++){
   grid[r]=[];
   for(let col=0;col<COLS;col++){
-   grid[r][col]=(r<5 && Math.random()<.86)
-    ?Math.floor(Math.random()*colors.length):-1;
+   grid[r][col]=r<5&&Math.random()<.86?
+    Math.floor(Math.random()*6):-1;
   }
  }
-}
-function drawBall(x,y,color,r=R){
- ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
- ctx.fillStyle=colors[color];ctx.fill();
- ctx.strokeStyle="white";ctx.lineWidth=1.5;ctx.stroke();
- ctx.beginPath();ctx.arc(x-5,y-5,4,0,Math.PI*2);
- ctx.fillStyle="#ffffff99";ctx.fill();
 }
 function pos(r,col){
  return {x:20+col*DX+(r%2)*DX/2,y:25+r*DY};
 }
+function drawBall(x,y,color,r=R){
+ ctx.beginPath();
+ ctx.arc(x,y,r,0,Math.PI*2);
+ ctx.fillStyle=colors[color];ctx.fill();
+ ctx.strokeStyle="white";ctx.lineWidth=1.5;ctx.stroke();
+ ctx.beginPath();
+ ctx.arc(x-5,y-5,4,0,Math.PI*2);
+ ctx.fillStyle="#ffffff99";ctx.fill();
+}
 function render(){
  ctx.clearRect(0,0,400,540);
- for(let r=0;r<ROWS;r++)for(let col=0;col<COLS;col++){
+ for(let r=0;r<ROWS;r++)
+ for(let col=0;col<COLS;col++){
   if(grid[r][col]>=0){
    let p=pos(r,col);drawBall(p.x,p.y,grid[r][col]);
   }
  }
- // কামান
  ctx.fillStyle="#a855f7";
  ctx.beginPath();ctx.arc(200,495,24,0,Math.PI*2);ctx.fill();
  ctx.save();
  ctx.translate(200,495);
- let angle=Math.atan2(aiming.y-495,aiming.x-200);
- ctx.rotate(angle);
- ctx.fillStyle="#00eaff";
- ctx.fillRect(0,-8,48,16);
+ ctx.rotate(Math.atan2(aiming.y-495,aiming.x-200));
+ ctx.fillStyle="#00eaff";ctx.fillRect(0,-8,48,16);
  ctx.restore();
  drawBall(200,495,current,14);
  if(projectile)drawBall(projectile.x,projectile.y,projectile.color);
- ctx.fillStyle="white";ctx.font="14px Arial";
- ctx.fillText("🎯 AIM & SHOOT",140,530);
- document.getElementById("score").innerText="Score: "+score;
- document.getElementById("balls").innerText="Shots: "+shots;
+ $("score").textContent="Score: "+score;
+ $("shots").textContent="Shots: "+shots;
 }
 function neighbors(r,col){
  let arr=[];
  for(let rr=r-1;rr<=r+1;rr++)
  for(let cc=col-1;cc<=col+1;cc++){
   if(rr===r&&cc===col)continue;
-  if(rr>=0&&rr<ROWS&&cc>=0&&cc<COLS){
-   let p=pos(r,col),q=pos(rr,cc);
-   if(Math.hypot(p.x-q.x,p.y-q.y)<37)
-    arr.push([rr,cc]);
-  }
+  if(rr<0||rr>=ROWS||cc<0||cc>=COLS)continue;
+  let p=pos(r,col),q=pos(rr,cc);
+  if(Math.hypot(p.x-q.x,p.y-q.y)<37)arr.push([rr,cc]);
  }
  return arr;
 }
@@ -143,30 +228,36 @@ function dropFloating(){
   connected.add(key);
   neighbors(r,col).forEach(n=>stack.push(n));
  }
- for(let r=0;r<ROWS;r++)for(let col=0;col<COLS;col++){
+ for(let r=0;r<ROWS;r++)
+ for(let col=0;col<COLS;col++){
   if(grid[r][col]>=0&&!connected.has(r+","+col)){
    grid[r][col]=-1;score+=10;
   }
  }
 }
+function nextColor(){
+ let available=colors.map((_,i)=>i).filter(i=>
+  grid.some(row=>row.includes(i)));
+ current=available.length?
+  available[Math.floor(Math.random()*available.length)]:
+  Math.floor(Math.random()*6);
+}
 function placeBall(){
  let best=null,dist=Infinity;
- for(let r=0;r<ROWS;r++)for(let col=0;col<COLS;col++){
+ for(let r=0;r<ROWS;r++)
+ for(let col=0;col<COLS;col++){
   if(grid[r][col]>=0)continue;
-  let p=pos(r,col),d=Math.hypot(p.x-projectile.x,p.y-projectile.y);
+  let p=pos(r,col);
+  let d=Math.hypot(p.x-projectile.x,p.y-projectile.y);
   if(d<dist){dist=d;best=[r,col];}
  }
- if(!best)return;
+ if(!best){finish(false);return;}
  let [r,col]=best;
- // রং মিললে তবেই বাবল ভাঙবে
  let nearby=neighbors(r,col).filter(n=>grid[n[0]][n[1]]>=0);
  let same=nearby.some(n=>grid[n[0]][n[1]]===projectile.color);
  if(!same){
-  document.getElementById("msg").innerText="❌ রং মেলেনি! আবার চেষ্টা করো";
-  shots++;
-  projectile=null;
-  nextColor();
-  return;
+  $("msg").textContent="❌ রং মেলেনি! বাবল ভাঙেনি।";
+  shots++;projectile=null;nextColor();return;
  }
  grid[r][col]=projectile.color;
  let group=match(r,col,projectile.color);
@@ -174,90 +265,111 @@ function placeBall(){
   group.forEach(([a,b])=>grid[a][b]=-1);
   score+=group.length*10;
   dropFloating();
-  document.getElementById("msg").innerText="💥 দারুণ! বাবল ভেঙেছে!";
+  $("msg").textContent="💥 দারুণ! বাবল ভেঙেছে!";
  }else{
-  document.getElementById("msg").innerText="রং মিলেছে! আরও বাবল ভাঙো!";
+  $("msg").textContent="রং মিলেছে! আরও বাবল ভাঙো!";
  }
- shots++;
- projectile=null;
- nextColor();
- checkEnd();
-}
-function nextColor(){
- let available=colors.map((_,i)=>i).filter(i=>
-  grid.some(row=>row.includes(i)));
- current=available.length
-  ?available[Math.floor(Math.random()*available.length)]
-  :Math.floor(Math.random()*colors.length);
+ shots++;projectile=null;nextColor();
+ if(grid.flat().every(v=>v<0))finish(true);
+ else if(shots>=40)finish(false);
 }
 function shoot(){
  if(!active||projectile)return;
  let dx=aiming.x-200,dy=aiming.y-495;
  let len=Math.hypot(dx,dy)||1;
- projectile={x:200,y:480,
- vx:dx/len*8,vy:dy/len*8,color:current};
+ projectile={x:200,y:480,vx:dx/len*8,
+  vy:dy/len*8,color:current};
  nextColor();
 }
 function tick(){
+ if(!active)return;
  if(projectile){
   projectile.x+=projectile.vx;
   projectile.y+=projectile.vy;
-  if(projectile.x<R||projectile.x>400-R)
-   projectile.vx*=-1;
-  if(projectile.y<20){
-   placeBall();
-  }else{
-   for(let r=0;r<ROWS;r++)for(let col=0;col<COLS;col++){
-    if(grid[r][col]>=0){
-     let p=pos(r,col);
-     if(Math.hypot(p.x-projectile.x,p.y-projectile.y)<R*2){
-      placeBall();r=ROWS;break;
-     }
+  if(projectile.x<R||projectile.x>400-R)projectile.vx*=-1;
+  let hit=projectile.y<20;
+  for(let r=0;r<ROWS&&!hit;r++)
+  for(let col=0;col<COLS;col++){
+   if(grid[r][col]>=0){
+    let p=pos(r,col);
+    if(Math.hypot(p.x-projectile.x,p.y-projectile.y)<R*2){
+     hit=true;break;
     }
    }
   }
+  if(hit)placeBall();
  }
  render();
  if(active)requestAnimationFrame(tick);
 }
-function checkEnd(){
- let count=grid.flat().filter(v=>v>=0).length;
- if(count===0){
-  active=false;
-  document.getElementById("msg").innerText="🎉 সব বাবল শেষ! তুমি জিতেছো!";
- }else if(shots>=40){
-  active=false;
-  document.getElementById("msg").innerText="😢 খেলা শেষ!";
- }
-}
-function start(){
- if(active)return;
- init();score=0;shots=0;
- active=true;started=true;projectile=null;
- nextColor();
- document.getElementById("msg").innerText="🎯 একই রং মিলিয়ে বাবল ভাঙো!";
- tick();
-}
-function reset(){
- active=false;started=false;projectile=null;
- score=0;shots=0;init();nextColor();
- document.getElementById("msg").innerText="START চাপ দিয়ে আবার খেলো";
- render();
-}
-function pointer(e){
+c.addEventListener("pointerdown",e=>{
  const rect=c.getBoundingClientRect();
  const x=(e.clientX-rect.left)*400/rect.width;
  const y=(e.clientY-rect.top)*540/rect.height;
- if(y<450){aiming={x,y};}
-}
-c.addEventListener("pointerdown",e=>{
- pointer(e);
- if(active&&aiming.y<490)shoot();
+ if(y<480)aiming={x,y};
+ if(active&&y<490)shoot();
 });
 c.addEventListener("pointermove",e=>{
- if(e.buttons)pointer(e);
+ if(e.buttons){
+  const rect=c.getBoundingClientRect();
+  aiming={
+   x:(e.clientX-rect.left)*400/rect.width,
+   y:(e.clientY-rect.top)*540/rect.height
+  };
+ }
 });
-init();nextColor();render();
+
+// Start round: server deducts 1000 coins
+window.startGame=async()=>{
+ if(!user||active||roundId)return;
+ $("startBtn").disabled=true;
+ $("msg").textContent="কয়েন যাচাই হচ্ছে...";
+ const {data,error}=await sb.rpc("start_bubble_game");
+ if(error){
+  $("msg").textContent="শুরু করা যায়নি: "+error.message;
+  $("startBtn").disabled=false;return;
+ }
+ if(!data?.success){
+  $("msg").textContent=data?.message||"পর্যাপ্ত কয়েন নেই";
+  $("startBtn").disabled=false;return;
+ }
+ roundId=data.round_id;
+ balance=Number(data.balance);
+ $("balance").textContent="Coin: "+balance;
+ score=0;shots=0;projectile=null;
+ initGrid();nextColor();
+ active=true;
+ $("msg").textContent="🎯 খেলা শুরু! একই রঙের বাবল ভাঙো!";
+ tick();
+};
+
+// Current finish RPC trusts p_win from the browser.
+// Do not issue a win claim until server-side move validation is installed.
+async function finish(win){
+ if(!roundId)return;
+ active=false;
+ if(win){
+  $("msg").textContent=
+   "🏆 গেম জিতেছো! পুরস্কার দেওয়ার আগে সার্ভার যাচাই প্রয়োজন।";
+  $("startBtn").disabled=false;
+  return;
+ }
+ $("msg").textContent="😢 হার! ফলাফল জমা হচ্ছে...";
+ const id=roundId;
+ const {data,error}=await sb.rpc("finish_bubble_game",{
+  p_round_id:id,p_win:false
+ });
+ if(error){
+  $("msg").textContent="ফল জমা হয়নি: "+error.message;
+  $("startBtn").disabled=false;return;
+ }
+ roundId=null;
+ $("msg").textContent="😢 তুমি হেরেছো। এন্ট্রি ফি কাটা হয়েছে।";
+ await loadBalance();
+ $("startBtn").disabled=false;
+}
+initGrid();nextColor();render();
+init();
 </script>
 </body>
 </html>
