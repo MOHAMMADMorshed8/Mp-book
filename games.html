@@ -24,14 +24,22 @@ canvas{display:block;width:100%;height:100%}
 .dialog{background:#172943;border:1px solid #f5c85b;border-radius:16px;padding:22px;max-width:330px}
 button{border:1px solid #80652c;background:#263c58;color:#ffda7b;padding:12px 18px;border-radius:10px;font-weight:bold;font-size:16px}
 .primary{background:linear-gradient(135deg,#f5c85b,#bd8b28);color:#101827;border:0}
-.controls{display:flex;justify-content:center;gap:25px;margin-top:12px}
-.controls button{width:110px;height:65px;font-size:26px;touch-action:none}
+.controls{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.controls button{flex:1;min-width:0;height:65px;padding:6px 2px;font-size:15px;touch-action:none;user-select:none}
+#brake{background:linear-gradient(135deg,#e74c3c,#8e1d16);color:white;border-color:#ff7669}
+#boost{background:linear-gradient(135deg,#f5c85b,#ff7b18);color:#171717;border:0}
+#brake.active,#boost.active{filter:brightness(1.35);transform:scale(.96)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .stat{background:#0c192a;border-radius:10px;padding:13px;text-align:center}
 .stat b{display:block;color:#f5c85b;font-size:20px;margin-top:5px}
 #rewardStatus{color:#f5c85b;line-height:1.6}
 .sound{text-align:center;margin:12px}
-@media(max-width:500px){.stats{grid-template-columns:1fr 1fr}#game{height:58vh}}
+@media(max-width:500px){
+ .stats{grid-template-columns:1fr 1fr}
+ #game{height:58vh}
+ .controls{gap:5px}
+ .controls button{font-size:12px;height:58px}
+}
 </style>
 </head>
 <body>
@@ -73,13 +81,16 @@ button{border:1px solid #80652c;background:#263c58;color:#ffda7b;padding:12px 18
  </div>
 
  <div class="controls">
-  <button id="left">⬅️</button>
-  <button id="right">➡️</button>
+  <button id="left">⬅️ LEFT</button>
+  <button id="brake">🛑 BRAKE</button>
+  <button id="boost">🚀 BOOST</button>
+  <button id="right">RIGHT ➡️</button>
  </div>
+
  <div class="sound">
   <button id="soundToggle">🔊 Sound ON</button>
  </div>
- <p class="muted" style="text-align:center">মোবাইলে বাটন চাপুন। কম্পিউটারে ← → ব্যবহার করুন।</p>
+ <p class="muted" style="text-align:center">মোবাইলে বাটন চেপে ধরে রাখুন। কম্পিউটারে ← → ব্যবহার করুন।</p>
 </section>
 
 <section class="panel">
@@ -118,6 +129,7 @@ let totalKm=Number(localStorage.getItem("mp-racing-total-km")||0);
 if(!Number.isFinite(totalKm)||totalKm<0)totalKm=0;
 
 function status(t){$("rewardStatus").textContent=t}
+
 function updateDistance(){
  $("distance").textContent=totalKm.toFixed(1)+" KM";
  $("gameKm").textContent=totalKm.toFixed(1);
@@ -131,7 +143,6 @@ let soundEnabled=true;
 function initSound(){
  if(audioCtx)return;
  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-
  engineOsc=audioCtx.createOscillator();
  engineOsc.type="sawtooth";
 
@@ -192,9 +203,7 @@ function rewardSound(){
  setTimeout(()=>effect(1100,.3),380);
 }
 
-function crashSound(){
- effect(150,.65,"sawtooth");
-}
+function crashSound(){effect(150,.65,"sawtooth")}
 
 $("soundToggle").onclick=()=>{
  soundEnabled=!soundEnabled;
@@ -322,9 +331,11 @@ function mesh(geo,material,parent,x=0,y=0,z=0){
  parent.add(o);
  return o;
 }
+
 function block(parent,w,h,d,color,x,y,z){
  return mesh(new THREE.BoxGeometry(w,h,d),mat(color),parent,x,y,z);
 }
+
 function rod(parent,a,b,r,color){
  const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);
  const v=new THREE.Vector3().subVectors(B,A);
@@ -355,8 +366,10 @@ function makeTree(x,z){
  block(g,.3,2.1,.3,0x66452c,0,1,0);
  mesh(new THREE.ConeGeometry(1.25,3.2,8),mat(0x24613a),g,0,3.1,0);
  g.position.set(x,0,z);
- scene.add(g);scenery.push(g);
+ scene.add(g);
+ scenery.push(g);
 }
+
 for(let z=12;z>-210;z-=13){
  makeTree(-10-Math.random()*3,z);
  makeTree(10+Math.random()*3,z-5);
@@ -375,7 +388,9 @@ function bikeWheel(z){
  const rim=mesh(new THREE.TorusGeometry(.32,.035,8,28),bikeSilver,bike,0,.52,z);
  rim.rotation.y=Math.PI/2;
 }
-bikeWheel(-1.05);bikeWheel(1.05);
+
+bikeWheel(-1.05);
+bikeWheel(1.05);
 rod(bike,[0,.65,-1.05],[0,1.25,-.2],.07,0x9ca8b2);
 rod(bike,[0,.65,1.05],[0,1.15,.1],.07,0x9ca8b2);
 rod(bike,[0,1.15,.1],[0,.65,-1.05],.07,0x9ca8b2);
@@ -394,6 +409,7 @@ const helmet=mat(0xf2c94c,.2,.3);
 mesh(new THREE.CapsuleGeometry(.27,.65,6,12),suit,rider,0,2.05,.05);
 mesh(new THREE.SphereGeometry(.29,24,18),helmet,rider,0,2.68,-.1);
 mesh(new THREE.SphereGeometry(.2,16,12),mat(0x101e2c,.15,.8),rider,0,2.68,-.34).scale.set(.95,.48,.35);
+
 for(const side of [-1,1]){
  rod(rider,[side*.2,2.25,0],[side*.42,2.02,-.35],.12,0x152b49);
  rod(rider,[side*.42,2.02,-.35],[side*.47,1.82,-.53],.08,0x152b49);
@@ -404,6 +420,7 @@ for(const side of [-1,1]){
 /* REALISTIC SEDAN CARS */
 const traffic=[];
 const carColors=[0xf2f2f2,0xc92727,0x2868a4,0x1d252c,0xc6a43c,0x4e8c66];
+
 const glass=new THREE.MeshPhysicalMaterial({
  color:0x263a49,roughness:.16,metalness:.25,clearcoat:1
 });
@@ -416,14 +433,12 @@ const tailLamp=new THREE.MeshStandardMaterial({
 
 function makeCar(color){
  const g=new THREE.Group();
- const paint=mat(color,.24,.28);
  const dark=mat(0x171b20,.45,.2);
 
  block(g,1.82,.48,3.35,color,0,.66,0);
  block(g,1.76,.24,1.05,color,0,.88,1.05);
  block(g,1.72,.24,.72,color,0,.88,-1.28);
 
- // Cabin and roof
  block(g,1.35,.13,1.8,color,0,1.48,-.1);
  const front=mesh(new THREE.BoxGeometry(1.28,.43,.035),glass,g,0,1.25,.70);
  front.rotation.x=-.45;
@@ -438,7 +453,6 @@ function makeCar(color){
   for(const z of [-.48,.48])block(g,.035,.045,.19,0xbfc5ca,side*.92,.83,z);
  }
 
- // Front grill
  block(g,.78,.22,.045,0x171b20,0,.65,1.72);
  for(let i=0;i<3;i++)block(g,.7,.025,.025,0xbfc5ca,0,.59+i*.065,1.75);
 
@@ -447,7 +461,6 @@ function makeCar(color){
   mesh(new THREE.BoxGeometry(.34,.19,.08),tailLamp,g,x,.82,-1.73);
  }
 
- // Wheels and alloy rims
  for(const x of [-.91,.91]){
   for(const z of [-1.05,1.05]){
    const tire=mesh(new THREE.CylinderGeometry(.34,.34,.2,32),rubber,g,x,.39,z);
@@ -466,23 +479,74 @@ function spawnCar(){
  const color=carColors[Math.floor(Math.random()*carColors.length)];
  const car=makeCar(color);
  car.position.set([-4,0,4][Math.floor(Math.random()*3)],0,-120);
- scene.add(car);traffic.push(car);
+ scene.add(car);
+ traffic.push(car);
 }
 
 /* GAME */
 let lane=1,running=false,last=0,score=0,scoreProgress=0;
 let speed=25,spawnTimer=0;
+let braking=false,boosting=false;
+
 let best=Number(localStorage.getItem("mp-racing-best")||0);
 $("best").textContent=$("best2").textContent=best;
 
 function move(d){
  if(running)lane=Math.max(0,Math.min(2,lane+d));
 }
-$("left").addEventListener("pointerdown",e=>{e.preventDefault();move(-1)});
-$("right").addEventListener("pointerdown",e=>{e.preventDefault();move(1)});
+
+$("left").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ move(-1);
+});
+
+$("right").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ move(1);
+});
+
+/* BRAKE AND BOOST HOLD BUTTONS */
+function bindHoldButton(id,setState){
+ const button=$(id);
+
+ button.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  if(!running)return;
+  button.setPointerCapture(e.pointerId);
+  setState(true);
+  button.classList.add("active");
+ });
+
+ const release=()=>{
+  setState(false);
+  button.classList.remove("active");
+ };
+
+ button.addEventListener("pointerup",release);
+ button.addEventListener("pointercancel",release);
+ button.addEventListener("lostpointercapture",release);
+}
+
+bindHoldButton("brake",v=>braking=v);
+bindHoldButton("boost",v=>boosting=v);
+
+addEventListener("pointerup",()=>{
+ braking=false;
+ boosting=false;
+ $("brake").classList.remove("active");
+ $("boost").classList.remove("active");
+});
+
 addEventListener("keydown",e=>{
  if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")move(-1);
  if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")move(1);
+ if(e.key==="ArrowDown")braking=true;
+ if(e.key==="ArrowUp"||e.key===" ")boosting=true;
+});
+
+addEventListener("keyup",e=>{
+ if(e.key==="ArrowDown")braking=false;
+ if(e.key==="ArrowUp"||e.key===" ")boosting=false;
 });
 
 function updateStats(){
@@ -490,17 +554,30 @@ function updateStats(){
  $("best").textContent=$("best2").textContent=best;
  $("speed").textContent=Math.round(speed*4)+" km/h";
 }
+
 function reset(){
  traffic.forEach(o=>scene.remove(o));
  traffic.length=0;
- score=0;scoreProgress=0;speed=25;lane=1;spawnTimer=0;
- bike.position.x=0;updateStats();
+ score=0;
+ scoreProgress=0;
+ speed=25;
+ lane=1;
+ spawnTimer=0;
+ braking=false;
+ boosting=false;
+ $("brake").classList.remove("active");
+ $("boost").classList.remove("active");
+ bike.position.x=0;
+ updateStats();
 }
 
 function finish(){
  running=false;
+ braking=false;
+ boosting=false;
  engineSound(false);
  crashSound();
+
  best=Math.max(best,score);
  localStorage.setItem("mp-racing-best",best);
  updateStats();
@@ -512,6 +589,7 @@ function finish(){
   <p>মোট দূরত্ব: ${totalKm.toFixed(1)} KM</p>
   <button class="primary" id="restart">↻ আবার খেলুন</button>
  </div>`;
+
  $("overlay").classList.remove("hidden");
  $("restart").onclick=start;
 }
@@ -526,27 +604,44 @@ function start(){
  last=performance.now();
  requestAnimationFrame(loop);
 }
+
 $("start").onclick=start;
 
 /* GAME LOOP */
 function loop(now){
  if(!running)return;
+
  const dt=Math.min((now-last)/1000,.04);
  last=now;
 
  scoreProgress+=dt*12;
  if(scoreProgress>=1){
   const add=Math.floor(scoreProgress);
-  score+=add;scoreProgress-=add;
+  score+=add;
+  scoreProgress-=add;
  }
- speed=Math.min(48,25+score*.015);
+
+ /* SPEED CONTROL */
+ const normalSpeed=Math.min(48,25+score*.015);
+
+ if(braking){
+  speed=Math.max(8,speed-45*dt);
+ }else if(boosting){
+  speed=Math.min(75,speed+55*dt);
+ }else{
+  speed+=(normalSpeed-speed)*Math.min(1,dt*1.5);
+ }
+
  updateEngine();
 
+ /* DISTANCE AND COIN REWARD */
  totalKm+=(speed*dt)/10;
  localStorage.setItem("mp-racing-total-km",String(totalKm));
  updateDistance();
+
  if(totalKm>=nextMilestone)checkReward();
 
+ /* BIKE MOVEMENT */
  bike.position.x+=([-4,0,4][lane]-bike.position.x)*Math.min(1,dt*8);
  bike.rotation.z=(bike.position.x-[-4,0,4][lane])*.04;
  bike.position.y=Math.sin(now*.009)*.015;
@@ -554,18 +649,22 @@ function loop(now){
  camera.position.x+=(bike.position.x*.18-camera.position.x)*dt*2;
  camera.lookAt(bike.position.x*.15,1,-8);
 
+ /* ROAD MOVEMENT */
  for(const mark of roadMarks){
   mark.position.z+=speed*dt;
   if(mark.position.z>12)mark.position.z-=240;
  }
+
  for(const obj of scenery){
   obj.position.z+=speed*dt;
   if(obj.position.z>25)obj.position.z-=230;
  }
 
+ /* TRAFFIC */
  spawnTimer+=dt;
  if(spawnTimer>Math.max(.65,1.45-score/1800)){
-  spawnCar();spawnTimer=0;
+  spawnCar();
+  spawnTimer=0;
  }
 
  for(let i=traffic.length-1;i>=0;i--){
@@ -574,10 +673,13 @@ function loop(now){
 
   if(Math.abs(car.position.z-bike.position.z)<1.65 &&
      Math.abs(car.position.x-bike.position.x)<1.25){
-   finish();return;
+   finish();
+   return;
   }
+
   if(car.position.z>15){
-   scene.remove(car);traffic.splice(i,1);
+   scene.remove(car);
+   traffic.splice(i,1);
   }
  }
 
@@ -593,6 +695,7 @@ function resize(){
  camera.updateProjectionMatrix();
  renderer.setSize(w,h);
 }
+
 new ResizeObserver(resize).observe(host);
 resize();
 renderer.render(scene,camera);
