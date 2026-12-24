@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -6,1405 +5,523 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1424">
 <title>MP book</title>
-
 <style>
 *{box-sizing:border-box}
-:root{
---bg:#0b1424;
---card:#15243a;
---panel:#101c30;
---gold:#f5c85b;
---line:#344763;
---text:#edf2fa;
---muted:#a9b6c9
-}
-body{
-margin:0;background:var(--bg);color:var(--text);
-font-family:Arial,"Noto Sans Bengali",sans-serif
-}
-header{
-position:sticky;top:0;background:#101c30;
-border-bottom:1px solid var(--gold);z-index:10
-}
-.bar{
-max-width:950px;margin:auto;padding:12px;
-display:flex;align-items:center;gap:12px
-}
+:root{--bg:#0b1424;--card:#15243a;--panel:#101c30;--gold:#f5c85b;--line:#344763;--text:#edf2fa;--muted:#a9b6c9}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif}
+header{position:sticky;top:0;background:#101c30;border-bottom:1px solid var(--gold);z-index:10}
+.bar{max-width:950px;margin:auto;padding:12px;display:flex;align-items:center;gap:12px}
 .logo{font-size:25px;font-weight:bold;color:var(--gold)}
 main{max-width:950px;margin:15px auto;padding:0 12px}
-.card{
-background:var(--card);border:1px solid var(--line);
-border-radius:14px;padding:15px;margin-bottom:13px
-}
-input,textarea{
-width:100%;padding:12px;margin:7px 0;
-background:var(--panel);border:1px solid var(--line);
-border-radius:9px;color:white;font:inherit
-}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}
+input,textarea{width:100%;padding:12px;margin:7px 0;background:var(--panel);border:1px solid var(--line);border-radius:9px;color:white;font:inherit}
 textarea{min-height:80px}
-button{
-padding:10px 13px;border:1px solid var(--line);
-border-radius:9px;background:#293c58;
-color:var(--gold);font-weight:bold;cursor:pointer
-}
-button:disabled{opacity:.5}
-.primary{
-background:linear-gradient(135deg,#f5c85b,#bd8b28);
-color:#101827;border:0
-}
+button{padding:10px 13px;border:1px solid var(--line);border-radius:9px;background:#293c58;color:var(--gold);font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:linear-gradient(135deg,#f5c85b,#bd8b28);color:#101827;border:0}
 .danger{background:#8b2635;color:white;border:0}
 .hidden{display:none!important}
 .muted{color:var(--muted);font-size:13px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.avatar{
-width:43px;height:43px;border-radius:50%;
-object-fit:cover;background:#293c58
-}
-.postmedia{
-width:100%;max-height:450px;object-fit:contain;
-background:#000;border-radius:9px
-}
+.avatar{width:43px;height:43px;border-radius:50%;object-fit:cover;background:#293c58}
+.click-profile{cursor:pointer}
+.postmedia{width:100%;max-height:450px;object-fit:contain;background:#000;border-radius:9px}
 .post-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .post-actions button{flex:1}
 nav{display:flex;gap:7px;overflow:auto;padding:10px 0}
 nav button{white-space:nowrap}
-.menu-grid{
-display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-gap:10px
-}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .menu-tile{padding:17px;text-align:left;font-size:15px}
-.status{
-background:#203b36;color:#b8f5d6;
-padding:10px;border-radius:8px
-}
-#chatBox{
-height:260px;overflow:auto;background:#101c30;
-padding:10px;border-radius:9px
-}
+.status{background:#203b36;color:#b8f5d6;padding:10px;border-radius:8px}
+#chatBox{height:260px;overflow:auto;background:#101c30;padding:10px;border-radius:9px}
 #sendForm{display:flex;gap:8px}
 #sendForm input{flex:1;min-width:0}
-.invite-box{
-background:#101c30;border:1px solid #bd8b28;
-padding:15px;border-radius:12px;margin-top:12px
-}
-.invite-buttons{
-display:flex;gap:8px;flex-wrap:wrap;margin-top:12px
-}
+.invite-box{background:#101c30;border:1px solid #bd8b28;padding:15px;border-radius:12px;margin-top:12px}
+.invite-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .invite-buttons button{flex:1;min-width:120px}
 footer{text-align:center;color:var(--muted);padding:20px}
 footer strong{color:var(--gold)}
-@media(max-width:520px){
-.menu-grid{grid-template-columns:1fr}
-}
+@media(max-width:520px){.menu-grid{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
-
-<header>
-<div class="bar">
-<div class="logo">👑 MP book</div>
-</div>
-</header>
+<header><div class="bar"><div class="logo">👑 MP book</div></div></header>
 
 <section id="auth" class="card" style="max-width:430px;margin:8vh auto">
 <h2 style="text-align:center;color:#f5c85b">MP book Login</h2>
-
 <form id="authForm">
 <input id="fullName" placeholder="আপনার নাম (Registration-এর জন্য)">
 <input id="email" type="email" placeholder="Email" required>
 <input id="password" type="password" placeholder="Password" minlength="6" required>
-
-<div class="row">
-<button class="primary" type="submit">Login</button>
-<button type="button" id="signup">Registration</button>
-</div>
+<div class="row"><button class="primary" type="submit">Login</button><button type="button" id="signup">Registration</button></div>
 </form>
-
 <p id="authMsg" class="status hidden"></p>
 </section>
 
 <main id="app" class="hidden">
-
 <nav>
 <button class="menu-tile" onclick="location.href='./game-list.html'">🎮 Games List</button>
 <button class="menu-tile" onclick="location.href='./coins.html'">🪙 Coin Balance</button>
-<button onclick="location.href='./buy-coins.html'">
-🛒 Buy Coins
-</button>
+<button onclick="location.href='./buy-coins.html'">🛒 Buy Coins</button>
 <button data-page="feed">🏠 For You</button>
 <button onclick="location.href='./reels.html'">🎬 Reels</button>
 <button data-page="menu">☰ Menu</button>
 </nav>
 
-<!-- MENU -->
-
-<section id="menuPage" class="hidden">
-<div class="card">
-
-<h2>☰ Menu</h2>
-<p class="muted">MP book-এর সব সুবিধা</p>
-
+<section id="menuPage" class="hidden"><div class="card">
+<h2>☰ Menu</h2><p class="muted">MP book-এর সব সুবিধা</p>
 <div class="menu-grid">
-
 <button class="menu-tile" data-page="profile">👤 My Profile</button>
-
 <button class="menu-tile" data-page="friends">👥 Friends</button>
-
 <button class="menu-tile" data-page="messages">💬 Messenger</button>
-
 <button class="menu-tile" data-page="marketing">📢 Marketing Center</button>
-
 <button class="menu-tile" data-page="notifications">🔔 Notifications</button>
-
 <button class="menu-tile" data-page="settings">⚙️ Settings</button>
-
 <button class="menu-tile" data-page="invites">🔗 Invites</button>
-
 <button class="menu-tile" onclick="location.href='./reels.html'">🎬 Reels</button>
-
 <button class="menu-tile" data-page="feed">🏠 For You</button>
-
 </div>
-
 <button id="menuLogout" class="danger" style="width:100%;margin-top:15px">🚪 Logout</button>
-
-</div>
-</section>
-
-<!-- FEED -->
+</div></section>
 
 <section id="feedPage">
-
 <form id="postForm" class="card">
-
 <h3 style="color:#f5c85b">কী মনে হচ্ছে?</h3>
-
 <textarea id="postText" placeholder="তোমার মনের কথা লিখো..."></textarea>
-
 <button type="button" id="pickImage">🖼️ ছবি</button>
 <button type="button" id="pickVideo">🎥 ভিডিও</button>
 <button type="button" id="pickAudio">🎵 অডিও</button>
-
 <input id="mediaFile" type="file" accept="image/*,video/*,audio/*" hidden>
-
 <p id="pickedFile" class="muted">কোনো ফাইল নির্বাচন করা হয়নি</p>
-
 <button class="primary" type="submit">Post প্রকাশ করুন</button>
-
 <p id="postMsg" class="status hidden"></p>
-
 </form>
-
 <div id="feed"></div>
 </section>
 
-<!-- INVITES -->
-
-<section id="invitesPage" class="hidden">
-
-<div class="card">
-
-<h2 style="color:#f5c85b">🔗 Invite Friends</h2>
-
-<p>আপনার বন্ধুদের MP book-এ আমন্ত্রণ জানান।</p>
-
-<div class="invite-box">
-
-<h3>🎉 আপনার Invite Link</h3>
-
-<p class="muted">
-নিচের লিংকটি বন্ধুদের পাঠান।
-</p>
-
+<section id="invitesPage" class="hidden"><div class="card">
+<h2 style="color:#f5c85b">🔗 Invite Friends</h2><p>আপনার বন্ধুদের MP book-এ আমন্ত্রণ জানান।</p>
+<div class="invite-box"><h3>🎉 আপনার Invite Link</h3><p class="muted">নিচের লিংকটি বন্ধুদের পাঠান।</p>
 <input id="inviteLink" readonly>
-
 <div class="invite-buttons">
+<button class="primary" id="copyInvite">📋 Copy Link</button><button id="shareInvite">📲 Share</button><button id="whatsappInvite">🟢 WhatsApp</button><button id="facebookInvite">🔵 Facebook</button>
+</div><p id="inviteMsg" class="muted">বন্ধুদের সঙ্গে MP book শেয়ার করুন।</p></div>
+<div class="invite-box"><h3>👥 Invite Information</h3><p>আপনার আমন্ত্রণ লিংক ব্যবহার করে বন্ধুরা MP book-এ আসতে পারবেন।</p><p class="muted">এই সংস্করণে আমন্ত্রণ লিংক শেয়ার করা যাবে। নতুন সদস্যের সংখ্যা গণনার জন্য আলাদা Supabase referral table ও সংযোগ প্রয়োজন।</p></div>
+</div></section>
 
-<button class="primary" id="copyInvite">
-📋 Copy Link
-</button>
-
-<button id="shareInvite">
-📲 Share
-</button>
-
-<button id="whatsappInvite">
-🟢 WhatsApp
-</button>
-
-<button id="facebookInvite">
-🔵 Facebook
-</button>
-
+<section id="profilePage" class="hidden"><div class="card">
+<div class="row"><button type="button" id="profileBack">← Back</button><h2 id="profileHeading">👤 My Profile</h2></div>
+<img id="avatar" class="avatar" alt="Profile Photo">
+<div id="otherProfile" class="hidden">
+<h2 id="otherName"></h2><p id="otherUsername" class="muted"></p><p id="otherBio"></p>
+<div class="row"><button id="otherAdd" class="primary">Add Friend</button><button id="otherMessage">💬 Message</button></div>
+<p id="otherProfileMsg" class="muted"></p>
 </div>
-
-<p id="inviteMsg" class="muted">
-বন্ধুদের সঙ্গে MP book শেয়ার করুন।
-</p>
-
-</div>
-
-<div class="invite-box">
-<h3>👥 Invite Information</h3>
-<p>আপনার আমন্ত্রণ লিংক ব্যবহার করে বন্ধুরা MP book-এ আসতে পারবেন।</p>
-<p class="muted">
-এই সংস্করণে আমন্ত্রণ লিংক শেয়ার করা যাবে। নতুন সদস্যের সংখ্যা গণনার জন্য আলাদা Supabase referral table ও সংযোগ প্রয়োজন।
-</p>
-</div>
-
-</div>
-</section>
-
-<!-- PROFILE -->
-
-<section id="profilePage" class="hidden">
-
-<div class="card">
-
-<h2>👤 My Profile</h2>
-
-<img id="avatar" class="avatar" alt="">
-
 <form id="profileForm">
-
-<label>নাম</label>
-<input id="pName" required>
-
-<label>Username</label>
-<input id="pUsername">
-
-<label>Bio</label>
-<textarea id="pBio"></textarea>
-
-<label>Profile Photo</label>
-<input id="pPhoto" type="file" accept="image/*">
-
+<label>নাম</label><input id="pName" required>
+<label>Username</label><input id="pUsername">
+<label>Bio</label><textarea id="pBio"></textarea>
+<label>Profile Photo</label><input id="pPhoto" type="file" accept="image/*">
 <button class="primary">Save Profile</button>
-
 </form>
-
 <p id="profileMsg" class="status hidden"></p>
+</div></section>
 
-</div>
-</section>
+<section id="friendsPage" class="hidden"><div class="card">
+<h2>👥 Friends</h2><input id="peopleSearch" placeholder="নাম বা username খুঁজুন">
+<div id="people"></div><h3>Friend Requests</h3><div id="requests"></div><h3>আমার Friends</h3><div id="friends"></div>
+</div></section>
 
-<!-- FRIENDS -->
+<section id="messagesPage" class="hidden"><div class="card">
+<h2>💬 Messenger</h2><div id="chatPeople"></div>
+<div id="chatArea" class="hidden"><h3 id="chatTitle">Chat</h3><div id="chatBox"></div>
+<form id="sendForm"><input id="message" placeholder="মেসেজ লিখুন..." required><button class="primary">Send</button></form>
+</div></div></section>
 
-<section id="friendsPage" class="hidden">
-
-<div class="card">
-
-<h2>👥 Friends</h2>
-
-<input id="peopleSearch" placeholder="নাম বা username খুঁজুন">
-
-<div id="people"></div>
-
-<h3>Friend Requests</h3>
-<div id="requests"></div>
-
-<h3>আমার Friends</h3>
-<div id="friends"></div>
-
-</div>
-</section>
-
-<!-- MESSENGER -->
-
-<section id="messagesPage" class="hidden">
-
-<div class="card">
-
-<h2>💬 Messenger</h2>
-
-<div id="chatPeople"></div>
-
-<div id="chatArea" class="hidden">
-
-<h3 id="chatTitle">Chat</h3>
-
-<div id="chatBox"></div>
-
-<form id="sendForm">
-
-<input id="message" placeholder="মেসেজ লিখুন..." required>
-
-<button class="primary">Send</button>
-
-</form>
-
-</div>
-</div>
-</section>
-
-<!-- MARKETING -->
-
-<section id="marketingPage" class="hidden">
-
-<div class="card">
-
-<h2>📢 Marketing Center</h2>
-
-<div id="mp-marketing-mount"></div>
-
+<section id="marketingPage" class="hidden"><div class="card">
+<h2>📢 Marketing Center</h2><div id="mp-marketing-mount"></div>
 <p class="muted">Marketing সুবিধার জন্য mpbook-features.js মডিউল প্রয়োজন।</p>
+</div></section>
 
-</div>
-</section>
-
-<!-- NOTIFICATIONS -->
-
-<section id="notificationsPage" class="hidden">
-
-<div class="card">
-<h2>🔔 Notifications</h2>
-<div id="notices"></div>
-</div>
-
-</section>
-
-<!-- SETTINGS -->
-
-<section id="settingsPage" class="hidden">
-
-<div class="card">
-
-<h2>⚙️ Settings</h2>
-
-<a href="/privacy.html" style="color:#f5c85b">Privacy Policy</a>
-
-<button id="settingsLogout" class="danger" style="width:100%;margin-top:15px">
-Logout
-</button>
-
-</div>
-</section>
-
+<section id="notificationsPage" class="hidden"><div class="card"><h2>🔔 Notifications</h2><div id="notices"></div></div></section>
+<section id="settingsPage" class="hidden"><div class="card">
+<h2>⚙️ Settings</h2><a href="/privacy.html" style="color:#f5c85b">Privacy Policy</a>
+<button id="settingsLogout" class="danger" style="width:100%;margin-top:15px">Logout</button>
+</div></section>
 </main>
 
-<footer>
-<strong>MP book</strong><br>
-অ্যাপ তৈরি করেছে<br>
-<strong>পরানপুর মো: মোরশেদ আলম</strong><br>
-Developed by Poranpur Md. Morshed Alam
-</footer>
+<footer><strong>MP book</strong><br>অ্যাপ তৈরি করেছে<br><strong>পরানপুর মো: মোরশেদ আলম</strong><br>Developed by Poranpur Md. Morshed Alam</footer>
 
 <script type="module">
-
 import{createClient}from"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const sb=createClient(
 "https://pdypshgbihrqntvlkhui.supabase.co",
 "sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO"
 );
-
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let user=null,conversation=null,channel=null,signup=false,selectedFile=null;
+let viewedProfileId=null,viewedProfileData=null;
 
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
-
-let user=null;
-let conversation=null;
-let channel=null;
-let signup=false;
-let selectedFile=null;
-
-function note(id,msg){
-$(id).textContent=msg;
-$(id).classList.remove("hidden");
-}
+function note(id,msg){$(id).textContent=msg;$(id).classList.remove("hidden");}
 
 /* PAGE NAVIGATION */
-
 function page(p){
-
-[
-"feed",
-"menu",
-"profile",
-"friends",
-"messages",
-"marketing",
-"notifications",
-"settings",
-"invites"
-].forEach(x=>{
+["feed","menu","profile","friends","messages","marketing","notifications","settings","invites"].forEach(x=>{
 $(x+"Page").classList.toggle("hidden",x!==p);
 });
-
 if(p==="feed")loadFeed();
-if(p==="profile")loadProfile();
+if(p==="profile"){if(!viewedProfileId)viewedProfileId=user.id;loadProfile(viewedProfileId);}
 if(p==="friends")loadFriends();
 if(p==="notifications")loadNotifications();
 if(p==="invites")loadInvites();
-
-if(p==="marketing"){
-document.dispatchEvent(new CustomEvent("mpbook:marketing-open"));
+if(p==="marketing")document.dispatchEvent(new CustomEvent("mpbook:marketing-open"));
 }
-
-}
-
 document.addEventListener("click",e=>{
-
 const b=e.target.closest("[data-page]");
-
-if(b){
-e.preventDefault();
-page(b.dataset.page);
-}
-
+if(b){e.preventDefault();if(b.dataset.page==="profile")viewedProfileId=user.id;page(b.dataset.page);}
 });
 
 /* AUTH */
-
-$("signup").onclick=()=>{
-signup=true;
-note("authMsg","Registration চালু হয়েছে। নাম, Email ও Password দিন।");
-};
-
+$("signup").onclick=()=>{signup=true;note("authMsg","Registration চালু হয়েছে। নাম, Email ও Password দিন।");};
 $("authForm").onsubmit=async e=>{
-
 e.preventDefault();
-
 try{
-
 const result=signup
-
-?await sb.auth.signUp({
-email:$("email").value,
-password:$("password").value,
-options:{
-data:{
-full_name:$("fullName").value
-}
-}
-})
-
-:await sb.auth.signInWithPassword({
-email:$("email").value,
-password:$("password").value
-});
-
+?await sb.auth.signUp({email:$("email").value,password:$("password").value,options:{data:{full_name:$("fullName").value}}})
+:await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});
 if(result.error)throw result.error;
-
-if(result.data.session){
-await start(result.data.user);
-}else{
-note("authMsg","ইমেইল verify করে Login করুন।");
-}
-
-}catch(err){
-note("authMsg",err.message);
-}
-
+if(result.data.session)await start(result.data.user);
+else note("authMsg","ইমেইল verify করে Login করুন।");
+}catch(err){note("authMsg",err.message);}
 };
 
 /* START */
-
 async function start(u){
-
 user=u;
-
 const p=await sb.from("profiles").upsert({
-
-id:u.id,
-full_name:u.user_metadata?.full_name||u.email?.split("@")[0]
-
+id:u.id,full_name:u.user_metadata?.full_name||u.email?.split("@")[0]
 },{onConflict:"id",ignoreDuplicates:true});
-
 if(p.error)throw p.error;
-
-$("auth").classList.add("hidden");
-$("app").classList.remove("hidden");
-
+viewedProfileId=user.id;
+$("auth").classList.add("hidden");$("app").classList.remove("hidden");
 page("feed");
-
 }
 
 /* LOGOUT */
-
 async function logout(){
-
 if(!confirm("Logout করতে চান?"))return;
-
 if(channel)await sb.removeChannel(channel);
-
-await sb.auth.signOut();
-
-location.reload();
-
+await sb.auth.signOut();location.reload();
 }
-
-$("menuLogout").onclick=logout;
-$("settingsLogout").onclick=logout;
+$("menuLogout").onclick=logout;$("settingsLogout").onclick=logout;
 
 /* INVITES */
-
 function loadInvites(){
-
-const url=new URL(location.href);
-
-url.search="";
-url.hash="";
-
-url.searchParams.set("invite",user.id);
-
-$("inviteLink").value=url.href;
-
+const url=new URL(location.href);url.search="";url.hash="";url.searchParams.set("invite",user.id);$("inviteLink").value=url.href;
 }
-
 $("copyInvite").onclick=async()=>{
-
-const link=$("inviteLink").value;
-
-try{
-
-await navigator.clipboard.writeText(link);
-
-note("inviteMsg","✅ Invite Link কপি হয়েছে!");
-
-}catch(err){
-
-$("inviteLink").select();
-
-note("inviteMsg","লিংক নির্বাচন করা হয়েছে। Copy করুন।");
-
-}
-
+try{await navigator.clipboard.writeText($("inviteLink").value);note("inviteMsg","✅ Invite Link কপি হয়েছে!");}
+catch(err){$("inviteLink").select();note("inviteMsg","লিংক নির্বাচন করা হয়েছে। Copy করুন।");}
 };
-
 $("shareInvite").onclick=async()=>{
-
-const link=$("inviteLink").value;
-
-const data={
-title:"MP book",
-text:"🎉 MP book-এ যোগ দিন!",
-url:link
+const data={title:"MP book",text:"🎉 MP book-এ যোগ দিন!",url:$("inviteLink").value};
+if(navigator.share){try{await navigator.share(data);}catch(err){}}
+else{try{await navigator.clipboard.writeText(data.url);note("inviteMsg","লিংক কপি হয়েছে।");}catch(err){$("inviteLink").select();note("inviteMsg","লিংক কপি করুন।");}}
 };
-
-if(navigator.share){
-
-try{
-await navigator.share(data);
-}catch(err){}
-
-}else{
-
-try{
-
-await navigator.clipboard.writeText(link);
-
-note("inviteMsg","লিংক কপি হয়েছে।");
-
-}catch(err){
-
-$("inviteLink").select();
-
-note("inviteMsg","লিংক কপি করুন।");
-
-}
-
-}
-
-};
-
-$("whatsappInvite").onclick=()=>{
-
-const text=encodeURIComponent(
-"🎉 MP book-এ যোগ দিন!\n"+$("inviteLink").value
-);
-
-window.open(
-"https://wa.me/?text="+text,
-"_blank",
-"noopener"
-);
-
-};
-
-$("facebookInvite").onclick=()=>{
-
-const link=encodeURIComponent($("inviteLink").value);
-
-window.open(
-"https://www.facebook.com/sharer/sharer.php?u="+link,
-"_blank",
-"noopener"
-);
-
-};
+$("whatsappInvite").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("🎉 MP book-এ যোগ দিন!\n"+$("inviteLink").value),"_blank","noopener");
+$("facebookInvite").onclick=()=>window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent($("inviteLink").value),"_blank","noopener");
 
 /* STORAGE */
-
 async function upload(file,folder){
-
 const ext=file.name.split(".").pop()||"dat";
-
 const path=`${user.id}/${folder}/${crypto.randomUUID()}.${ext}`;
-
-const r=await sb.storage.from("mpbook-media").upload(
-path,
-file,
-{contentType:file.type}
-);
-
+const r=await sb.storage.from("mpbook-media").upload(path,file,{contentType:file.type});
 if(r.error)throw r.error;
-
 return sb.storage.from("mpbook-media").getPublicUrl(path).data.publicUrl;
-
 }
 
 /* MEDIA PICKER */
+$("pickImage").onclick=()=>{$("mediaFile").accept="image/*";$("mediaFile").click();};
+$("pickVideo").onclick=()=>{$("mediaFile").accept="video/*";$("mediaFile").click();};
+$("pickAudio").onclick=()=>{$("mediaFile").accept="audio/*";$("mediaFile").click();};
+$("mediaFile").onchange=()=>{selectedFile=$("mediaFile").files[0]||null;$("pickedFile").textContent=selectedFile?.name||"কোনো ফাইল নির্বাচন করা হয়নি";};
 
-$("pickImage").onclick=()=>{
-$("mediaFile").accept="image/*";
-$("mediaFile").click();
-};
-
-$("pickVideo").onclick=()=>{
-$("mediaFile").accept="video/*";
-$("mediaFile").click();
-};
-
-$("pickAudio").onclick=()=>{
-$("mediaFile").accept="audio/*";
-$("mediaFile").click();
-};
-
-$("mediaFile").onchange=()=>{
-
-selectedFile=$("mediaFile").files[0]||null;
-
-$("pickedFile").textContent=
-selectedFile?.name||"কোনো ফাইল নির্বাচন করা হয়নি";
-
-};
+/* PROFILE OPEN */
+async function openUserProfile(id){
+if(!id||!user)return;
+viewedProfileId=id;
+page("profile");
+}
+$("profileBack").onclick=()=>{viewedProfileId=user.id;page("friends");};
 
 /* POST HTML */
-
 function postHTML(p,n,likes=0,liked=false){
-
 let media="";
-
 if(p.media_url){
-
-if(p.media_type==="video"){
-
-media=`<video class="postmedia" controls playsinline src="${esc(p.media_url)}"></video>`;
-
-}else if(p.media_type==="audio"){
-
-media=`<audio controls style="width:100%" src="${esc(p.media_url)}"></audio>`;
-
-}else{
-
-media=`<img class="postmedia" src="${esc(p.media_url)}" alt="Post">`;
-
+if(p.media_type==="video")media=`<video class="postmedia" controls playsinline src="${esc(p.media_url)}"></video>`;
+else if(p.media_type==="audio")media=`<audio controls style="width:100%" src="${esc(p.media_url)}"></audio>`;
+else media=`<img class="postmedia" src="${esc(p.media_url)}" alt="Post">`;
 }
-
-}
-
 return `<article class="card" data-post="${esc(p.id)}">
-
 <div class="row">
-
-<img class="avatar" src="${esc(n?.avatar_url||"")}">
-
-<b>${esc(n?.full_name||"MP book User")}</b>
-
+<img class="avatar click-profile" data-open-profile="${esc(p.user_id)}" src="${esc(n?.avatar_url||"")}" alt="Profile">
+<b class="click-profile" data-open-profile="${esc(p.user_id)}">${esc(n?.full_name||"MP book User")}</b>
 </div>
-
-<p>${esc(p.content||"")}</p>
-
-${media}
-
+<p>${esc(p.content||"")}</p>${media}
 <p class="muted">${new Date(p.created_at).toLocaleString()}</p>
-
 <div class="post-actions">
-
 <button data-like="${esc(p.id)}">${liked?"♥ Liked":"♡ Like"} · ${likes}</button>
-
 <button data-comment="${esc(p.id)}">💬 Comment</button>
-
 <button data-share="${esc(p.id)}">↗ Share</button>
-
 ${user&&p.user_id===user.id?`<button class="danger" data-delete-post="${esc(p.id)}">🗑️ Delete</button>`:""}
-
 </div>
-
-<div class="hidden" data-comments-area>
-
-<div data-comments-list></div>
-
-<form data-comment-form="${esc(p.id)}" class="row">
-
-<input name="content" placeholder="মন্তব্য লিখুন..." required>
-
-<button>Send</button>
-
-</form>
-
-</div>
-
-</article>`;
-
+<div class="hidden" data-comments-area><div data-comments-list></div>
+<form data-comment-form="${esc(p.id)}" class="row"><input name="content" placeholder="মন্তব্য লিখুন..." required><button>Send</button></form>
+</div></article>`;
 }
+
+/* GLOBAL PROFILE CLICK */
+document.addEventListener("click",e=>{
+const target=e.target.closest("[data-open-profile]");
+if(target){e.preventDefault();openUserProfile(target.dataset.openProfile);}
+});
 
 /* LOAD FEED */
-
 async function loadFeed(){
-
-const r=await sb.from("posts")
-.select("*")
-.order("created_at",{ascending:false})
-.limit(40);
-
-if(r.error){
-$("feed").textContent=r.error.message;
-return;
-}
-
+const r=await sb.from("posts").select("*").order("created_at",{ascending:false}).limit(40);
+if(r.error){$("feed").textContent=r.error.message;return;}
 const posts=r.data||[];
-
-if(!posts.length){
-$("feed").innerHTML='<div class="card">এখনো কোনো পোস্ট নেই।</div>';
-return;
-}
-
+if(!posts.length){$("feed").innerHTML='<div class="card">এখনো কোনো পোস্ট নেই।</div>';return;}
 const ids=[...new Set(posts.map(p=>p.user_id))];
-
 const [pr,lr]=await Promise.all([
-
-sb.from("profiles")
-.select("id,full_name,avatar_url")
-.in("id",ids),
-
-sb.from("likes")
-.select("post_id,user_id")
-.in("post_id",posts.map(p=>p.id))
-
+sb.from("profiles").select("id,full_name,avatar_url").in("id",ids),
+sb.from("likes").select("post_id,user_id").in("post_id",posts.map(p=>p.id))
 ]);
-
-const names=Object.fromEntries(
-(pr.data||[]).map(x=>[x.id,x])
-);
-
+if(pr.error){$("feed").textContent=pr.error.message;return;}
+const names=Object.fromEntries((pr.data||[]).map(x=>[x.id,x]));
 const likes=lr.data||[];
-
-$("feed").innerHTML=posts.map(p=>postHTML(
-p,
-names[p.user_id],
-likes.filter(x=>x.post_id===p.id).length,
-likes.some(x=>x.post_id===p.id&&x.user_id===user.id)
-)).join("");
-
+$("feed").innerHTML=posts.map(p=>postHTML(p,names[p.user_id],likes.filter(x=>x.post_id===p.id).length,likes.some(x=>x.post_id===p.id&&x.user_id===user.id))).join("");
 }
 
 /* FEED ACTIONS */
-
 $("feed").addEventListener("click",async e=>{
-
 const del=e.target.closest("[data-delete-post]");
-
 if(del){
-
 if(!confirm("এই পোস্ট ও মিডিয়া ডিলিট করবেন?"))return;
-
 del.disabled=true;
-
 try{
-
 const id=del.dataset.deletePost;
-
-const found=await sb.from("posts")
-.select("id,user_id,media_url")
-.eq("id",id)
-.eq("user_id",user.id)
-.maybeSingle();
-
+const found=await sb.from("posts").select("id,user_id,media_url").eq("id",id).eq("user_id",user.id).maybeSingle();
 if(found.error)throw found.error;
-
 if(!found.data)throw Error("পোস্ট পাওয়া যায়নি অথবা আপনার নয়।");
-
-const removed=await sb.from("posts")
-.delete()
-.eq("id",id)
-.eq("user_id",user.id)
-.select("id")
-.maybeSingle();
-
+const removed=await sb.from("posts").delete().eq("id",id).eq("user_id",user.id).select("id").maybeSingle();
 if(removed.error)throw removed.error;
-
 if(!removed.data)throw Error("পোস্ট ডিলিট হয়নি। Supabase DELETE policy পরীক্ষা করুন।");
-
 let warning="";
-
 if(found.data.media_url){
-
 try{
-
 const marker="/storage/v1/object/public/mpbook-media/";
-
-const pathname=new URL(found.data.media_url).pathname;
-
-const pos=pathname.indexOf(marker);
-
-if(pos!==-1){
-
-const path=decodeURIComponent(pathname.slice(pos+marker.length));
-
-const sr=await sb.storage.from("mpbook-media").remove([path]);
-
-if(sr.error)warning=sr.error.message;
-
+const pathname=new URL(found.data.media_url).pathname;const pos=pathname.indexOf(marker);
+if(pos!==-1){const path=decodeURIComponent(pathname.slice(pos+marker.length));const sr=await sb.storage.from("mpbook-media").remove([path]);if(sr.error)warning=sr.error.message;}
+}catch(err){warning=err.message;}
 }
-
-}catch(err){
-warning=err.message;
-}
-
-}
-
-await loadFeed();
-
-alert(warning?"পোস্ট ডিলিট হয়েছে; মিডিয়া ডিলিটে সমস্যা: "+warning:"পোস্ট ডিলিট হয়েছে।");
-
-}catch(err){
-
-alert(err.message);
-del.disabled=false;
-
-}
-
+await loadFeed();alert(warning?"পোস্ট ডিলিট হয়েছে; মিডিয়া ডিলিটে সমস্যা: "+warning:"পোস্ট ডিলিট হয়েছে।");
+}catch(err){alert(err.message);del.disabled=false;}
 return;
-
 }
-
 const like=e.target.closest("[data-like]");
-
 if(like){
-
 const id=like.dataset.like;
-
-const old=await sb.from("likes")
-.select("id")
-.eq("post_id",id)
-.eq("user_id",user.id)
-.maybeSingle();
-
-if(old.error){
-alert(old.error.message);
-return;
+const old=await sb.from("likes").select("id").eq("post_id",id).eq("user_id",user.id).maybeSingle();
+if(old.error){alert(old.error.message);return;}
+const r=old.data?await sb.from("likes").delete().eq("id",old.data.id):await sb.from("likes").insert({post_id:id,user_id:user.id});
+if(r.error)alert(r.error.message);else await loadFeed();
 }
-
-const r=old.data
-
-?await sb.from("likes").delete().eq("id",old.data.id)
-
-:await sb.from("likes").insert({
-post_id:id,
-user_id:user.id
-});
-
-if(r.error)alert(r.error.message);
-else await loadFeed();
-
-}
-
 const comment=e.target.closest("[data-comment]");
-
-if(comment){
-
-const area=comment.closest("[data-post]")
-.querySelector("[data-comments-area]");
-
-area.classList.toggle("hidden");
-
-if(!area.classList.contains("hidden")){
-await loadComments(comment.dataset.comment,area);
-}
-
-}
-
+if(comment){const area=comment.closest("[data-post]").querySelector("[data-comments-area]");area.classList.toggle("hidden");if(!area.classList.contains("hidden"))await loadComments(comment.dataset.comment,area);}
 const share=e.target.closest("[data-share]");
-
 if(share){
-
 const url=location.origin+location.pathname+"#post-"+share.dataset.share;
-
-try{
-
-await navigator.clipboard.writeText(url);
-
-alert("লিংক কপি হয়েছে");
-
-}catch{
-
-prompt("লিংক কপি করুন",url);
-
+try{await navigator.clipboard.writeText(url);alert("লিংক কপি হয়েছে");}catch{prompt("লিংক কপি করুন",url);}
 }
-
-}
-
 });
 
 /* COMMENTS */
-
 async function loadComments(id,area){
-
-const r=await sb.from("comments")
-.select("*")
-.eq("post_id",id)
-.order("created_at");
-
-if(r.error){
-
-area.querySelector("[data-comments-list]").textContent=r.error.message;
-return;
-
+const r=await sb.from("comments").select("*").eq("post_id",id).order("created_at");
+if(r.error){area.querySelector("[data-comments-list]").textContent=r.error.message;return;}
+area.querySelector("[data-comments-list]").innerHTML=(r.data||[]).map(c=>`<p>${esc(c.content)}</p>`).join("")||"মন্তব্য নেই";
 }
-
-area.querySelector("[data-comments-list]").innerHTML=
-(r.data||[]).map(c=>`<p>${esc(c.content)}</p>`).join("")||"মন্তব্য নেই";
-
-}
-
 $("feed").addEventListener("submit",async e=>{
-
-const f=e.target.closest("[data-comment-form]");
-
-if(!f)return;
-
-e.preventDefault();
-
-const r=await sb.from("comments").insert({
-
-post_id:f.dataset.commentForm,
-user_id:user.id,
-content:f.elements.content.value.trim()
-
-});
-
-if(r.error){
-
-alert(r.error.message);
-
-}else{
-
-f.reset();
-
-await loadComments(
-f.dataset.commentForm,
-f.closest("[data-comments-area]")
-);
-
-}
-
+const f=e.target.closest("[data-comment-form]");if(!f)return;e.preventDefault();
+const r=await sb.from("comments").insert({post_id:f.dataset.commentForm,user_id:user.id,content:f.elements.content.value.trim()});
+if(r.error)alert(r.error.message);else{f.reset();await loadComments(f.dataset.commentForm,f.closest("[data-comments-area]"));}
 });
 
 /* CREATE POST */
-
 $("postForm").onsubmit=async e=>{
-
-e.preventDefault();
-
-const submit=e.target.querySelector('[type="submit"]');
-
-submit.disabled=true;
-
+e.preventDefault();const submit=e.target.querySelector('[type="submit"]');submit.disabled=true;
 try{
-
-const body=$("postText").value.trim();
-const file=selectedFile;
-
+const body=$("postText").value.trim(),file=selectedFile;
 if(!body&&!file)throw Error("লেখা অথবা মিডিয়া দিন");
-
-if(file&&file.size>100*1024*1024){
-throw Error("ফাইল ১০০ MB-এর মধ্যে হতে হবে");
-}
-
+if(file&&file.size>100*1024*1024)throw Error("ফাইল ১০০ MB-এর মধ্যে হতে হবে");
 const url=file?await upload(file,"posts"):null;
-
-const type=!file?"text":
-file.type.startsWith("video/")?"video":
-file.type.startsWith("audio/")?"audio":"image";
-
-const r=await sb.from("posts").insert({
-
-user_id:user.id,
-content:body,
-media_url:url,
-media_type:type
-
-});
-
+const type=!file?"text":file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":"image";
+const r=await sb.from("posts").insert({user_id:user.id,content:body,media_url:url,media_type:type});
 if(r.error)throw r.error;
-
-$("postText").value="";
-$("mediaFile").value="";
-selectedFile=null;
-
-$("pickedFile").textContent="কোনো ফাইল নির্বাচন করা হয়নি";
-
-note("postMsg","পোস্ট প্রকাশ হয়েছে");
-
-await loadFeed();
-
-}catch(err){
-
-note("postMsg",err.message);
-
-}finally{
-
-submit.disabled=false;
-
-}
-
+$("postText").value="";$("mediaFile").value="";selectedFile=null;$("pickedFile").textContent="কোনো ফাইল নির্বাচন করা হয়নি";
+note("postMsg","পোস্ট প্রকাশ হয়েছে");await loadFeed();
+}catch(err){note("postMsg",err.message);}finally{submit.disabled=false;}
 };
 
 /* PROFILE */
-
-async function loadProfile(){
-
-const r=await sb.from("profiles")
-.select("*")
-.eq("id",user.id)
-.maybeSingle();
-
-if(r.error){
-note("profileMsg",r.error.message);
-return;
+async function loadProfile(profileId=user.id){
+const own=profileId===user.id;
+$("profileHeading").textContent=own?"👤 My Profile":"👤 User Profile";
+$("profileForm").classList.toggle("hidden",!own);
+$("otherProfile").classList.toggle("hidden",own);
+const r=await sb.from("profiles").select("id,full_name,username,bio,avatar_url").eq("id",profileId).maybeSingle();
+if(r.error){note("profileMsg",r.error.message);return;}
+if(!r.data){note("profileMsg","এই Profile পাওয়া যায়নি।");return;}
+const p=r.data;viewedProfileData=p;$("avatar").src=p.avatar_url||"";
+if(own){
+$("pName").value=p.full_name||"";$("pUsername").value=p.username||"";$("pBio").value=p.bio||"";return;
 }
-
-const p=r.data||{};
-
-$("pName").value=p.full_name||"";
-$("pUsername").value=p.username||"";
-$("pBio").value=p.bio||"";
-$("avatar").src=p.avatar_url||"";
-
+$("otherName").textContent=p.full_name||"MP book User";
+$("otherUsername").textContent=p.username?"@"+p.username:"";
+$("otherBio").textContent=p.bio||"";
+const add=$("otherAdd");add.disabled=false;add.textContent="Add Friend";add.classList.remove("hidden");$("otherMessage").classList.add("hidden");$("otherProfileMsg").textContent="";
+const f=await sb.from("friendships").select("id,requester_id,receiver_id,status").or(`and(requester_id.eq.${user.id},receiver_id.eq.${profileId}),and(requester_id.eq.${profileId},receiver_id.eq.${user.id})`).maybeSingle();
+if(f.error){$("otherProfileMsg").textContent=f.error.message;return;}
+const friendship=f.data;
+if(friendship?.status==="accepted"){
+add.classList.add("hidden");$("otherMessage").classList.remove("hidden");$("otherProfileMsg").textContent="আপনারা Friends।";
+}else if(friendship?.status==="pending"){
+add.disabled=true;add.textContent=friendship.requester_id===user.id?"Request Sent":"Request Pending";
 }
-
+}
 $("profileForm").onsubmit=async e=>{
-
 e.preventDefault();
-
 try{
-
 const f=$("pPhoto").files[0];
-
-const v={
-
-id:user.id,
-full_name:$("pName").value,
-username:$("pUsername").value||null,
-bio:$("pBio").value
-
-};
-
+const v={id:user.id,full_name:$("pName").value.trim(),username:$("pUsername").value.trim()||null,bio:$("pBio").value.trim()};
 if(f)v.avatar_url=await upload(f,"avatar");
-
 const r=await sb.from("profiles").upsert(v,{onConflict:"id"});
-
 if(r.error)throw r.error;
-
-note("profileMsg","Profile Save হয়েছে");
-
-await loadProfile();
-
-}catch(err){
-
-note("profileMsg",err.message);
-
-}
-
+note("profileMsg","Profile Save হয়েছে");viewedProfileId=user.id;await loadProfile(user.id);
+}catch(err){note("profileMsg",err.message);}
 };
+$("otherAdd").onclick=async()=>{
+if(!viewedProfileId||viewedProfileId===user.id)return;
+const b=$("otherAdd");b.disabled=true;
+try{
+const r=await sb.from("friendships").insert({requester_id:user.id,receiver_id:viewedProfileId,status:"pending"});
+if(r.error)throw r.error;
+$("otherProfileMsg").textContent="Friend request পাঠানো হয়েছে।";b.textContent="Request Sent";
+}catch(err){$("otherProfileMsg").textContent=err.message;b.disabled=false;}
+};
+$("otherMessage").onclick=()=>{if(viewedProfileId)openChat(viewedProfileId);};
 
 /* FRIENDS */
-
 async function loadFriends(){
-
 const term=$("peopleSearch").value.trim();
-
 if(term){
-
-const r=await sb.from("profiles")
-.select("id,full_name,username")
-.or(`full_name.ilike.%${term}%,username.ilike.%${term}%`)
-.neq("id",user.id)
-.limit(20);
-
-$("people").innerHTML=r.error
-?esc(r.error.message)
-:(r.data||[]).map(p=>`
-<div class="card">
-${esc(p.full_name)}
+const r=await sb.from("profiles").select("id,full_name,username,avatar_url").or(`full_name.ilike.%${term}%,username.ilike.%${term}%`).neq("id",user.id).limit(20);
+$("people").innerHTML=r.error?esc(r.error.message):(r.data||[]).map(p=>`
+<div class="card"><div class="row">
+<img class="avatar click-profile" data-open-profile="${esc(p.id)}" src="${esc(p.avatar_url||"")}">
+<b class="click-profile" data-open-profile="${esc(p.id)}">${esc(p.full_name||"MP book User")}</b>
+<button data-open-profile="${esc(p.id)}">View Profile</button>
 <button data-add="${esc(p.id)}">Add Friend</button>
-</div>
-`).join("");
-
-}else{
-
-$("people").innerHTML="";
-
+</div></div>`).join("")||"কোনো User পাওয়া যায়নি।";
+}else{$("people").innerHTML="";}
+const r=await sb.from("friendships").select("*").or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
+if(r.error){$("friends").textContent=r.error.message;return;}
+$("friends").innerHTML="";$("requests").innerHTML="";$("chatPeople").innerHTML="";
+const ids=[...new Set((r.data||[]).map(f=>f.requester_id===user.id?f.receiver_id:f.requester_id))];
+let profiles={};
+if(ids.length){
+const pr=await sb.from("profiles").select("id,full_name,avatar_url").in("id",ids);
+if(pr.error){$("friends").textContent=pr.error.message;return;}
+profiles=Object.fromEntries((pr.data||[]).map(p=>[p.id,p]));
 }
-
-const r=await sb.from("friendships")
-.select("*")
-.or(`requester_id.eq.${user.id},receiver_id.eq.${user.id}`);
-
-if(r.error){
-
-$("friends").textContent=r.error.message;
-return;
-
-}
-
-$("friends").innerHTML="";
-$("requests").innerHTML="";
-$("chatPeople").innerHTML="";
-
 for(const f of r.data||[]){
-
-const id=f.requester_id===user.id
-?f.receiver_id:f.requester_id;
-
-const p=await sb.from("profiles")
-.select("full_name")
-.eq("id",id)
-.maybeSingle();
-
-const name=p.data?.full_name||"User";
-
+const id=f.requester_id===user.id?f.receiver_id:f.requester_id;
+const p=profiles[id]||{},name=p.full_name||"User";
 if(f.status==="accepted"){
-
-const html=`
-<div class="card">
-${esc(name)}
+const html=`<div class="card"><div class="row">
+<img class="avatar click-profile" data-open-profile="${esc(id)}" src="${esc(p.avatar_url||"")}">
+<b class="click-profile" data-open-profile="${esc(id)}">${esc(name)}</b>
+<button data-open-profile="${esc(id)}">View Profile</button>
 <button data-chat="${esc(id)}">Message</button>
-</div>`;
-
-$("friends").insertAdjacentHTML("beforeend",html);
-$("chatPeople").insertAdjacentHTML("beforeend",html);
-
+</div></div>`;
+$("friends").insertAdjacentHTML("beforeend",html);$("chatPeople").insertAdjacentHTML("beforeend",html);
 }else if(f.receiver_id===user.id&&f.status==="pending"){
-
-$("requests").insertAdjacentHTML("beforeend",`
-<div class="card">
-${esc(name)}
+$("requests").insertAdjacentHTML("beforeend",`<div class="card"><div class="row">
+<b data-open-profile="${esc(id)}" class="click-profile">${esc(name)}</b>
+<button data-open-profile="${esc(id)}">View Profile</button>
 <button data-accept="${esc(f.id)}">Accept</button>
-</div>
-`);
-
+</div></div>`);
+}else if(f.requester_id===user.id&&f.status==="pending"){
+$("requests").insertAdjacentHTML("beforeend",`<div class="card">${esc(name)} — Request Sent</div>`);
 }
-
 }
-
 }
-
 $("peopleSearch").oninput=loadFriends;
-
 $("friendsPage").onclick=async e=>{
-
 const a=e.target.closest("[data-add]");
-
 if(a){
-
-const r=await sb.from("friendships").insert({
-
-requester_id:user.id,
-receiver_id:a.dataset.add,
-status:"pending"
-
-});
-
-alert(r.error?.message||"Friend request পাঠানো হয়েছে");
-
-await loadFriends();
-
+a.disabled=true;
+const r=await sb.from("friendships").insert({requester_id:user.id,receiver_id:a.dataset.add,status:"pending"});
+alert(r.error?.message||"Friend request পাঠানো হয়েছে");await loadFriends();
 }
-
 const b=e.target.closest("[data-accept]");
-
 if(b){
-
-const r=await sb.from("friendships")
-.update({status:"accepted"})
-.eq("id",b.dataset.accept);
-
-alert(r.error?.message||"Friend request গ্রহণ করা হয়েছে");
-
-await loadFriends();
-
+const r=await sb.from("friendships").update({status:"accepted"}).eq("id",b.dataset.accept);
+alert(r.error?.message||"Friend request গ্রহণ করা হয়েছে");await loadFriends();
 }
-
 };
 
 /* MESSENGER */
-
-$("chatPeople").onclick=e=>{
-
-const b=e.target.closest("[data-chat]");
-
-if(b)openChat(b.dataset.chat);
-
-};
-
+$("chatPeople").onclick=e=>{const b=e.target.closest("[data-chat]");if(b)openChat(b.dataset.chat);};
 async function openChat(id){
-
 try{
-
-const one=user.id<id?user.id:id;
-const two=user.id<id?id:user.id;
-
-let r=await sb.from("conversations")
-.select("*")
-.eq("user_one",one)
-.eq("user_two",two)
-.maybeSingle();
-
+const one=user.id<id?user.id:id,two=user.id<id?id:user.id;
+let r=await sb.from("conversations").select("*").eq("user_one",one).eq("user_two",two).maybeSingle();
 if(r.error)throw r.error;
-
-if(!r.data){
-
-r=await sb.from("conversations")
-.insert({user_one:one,user_two:two})
-.select()
-.single();
-
-}
-
+if(!r.data)r=await sb.from("conversations").insert({user_one:one,user_two:two}).select().single();
 if(r.error)throw r.error;
-
-conversation=r.data.id;
-
-$("chatArea").classList.remove("hidden");
-
-const p=await sb.from("profiles")
-.select("full_name")
-.eq("id",id)
-.maybeSingle();
-
-$("chatTitle").textContent=p.data?.full_name||"Messenger";
-
-await loadMessages();
-
+conversation=r.data.id;$("chatArea").classList.remove("hidden");
+const p=await sb.from("profiles").select("full_name").eq("id",id).maybeSingle();
+$("chatTitle").textContent=p.data?.full_name||"Messenger";await loadMessages();
 if(channel)await sb.removeChannel(channel);
-
-channel=sb.channel("mpbook-"+conversation)
-.on("postgres_changes",{
-event:"INSERT",
-schema:"public",
-table:"messages",
-filter:`conversation_id=eq.${conversation}`
-},loadMessages)
-.subscribe();
-
-}catch(err){
-
-alert(err.message);
-
+channel=sb.channel("mpbook-"+conversation).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:`conversation_id=eq.${conversation}`},loadMessages).subscribe();
+page("messages");
+}catch(err){alert(err.message);}
 }
-
-}
-
 async function loadMessages(){
-
-const r=await sb.from("messages")
-.select("*")
-.eq("conversation_id",conversation)
-.order("created_at");
-
-if(r.error){
-
-$("chatBox").textContent=r.error.message;
-return;
-
-}
-
-$("chatBox").innerHTML=(r.data||[]).map(m=>`
-<p style="text-align:${m.sender_id===user.id?"right":"left"}">
-${esc(m.body)}
-</p>
-`).join("");
-
+const r=await sb.from("messages").select("*").eq("conversation_id",conversation).order("created_at");
+if(r.error){$("chatBox").textContent=r.error.message;return;}
+$("chatBox").innerHTML=(r.data||[]).map(m=>`<p style="text-align:${m.sender_id===user.id?"right":"left"}">${esc(m.body)}</p>`).join("");
 $("chatBox").scrollTop=$("chatBox").scrollHeight;
-
 }
-
 $("sendForm").onsubmit=async e=>{
-
-e.preventDefault();
-
-const body=$("message").value.trim();
-
-if(!body||!conversation)return;
-
-const r=await sb.from("messages").insert({
-
-conversation_id:conversation,
-sender_id:user.id,
-body
-
-});
-
-if(r.error){
-
-alert(r.error.message);
-
-}else{
-
-$("message").value="";
-await loadMessages();
-
-}
-
+e.preventDefault();const body=$("message").value.trim();if(!body||!conversation)return;
+const r=await sb.from("messages").insert({conversation_id:conversation,sender_id:user.id,body});
+if(r.error)alert(r.error.message);else{$("message").value="";await loadMessages();}
 };
 
 /* NOTIFICATIONS */
-
 async function loadNotifications(){
-
-const r=await sb.from("notifications")
-.select("*")
-.eq("user_id",user.id)
-.order("created_at",{ascending:false})
-.limit(30);
-
-$("notices").innerHTML=r.error
-?esc(r.error.message)
-:(r.data||[]).map(n=>`
-<div class="card">${esc(n.message||"Notification")}</div>
-`).join("")||"কোনো notification নেই";
-
+const r=await sb.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(30);
+$("notices").innerHTML=r.error?esc(r.error.message):(r.data||[]).map(n=>`<div class="card">${esc(n.message||"Notification")}</div>`).join("")||"কোনো notification নেই";
 }
 
 /* AUTH SESSION */
-
 const session=await sb.auth.getSession();
-
-if(session.data.session){
-
-try{
-
-await start(session.data.session.user);
-
-}catch(err){
-
-note("authMsg",err.message);
-
-}
-
-}
-
+if(session.data.session){try{await start(session.data.session.user);}catch(err){note("authMsg",err.message);}}
 </script>
-
 </body>
 </html>
