@@ -17,7 +17,7 @@
 #stick{position:absolute;left:43px;top:43px;width:52px;height:52px;border-radius:50%;background:#f5c85bcc;border:2px solid #fff}
 .action{position:absolute;right:20px;border:2px solid #ffffff99;background:#18283bcc;color:white;border-radius:50%;width:66px;height:66px;font-size:12px;font-weight:bold;pointer-events:auto;touch-action:none}
 #fire{bottom:54px;width:82px;height:82px;background:#b63d2dcc;border-color:#ffb4a5;font-size:15px}
-#jump{bottom:150px;right:28px}#aim{bottom:146px;right:112px}#reload{bottom:45px;right:120px;width:56px;height:56px}
+#jump{bottom:150px;right:28px}#aim{bottom:146px;right:112px}#reload{bottom:45px;right:120px;width:56px;height:56px}\n#gyro{bottom:220px;right:20px;width:54px;height:54px;font-size:10px}
 #setup{position:fixed;z-index:10;inset:0;background:linear-gradient(145deg,#091525f5,#172b43f2);display:flex;align-items:center;justify-content:center;padding:16px}
 .panel{width:min(440px,100%);background:#15243a;border:1px solid #d8a83e88;border-radius:18px;padding:18px;box-shadow:0 15px 50px #0008}
 h1{font-size:22px;color:#f5c85b;margin:0 0 8px}p{line-height:1.5}.muted{color:#b9c6d8;font-size:13px}
@@ -40,7 +40,7 @@ button.main{background:#bd8b28;color:#101827;border:0;font-weight:bold}
 <div id="healthWrap">❤️ HP <b id="hpText">100</b><div id="healthBar"><div id="healthFill"></div></div><div style="margin-top:5px">☠️ Kills: <b id="kills">0</b></div></div>
 <div id="controls">
  <div id="joy"><div id="stick"></div></div>
- <button class="action" id="jump">JUMP</button><button class="action" id="aim">AIM</button>
+ <button class="action" id="jump">JUMP</button><button class="action" id="aim">AIM</button><button class="action" id="gyro">GYRO</button>
  <button class="action" id="fire">FIRE</button><button class="action" id="reload">RELOAD</button>
 </div>
 <div id="hint">Joystick: চলুন · ডান পাশে FIRE · PC: WASD + Mouse</div>
@@ -76,7 +76,7 @@ const $=id=>document.getElementById(id);
 let me=null,channel=null,roomCode="",mapType="island",hostId=null;
 let peers={},bots={},actors=new Map(),running=false,gameStarted=false;
 let hp=100,kills=0,ammo=30,reserve=120,lastShot=0,lastSync=0,lastBot=0;
-let move={x:0,y:0},keys={},yaw=0,pitch=0,aiming=false;
+let move={x:0,y:0},keys={},yaw=0,pitch=0,aiming=false,gyroOn=false,lastGyro=0,audioCtx=null;\nlet effects=[];
 let scene,camera,renderer,clock,player,playerRoot,gun,raycaster;
 const remoteState={};
 function status(s){$("status").textContent=s}
@@ -234,7 +234,7 @@ function sendState(){
 }
 function fire(){
  if(!running||ammo<=0||Date.now()-lastShot<350)return;
- lastShot=Date.now();ammo--;updateHUD();
+ lastShot=Date.now();ammo--;updateHUD();sound("shot");vibrate(28);addBurst(player.x+Math.sin(yaw)*1.2,player.z-Math.cos(yaw)*1.2,0xffd36a);
  const origin=new THREE.Vector3(player.x,1.6,player.z);
  const dir=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)).normalize();
  let nearest=null,best=22;
@@ -246,12 +246,12 @@ function fire(){
 }
 function receiveHit(p){
  if(!p)return;
- if(p.target===me?.id){hp=Math.max(0,hp-(p.damage||10));updateHUD();if(hp<=0){running=false;alert("আপনি Battle থেকে বাদ পড়েছেন!")}}
+ if(p.target===me?.id){hp=Math.max(0,hp-(p.damage||10));sound("hit");vibrate(90);addBurst(player.x,player.z,0xff3028);updateHUD();if(hp<=0){running=false;alert("আপনি Battle থেকে বাদ পড়েছেন!")}}
  if(me?.id===hostId&&bots[p.target]){const b=bots[p.target];b.hp-=p.damage||10;if(b.hp<=0){b.hp=0;b.alive=false}}
 }
 function reload(){if(ammo===30||reserve<=0)return;const n=Math.min(30-ammo,reserve);ammo+=n;reserve-=n;updateHUD()}
 $("fire").addEventListener("pointerdown",e=>{e.preventDefault();fire()});
-$("reload").onclick=reload;$("jump").onclick=()=>{if(playerRoot)playerRoot.position.y=.7;setTimeout(()=>{if(playerRoot)playerRoot.position.y=0},350)};
+$("reload").onclick=()=>{reload();sound("reload")};$("jump").onclick=()=>{sound("jump");vibrate(18);if(playerRoot)playerRoot.position.y=.7;setTimeout(()=>{if(playerRoot)playerRoot.position.y=0},350)};$("gyro").onclick=enableGyro;
 $("aim").onpointerdown=()=>aiming=true;$("aim").onpointerup=()=>aiming=false;$("aim").onpointerleave=()=>aiming=false;
 window.addEventListener("keydown",e=>{keys[e.key]=true;if(e.code==="Space")fire();if(e.key.toLowerCase()==="r")reload()});
 window.addEventListener("keyup",e=>{keys[e.key]=false});
