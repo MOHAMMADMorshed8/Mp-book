@@ -4,397 +4,445 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#071525">
 <title>MP BATTLE 3D</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071525;color:white;font-family:Arial}
-#game{position:fixed;inset:0}
+body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial}
 canvas{display:block}
-#loading{position:fixed;inset:0;z-index:20;background:#071525;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
-#loading h1{color:#f5c85b;font-size:32px}
-#loading p{color:#b9c9dc}
-#bar{width:220px;height:6px;background:#263c53;border-radius:10px;overflow:hidden}
-#progress{width:0;height:100%;background:#f5c85b}
-#hud{position:fixed;inset:0;pointer-events:none;display:none}
-.top{display:flex;justify-content:space-between;padding:15px}
-.panel{background:#071525cc;border:1px solid #ffffff30;padding:10px 15px;border-radius:12px}
-#health{color:#43e88c;font-weight:bold}
-#message{position:absolute;top:80px;width:100%;text-align:center;color:#ffe17a;font-weight:bold}
-#controls{position:absolute;bottom:20px;width:100%;display:flex;justify-content:space-between;align-items:end;padding:15px;pointer-events:auto}
-.pad{display:grid;grid-template-columns:55px 55px 55px;grid-template-rows:55px 55px 55px;gap:4px}
-.control{border:1px solid #ffffff55;background:#102b48cc;color:white;border-radius:15px;font-size:22px;touch-action:none}
-#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
-.actions{display:flex;gap:12px;align-items:end}
-.actions button{width:65px;height:65px;border-radius:50%;font-size:22px}
-#shoot{background:#b52d28}
-#jump{background:#235c91}
-#start{background:#f5c85b;color:#101820;border:0;padding:15px 35px;border-radius:12px;font-size:18px;font-weight:bold}
-#error{color:#ff7676;max-width:90%;font-size:13px}
-#restart{position:absolute;top:55%;left:50%;transform:translate(-50%,-50%);pointer-events:auto;display:none}
+#hud{position:fixed;top:12px;left:12px;z-index:5}
+.panel{background:#071522dd;padding:12px;border:1px solid #d5ad4c;border-radius:12px;line-height:1.8}
+#health{color:#50ff86;font-weight:bold}
+#controls{position:fixed;bottom:15px;left:0;right:0;z-index:8;display:flex;justify-content:space-between;padding:10px;pointer-events:none}
+.pad{display:grid;grid-template-columns:55px 55px 55px;gap:5px;align-items:center}
+button{border:1px solid #d8b34f;background:#14283a;color:white;border-radius:50%;width:55px;height:55px;font-size:21px;pointer-events:auto;touch-action:none}
+#shoot{width:78px;height:78px;background:#9c2424;font-size:16px}
+#message{position:fixed;top:45%;left:0;right:0;text-align:center;font-size:24px;color:#ffd45e;z-index:10;pointer-events:none}
+#loading{position:fixed;inset:0;background:#071522;display:grid;place-items:center;z-index:20;text-align:center}
+#aim{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:25px;color:white;pointer-events:none}
 </style>
 </head>
 <body>
 
-<div id="game"></div>
-
 <div id="loading">
-<h1>MP BATTLE 3D</h1>
-<p id="status">3D Engine Loading...</p>
-<div id="bar"><div id="progress"></div></div>
-<p id="error"></p>
-<button id="start" style="display:none">START BATTLE</button>
+ <div>
+  <h1>MP BATTLE 3D</h1>
+  <p>REAL HUMAN SOLDIER</p>
+  <p id="loadstatus">3D মানুষ লোড হচ্ছে...</p>
+ </div>
 </div>
 
 <div id="hud">
-<div class="top">
-<div class="panel">❤️ <span id="health">100</span></div>
-<div class="panel">🏆 KILL: <span id="kills">0</span></div>
-<div class="panel">🤖 ENEMY: <span id="enemies">0</span></div>
+ <div class="panel">
+  <b>⚔ MP BATTLE 3D</b><br>
+  ❤️ Health: <span id="health">100</span><br>
+  🔫 Ammo: <span id="ammo">30</span><br>
+  👤 Enemy: <span id="enemies">5</span><br>
+  🏆 Kills: <span id="kills">0</span>
+ </div>
 </div>
-<div id="message">MP BATTLE ISLAND</div>
+
+<div id="aim">＋</div>
+<div id="message"></div>
 
 <div id="controls">
-<div class="pad">
-<button class="control" id="up">▲</button>
-<button class="control" id="left">◀</button>
-<button class="control" id="down">▼</button>
-<button class="control" id="right">▶</button>
+ <div class="pad">
+  <span></span><button id="forward">▲</button><span></span>
+  <button id="left">◀</button><button id="back">▼</button><button id="right">▶</button>
+ </div>
+ <button id="shoot">FIRE</button>
 </div>
-<div class="actions">
-<button class="control" id="jump">↟</button>
-<button class="control" id="shoot">🔥</button>
-</div>
-</div>
-<button id="restart" class="control">RESTART</button>
-</div>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+ }
+}
+</script>
 
 <script type="module">
-const status=document.getElementById('status');
-const error=document.getElementById('error');
-const progress=document.getElementById('progress');
-const start=document.getElementById('start');
+import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {SkeletonUtils} from "three/addons/utils/SkeletonUtils.js";
 
-let THREE;
-try{
-  status.textContent='Three.js Engine Loading...';
-  progress.style.width='20%';
-  const lib=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-  THREE=lib;
-  progress.style.width='60%';
-}catch(e){
-  status.textContent='3D Engine লোড হয়নি';
-  error.textContent='ইন্টারনেট চালু করে আবার চেষ্টা করো। Three.js CDN পাওয়া যাচ্ছে না: '+e.message;
-  throw e;
-}
-
+const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x82c9eb);
-scene.fog=new THREE.Fog(0x82c9eb,35,110);
+scene.background=new THREE.Color(0x9bb7c5);
+scene.fog=new THREE.Fog(0x9bb7c5,45,130);
 
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,250);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.getElementById('game').appendChild(renderer.domElement);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xc9eaff,0x4b6740,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.2);
-sun.position.set(-20,35,20);
+scene.add(new THREE.HemisphereLight(0xffffff,0x48563d,2));
+
+const sun=new THREE.DirectionalLight(0xffffff,3);
+sun.position.set(20,30,15);
 sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
-function box(w,h,d,color,x,y,z){
- const m=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  new THREE.MeshStandardMaterial({color,roughness:.85})
- );
- m.position.set(x,y,z);
- m.castShadow=true;
- m.receiveShadow=true;
- scene.add(m);
- return m;
-}
-
-// Island ground
+// Ground
 const ground=new THREE.Mesh(
  new THREE.PlaneGeometry(180,180),
- new THREE.MeshStandardMaterial({color:0x43834c})
+ new THREE.MeshStandardMaterial({color:0x536c49,roughness:1})
 );
 ground.rotation.x=-Math.PI/2;
-ground.position.y=-.15;
 ground.receiveShadow=true;
 scene.add(ground);
 
-// Beach
-const beach=new THREE.Mesh(
- new THREE.RingGeometry(38,46,80),
- new THREE.MeshStandardMaterial({color:0xd8c28b,side:THREE.DoubleSide})
-);
-beach.rotation.x=-Math.PI/2;
-beach.position.y=-.1;
-scene.add(beach);
-
-// Sea
-const sea=new THREE.Mesh(
- new THREE.CircleGeometry(110,100),
- new THREE.MeshStandardMaterial({color:0x1478ae})
-);
-sea.rotation.x=-Math.PI/2;
-sea.position.y=-.4;
-scene.add(sea);
-
 // Trees
-for(let i=0;i<65;i++){
- const a=Math.random()*Math.PI*2;
- const r=13+Math.random()*29;
- const x=Math.cos(a)*r,z=Math.sin(a)*r;
+for(let i=0;i<75;i++){
+ const x=(Math.random()-.5)*140;
+ const z=(Math.random()-.5)*140;
+ if(Math.abs(x)<9&&Math.abs(z)<9)continue;
+
  const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.18,.3,2,8),
-  new THREE.MeshStandardMaterial({color:0x654020})
+  new THREE.CylinderGeometry(.2,.35,2.5,8),
+  new THREE.MeshStandardMaterial({color:0x65432b})
  );
- trunk.position.set(x,1,z);
+ trunk.position.set(x,1.25,z);
  scene.add(trunk);
- const leaf=new THREE.Mesh(
-  new THREE.ConeGeometry(1.5,3.8,8),
-  new THREE.MeshStandardMaterial({color:0x17683b})
+
+ const leaves=new THREE.Mesh(
+  new THREE.SphereGeometry(1.7,9,8),
+  new THREE.MeshStandardMaterial({color:0x244c2a})
  );
- leaf.position.set(x,3.7,z);
- leaf.castShadow=true;
- scene.add(leaf);
+ leaves.position.set(x,3.1,z);
+ scene.add(leaves);
 }
 
 // Buildings
-for(let i=0;i<9;i++){
- let x=(Math.random()-.5)*48;
- let z=(Math.random()-.5)*48;
- if(Math.hypot(x,z)<12)continue;
- box(4,3,4,0xc0a47a,x,1.5,z);
- box(4.5,.4,4.5,0x6d3828,x,3.2,z);
-}
+for(let i=0;i<15;i++){
+ const x=(Math.random()-.5)*90;
+ const z=(Math.random()-.5)*90;
+ if(Math.abs(x)<13&&Math.abs(z)<13)continue;
 
-// Player model
-function human(color){
- const g=new THREE.Group();
- const material=new THREE.MeshStandardMaterial({color});
- const skin=new THREE.MeshStandardMaterial({color:0xdca77c});
- const body=new THREE.Mesh(new THREE.BoxGeometry(.8,1.1,.45),material);
- body.position.y=1.55;
- g.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,16),skin);
- head.position.y=2.35;
- g.add(head);
- for(let s of [-1,1]){
-  const leg=new THREE.Mesh(new THREE.BoxGeometry(.28,.85,.32),material);
-  leg.position.set(s*.23,.55,0);
-  g.add(leg);
-  const arm=new THREE.Mesh(new THREE.BoxGeometry(.23,.9,.25),skin);
-  arm.position.set(s*.55,1.55,0);
-  g.add(arm);
- }
- const gun=new THREE.Mesh(
-  new THREE.BoxGeometry(.16,.17,.85),
-  new THREE.MeshStandardMaterial({color:0x222222,metalness:.6})
+ const h=4+Math.random()*5;
+ const building=new THREE.Mesh(
+  new THREE.BoxGeometry(6,h,6),
+  new THREE.MeshStandardMaterial({color:0x777b78})
  );
- gun.position.set(.5,1.5,-.5);
- g.add(gun);
- return g;
+ building.position.set(x,h/2,z);
+ building.castShadow=true;
+ building.receiveShadow=true;
+ scene.add(building);
 }
 
-const player=human(0x1766c5);
-scene.add(player);
-player.position.set(0,0,0);
+// Player and enemies
+const loader=new GLTFLoader();
+const modelURL="https://threejs.org/examples/models/gltf/Soldier.glb";
 
-let bots=[];
-let bullets=[];
-let health=100,kills=0,playing=false,gameOver=false;
-let jumpVelocity=0;
-let grounded=true;
+let player=null;
+let playerMixer=null;
+let enemies=[];
+let animations={};
+let currentAction=null;
+let health=100,ammo=30,kills=0;
+let gameReady=false;
+let gameOver=false;
+let fireCooldown=0;
+
+const clock=new THREE.Clock();
+const raycaster=new THREE.Raycaster();
 const keys={};
-let yaw=0;
-let clock=new THREE.Clock();
+const bullets=[];
+const temp=new THREE.Vector3();
 
-function spawnBots(){
- bots.forEach(b=>scene.remove(b.model));
- bots=[];
- for(let i=0;i<9;i++){
-  const model=human([0xc82c32,0x8e35a9,0xd68a25][i%3]);
-  const a=Math.random()*Math.PI*2;
-  const r=12+Math.random()*22;
-  model.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
-  scene.add(model);
-  bots.push({model,hp:100,alive:true,fire:Math.random()*3});
- }
- updateHUD();
+function setAnimation(name){
+ if(!playerMixer||!animations[name])return;
+ if(currentAction===animations[name])return;
+ const next=animations[name];
+ next.reset().fadeIn(.2);
+ if(currentAction)currentAction.fadeOut(.2);
+ next.play();
+ currentAction=next;
 }
 
-function updateHUD(){
- document.getElementById('health').textContent=health;
- document.getElementById('kills').textContent=kills;
- document.getElementById('enemies').textContent=bots.filter(b=>b.alive).length;
-}
-
-function endGame(text){
- playing=false;
- gameOver=true;
- document.getElementById('message').textContent=text;
- document.getElementById('restart').style.display='block';
-}
-
-function shoot(){
- if(!playing)return;
- const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- const bullet=new THREE.Mesh(
-  new THREE.SphereGeometry(.12,8,8),
-  new THREE.MeshBasicMaterial({color:0xffe05b})
- );
- bullet.position.set(player.position.x,1.5,player.position.z);
- scene.add(bullet);
- bullets.push({mesh:bullet,dir,life:2});
-}
-
-function bindHold(id,key){
- const el=document.getElementById(id);
- el.addEventListener('pointerdown',e=>{
-  e.preventDefault();keys[key]=true;
+function makePlayer(gltf){
+ player=gltf.scene;
+ player.scale.setScalar(1);
+ player.position.set(0,0,0);
+ player.traverse(o=>{
+  if(o.isMesh){
+   o.castShadow=true;
+   o.receiveShadow=true;
+  }
  });
- ['pointerup','pointercancel','pointerleave'].forEach(ev=>{
+ scene.add(player);
+
+ playerMixer=new THREE.AnimationMixer(player);
+ gltf.animations.forEach(clip=>{
+  animations[clip.name]=playerMixer.clipAction(clip);
+ });
+ setAnimation("Idle");
+}
+
+// Enemy setup
+function addEnemy(base,index){
+ const model=SkeletonUtils.clone(base);
+ model.position.set(
+  (Math.random()-.5)*38,
+  0,
+  -12-Math.random()*35
+ );
+ model.rotation.y=Math.PI;
+ model.traverse(o=>{
+  if(o.isMesh){
+   o.castShadow=true;
+   o.receiveShadow=true;
+  }
+ });
+ scene.add(model);
+
+ const mixer=new THREE.AnimationMixer(model);
+ const clips=base.userData.clips;
+ let idle=null,run=null;
+
+ clips.forEach(c=>{
+  if(c.name==="Idle")idle=mixer.clipAction(c);
+  if(c.name==="Run")run=mixer.clipAction(c);
+ });
+
+ if(idle)idle.play();
+
+ enemies.push({
+  model,mixer,idle,run,alive:true,
+  hp:100,attack:0
+ });
+}
+
+// Loading actual 3D human model
+loader.load(modelURL,gltf=>{
+ gltf.scene.userData.clips=gltf.animations;
+ makePlayer(gltf);
+
+ for(let i=0;i<5;i++)addEnemy(gltf,i);
+
+ gameReady=true;
+ $("loading").style.display="none";
+ $("message").textContent="BATTLE START!";
+ setTimeout(()=>$("message").textContent="",2000);
+
+},progress=>{
+ if(progress.total){
+  $("loadstatus").textContent=
+  "Loading "+Math.round(progress.loaded/progress.total*100)+"%";
+ }
+},error=>{
+ console.error(error);
+ $("loadstatus").textContent="3D মডেল লোড হয়নি। ইন্টারনেট পরীক্ষা করে Refresh করুন।";
+});
+
+// Movement controls
+function hold(id,key){
+ const el=$(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  keys[key]=true;
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>{
   el.addEventListener(ev,()=>keys[key]=false);
  });
 }
-bindHold('up','forward');
-bindHold('down','back');
-bindHold('left','turnLeft');
-bindHold('right','turnRight');
+hold("forward","forward");
+hold("back","back");
+hold("left","left");
+hold("right","right");
 
-document.getElementById('shoot').addEventListener('pointerdown',e=>{
- e.preventDefault();shoot();
-});
-document.getElementById('jump').addEventListener('pointerdown',()=>{
- if(grounded&&playing){jumpVelocity=8;grounded=false;}
-});
-
-window.addEventListener('keydown',e=>{
+window.addEventListener("keydown",e=>{
  keys[e.key.toLowerCase()]=true;
- if(e.code==='Space'&&grounded&&playing){
-  jumpVelocity=8;grounded=false;
- }
- if(e.code==='Space')e.preventDefault();
 });
-window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+window.addEventListener("keyup",e=>{
+ keys[e.key.toLowerCase()]=false;
+});
 
-function startGame(){
- health=100;kills=0;gameOver=false;playing=true;
- player.position.set(0,0,0);
- yaw=0;jumpVelocity=0;grounded=true;
- bullets.forEach(b=>scene.remove(b.mesh));bullets=[];
- spawnBots();
- updateHUD();
- document.getElementById('loading').style.display='none';
- document.getElementById('hud').style.display='block';
- document.getElementById('restart').style.display='none';
- document.getElementById('message').textContent='ENEMY INCOMING!';
+// Camera
+function updateCamera(){
+ if(!player)return;
+ const offset=new THREE.Vector3(0,5,8);
+ offset.applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
+ camera.position.copy(player.position).add(offset);
+ camera.lookAt(
+  player.position.x,
+  player.position.y+1.6,
+  player.position.z
+ );
 }
 
-start.addEventListener('click',startGame);
-document.getElementById('restart').addEventListener('click',startGame);
+// Shooting
+function shoot(){
+ if(!gameReady||gameOver||ammo<=0||fireCooldown>0)return;
 
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04);
+ ammo--;
+ fireCooldown=.25;
+ $("ammo").textContent=ammo;
 
- if(playing){
-  const speed=keys.shift?.5:6;
-  if(keys.turnLeft||keys.a)yaw+=2*dt;
-  if(keys.turnRight||keys.d)yaw-=2*dt;
+ const direction=new THREE.Vector3();
+ camera.getWorldDirection(direction);
 
-  const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
-  if(keys.forward||keys.w)player.position.addScaledVector(dir,speed*dt);
-  if(keys.back||keys.s)player.position.addScaledVector(dir,-speed*dt);
+ raycaster.set(camera.position,direction);
+ const targets=[];
 
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-39,39);
-  player.position.z=THREE.MathUtils.clamp(player.position.z,-39,39);
-  player.position.y+=jumpVelocity*dt;
-  jumpVelocity-=20*dt;
-  if(player.position.y<=0){
-   player.position.y=0;jumpVelocity=0;grounded=true;
-  }
-  player.rotation.y=yaw;
+ enemies.forEach(e=>{
+  if(e.alive)e.model.traverse(o=>{
+   if(o.isMesh)targets.push(o);
+  });
+ });
 
-  // Enemy AI
-  bots.forEach(b=>{
-   if(!b.alive)return;
-   const p=b.model.position;
-   const dx=player.position.x-p.x;
-   const dz=player.position.z-p.z;
-   const dist=Math.hypot(dx,dz);
-   if(dist>2){
-    p.x+=dx/dist*1.5*dt;
-    p.z+=dz/dist*1.5*dt;
-   }
-   b.model.rotation.y=Math.atan2(-dx,-dz);
-   b.fire-=dt;
-   if(dist<13&&b.fire<=0){
-    b.fire=2.5+Math.random()*2;
-    health=Math.max(0,health-5);
-    updateHUD();
-    if(health<=0)endGame('YOU LOST! TRY AGAIN');
-   }
+ const hits=raycaster.intersectObjects(targets,false);
+
+ // Bullet visual
+ const start=camera.position.clone();
+ const end=start.clone().add(direction.multiplyScalar(35));
+ const line=new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([start,end]),
+  new THREE.LineBasicMaterial({color:0xffd45e})
+ );
+ scene.add(line);
+ bullets.push({line,time:.09});
+
+ if(hits.length){
+  const enemy=enemies.find(e=>{
+   let found=false;
+   e.model.traverse(o=>{
+    if(o===hits[0].object)found=true;
+   });
+   return found&&e.alive;
   });
 
-  // Bullets
-  for(let i=bullets.length-1;i>=0;i--){
-   const b=bullets[i];
-   b.mesh.position.addScaledVector(b.dir,28*dt);
-   b.life-=dt;
-   let hit=false;
-   for(const enemy of bots){
-    if(!enemy.alive)continue;
-    if(b.mesh.position.distanceTo(
-      enemy.model.position.clone().add(new THREE.Vector3(0,1,0))
-    )<1.2){
-     enemy.hp-=50;hit=true;
-     if(enemy.hp<=0){
-      enemy.alive=false;
-      scene.remove(enemy.model);
-      kills++;
-      updateHUD();
-      if(kills>=9)endGame('🏆 VICTORY! YOU WIN!');
-     }
-     break;
+  if(enemy){
+   enemy.hp-=50;
+   if(enemy.hp<=0){
+    enemy.alive=false;
+    scene.remove(enemy.model);
+    kills++;
+    $("kills").textContent=kills;
+    $("enemies").textContent=enemies.filter(e=>e.alive).length;
+    $("message").textContent="ENEMY ELIMINATED!";
+    setTimeout(()=>$("message").textContent="",900);
+
+    if(enemies.every(e=>!e.alive)){
+     gameOver=true;
+     $("message").textContent="🏆 YOU WIN!";
     }
-   }
-   if(hit||b.life<=0){
-    scene.remove(b.mesh);bullets.splice(i,1);
    }
   }
  }
+}
 
- // Third person camera
- const offset=new THREE.Vector3(
-  Math.sin(yaw)*7,4,Math.cos(yaw)*7
- );
- const target=new THREE.Vector3(
-  player.position.x,player.position.y+2,player.position.z
- );
- camera.position.lerp(target.clone().add(offset),.09);
- camera.lookAt(target);
+$("shoot").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ shoot();
+});
+
+// Enemy AI
+function updateEnemies(dt){
+ enemies.forEach(enemy=>{
+  if(!enemy.alive||!player)return;
+
+  const model=enemy.model;
+  const distance=model.position.distanceTo(player.position);
+
+  const direction=new THREE.Vector3()
+   .subVectors(player.position,model.position);
+  direction.y=0;
+  direction.normalize();
+
+  model.rotation.y=Math.atan2(direction.x,direction.z);
+
+  if(distance>7){
+   model.position.addScaledVector(direction,dt*1.8);
+   if(enemy.run){
+    enemy.idle?.stop();
+    if(!enemy.run.isRunning())enemy.run.reset().play();
+   }
+  }else{
+   enemy.run?.stop();
+   if(enemy.idle&&!enemy.idle.isRunning())enemy.idle.play();
+
+   enemy.attack-=dt;
+   if(enemy.attack<=0){
+    enemy.attack=1.2;
+    health=Math.max(0,health-5);
+    $("health").textContent=health;
+
+    if(health<=0){
+     gameOver=true;
+     $("message").textContent="GAME OVER!";
+    }
+   }
+  }
+  enemy.mixer.update(dt);
+ });
+}
+
+// Game loop
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+
+ if(gameReady&&!gameOver){
+  fireCooldown=Math.max(0,fireCooldown-dt);
+
+  const speed=dt*5;
+  let moving=false;
+
+  if(keys.forward||keys.w){
+   player.position.z-=speed;
+   moving=true;
+  }
+  if(keys.back||keys.s){
+   player.position.z+=speed;
+   moving=true;
+  }
+  if(keys.left||keys.a){
+   player.rotation.y+=dt*2.5;
+  }
+  if(keys.right||keys.d){
+   player.rotation.y-=dt*2.5;
+  }
+
+  const forward=new THREE.Vector3(
+   Math.sin(player.rotation.y),0,
+   Math.cos(player.rotation.y)
+  );
+
+  if(keys.forward||keys.w)player.rotation.y=player.rotation.y;
+  if(moving)setAnimation("Run");
+  else setAnimation("Idle");
+
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-75,75);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,-75,75);
+
+  playerMixer.update(dt);
+  updateEnemies(dt);
+  updateCamera();
+ }
+
+ for(let i=bullets.length-1;i>=0;i--){
+  bullets[i].time-=dt;
+  if(bullets[i].time<=0){
+   scene.remove(bullets[i].line);
+   bullets.splice(i,1);
+  }
+ }
 
  renderer.render(scene,camera);
 }
+animate();
 
-window.addEventListener('resize',()=>{
+window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
-
-progress.style.width='100%';
-status.textContent='3D Engine Ready!';
-start.style.display='block';
-animate();
 </script>
 </body>
 </html>
