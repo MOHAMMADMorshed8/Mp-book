@@ -1,384 +1,280 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1424">
-<title>MP Battle Royale</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>MP Battle Royale 3D</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1424;color:#edf2fa;font-family:Arial,sans-serif}
-header{padding:16px;text-align:center;background:#101c30;color:#f5c85b;font-size:23px;font-weight:bold}
-.wrap{max-width:900px;margin:auto;padding:14px}
-.panel{background:#15243a;border:1px solid #344763;border-radius:14px;padding:14px;margin-bottom:12px}
-h2{color:#f5c85b;font-size:19px}
-input,select,button{width:100%;padding:12px;border:1px solid #52647d;border-radius:9px;background:#0b1424;color:white;margin:5px 0;font-size:15px}
-button{background:#bd8b28;color:#101827;font-weight:bold;border:0}
-button:disabled{opacity:.5}
-.row{display:flex;gap:8px}
-.row>*{flex:1;min-width:0}
-.small{font-size:12px;color:#aebbd0;line-height:1.6}
-#status{color:#f5c85b;line-height:1.6}
-#players{display:flex;flex-wrap:wrap;gap:7px}
-.player{background:#0b1424;padding:8px;border-radius:8px;font-size:13px}
-#gameArea{display:none}
-canvas{width:100%;display:block;border:2px solid #bd8b28;border-radius:12px;touch-action:none}
-.hud{display:flex;justify-content:space-between;gap:5px;color:#f5c85b;font-size:13px;margin:8px 0}
-.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:300px;margin:12px auto}
-.controls button{padding:14px;margin:0;font-size:19px;touch-action:none}
-.empty{visibility:hidden}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111e;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+#top{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:3}
+.pill{background:#08111dcc;border:1px solid #e8b84b88;border-radius:10px;padding:7px 10px;font-size:12px;text-shadow:0 1px 2px #000}
+#healthWrap{position:fixed;left:10px;bottom:14px;width:160px;z-index:4;background:#07101bd9;border:1px solid #e8b84b88;border-radius:9px;padding:7px;font-size:12px}
+#healthBar{height:9px;background:#394455;border-radius:9px;margin-top:5px;overflow:hidden}#healthFill{height:100%;width:100%;background:#31d17c}
+#controls{position:fixed;inset:0;pointer-events:none;z-index:4}
+#joy{position:absolute;left:22px;bottom:42px;width:142px;height:142px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff70;pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:43px;top:43px;width:52px;height:52px;border-radius:50%;background:#f5c85bcc;border:2px solid #fff}
+.action{position:absolute;right:20px;border:2px solid #ffffff99;background:#18283bcc;color:white;border-radius:50%;width:66px;height:66px;font-size:12px;font-weight:bold;pointer-events:auto;touch-action:none}
+#fire{bottom:54px;width:82px;height:82px;background:#b63d2dcc;border-color:#ffb4a5;font-size:15px}
+#jump{bottom:150px;right:28px}#aim{bottom:146px;right:112px}#reload{bottom:45px;right:120px;width:56px;height:56px}
+#setup{position:fixed;z-index:10;inset:0;background:linear-gradient(145deg,#091525f5,#172b43f2);display:flex;align-items:center;justify-content:center;padding:16px}
+.panel{width:min(440px,100%);background:#15243a;border:1px solid #d8a83e88;border-radius:18px;padding:18px;box-shadow:0 15px 50px #0008}
+h1{font-size:22px;color:#f5c85b;margin:0 0 8px}p{line-height:1.5}.muted{color:#b9c6d8;font-size:13px}
+input,select,button.main{width:100%;padding:13px;margin:6px 0;border:1px solid #52647d;border-radius:10px;background:#091525;color:white;font-size:15px}
+button.main{background:#bd8b28;color:#101827;border:0;font-weight:bold}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+#status{color:#f5c85b;font-size:13px;min-height:36px;overflow-wrap:anywhere}
+#lobby{display:none}
+#playerList{font-size:13px;line-height:1.8;background:#0b1424;border-radius:10px;padding:10px}
+#crosshair{position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);font-size:24px;color:#fff9;z-index:2;pointer-events:none}
+#hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;font-size:11px;color:#fff;background:#07101bbd;padding:6px 9px;border-radius:8px;white-space:nowrap;pointer-events:none}
+#exit{position:fixed;right:10px;top:55px;z-index:5;background:#091525cc;color:white;border:1px solid #ffffff66;border-radius:8px;padding:8px 11px}
+@media(min-width:800px){#joy{width:160px;height:160px}#stick{left:52px;top:52px}#hint{font-size:13px}}
 </style>
 </head>
 <body>
-<header>🤖 MP BATTLE ROYALE</header>
+<canvas id="game"></canvas>
+<div id="top"><div class="pill">MP BATTLE 3D</div><div class="pill" id="roomHud">ROOM: —</div><div class="pill" id="countHud">👥 0/10</div><div class="pill" id="ammoHud">🔫 30/120</div></div>
+<div id="crosshair">+</div>
+<div id="healthWrap">❤️ HP <b id="hpText">100</b><div id="healthBar"><div id="healthFill"></div></div><div style="margin-top:5px">☠️ Kills: <b id="kills">0</b></div></div>
+<div id="controls">
+ <div id="joy"><div id="stick"></div></div>
+ <button class="action" id="jump">JUMP</button><button class="action" id="aim">AIM</button>
+ <button class="action" id="fire">FIRE</button><button class="action" id="reload">RELOAD</button>
+</div>
+<div id="hint">Joystick: চলুন · ডান পাশে FIRE · PC: WASD + Mouse</div>
+<button id="exit" onclick="leaveRoom()">EXIT</button>
 
-<div class="wrap">
- <div class="panel" id="setup">
-  <h2>⚔️ ১০ জনের Solo Battle</h2>
-  <label>Map নির্বাচন করুন</label>
-  <select id="map">
-   <option value="island">🏝️ Island Map</option>
-   <option value="city">🏙️ City Map</option>
-  </select>
-  <label>Room Code</label>
-  <input id="room" maxlength="12" placeholder="যেমন MP123">
-  <div class="row">
-   <button onclick="createRoom()">নতুন Room</button>
-   <button onclick="joinRoom()">Join Room</button>
-  </div>
-  <p class="small">Room-এ মানুষ কম থাকলে বাকি জায়গা AI Bot দিয়ে পূরণ হবে। সর্বোচ্চ ১০ জন।</p>
-  <p id="status">MP book অ্যাকাউন্টে লগইন করুন।</p>
+<div id="setup">
+ <div class="panel" id="entry">
+  <h1>⚔️ MP Battle Royale 3D</h1>
+  <p class="muted">Third-person 3D battle · সর্বোচ্চ ১০ জন · বন্ধু + AI Bot</p>
+  <label>Map নির্বাচন</label>
+  <select id="map"><option value="island">🏝️ Island 3D</option><option value="city">🏙️ City 3D</option></select>
+  <label>Room Code</label><input id="room" maxlength="12" placeholder="নতুন Room তৈরি করুন অথবা Code লিখুন">
+  <div class="row"><button class="main" id="create">নতুন Room</button><button class="main" id="join">Join Room</button></div>
+  <p id="status">MP book-এ লগইন করা থাকতে হবে।</p>
  </div>
-
- <div class="panel" id="lobby" style="display:none">
-  <h2>🎮 Battle Lobby</h2>
-  <p>Room: <b id="roomName"></b> | Map: <b id="mapName"></b></p>
-  <div id="players"></div>
-  <p id="lobbyStatus" class="small"></p>
-  <button id="startBtn" onclick="startGame()">⚔️ Battle শুরু</button>
-  <button onclick="leaveRoom()" style="background:#344763;color:white">Room ছাড়ুন</button>
- </div>
-
- <div id="gameArea" class="panel">
-  <div class="hud">
-   <span>❤️ <b id="health">100</b></span>
-   <span>☠️ <b id="kills">0</b></span>
-   <span>👥 <b id="alive">10</b></span>
-  </div>
-  <canvas id="game" width="800" height="520"></canvas>
-  <p class="small">কম্পিউটার: WASD / Arrow দিয়ে চলুন, Space দিয়ে গুলি। মোবাইল: নিচের বোতাম ব্যবহার করুন।</p>
-  <div class="controls">
-   <span class="empty"></span><button data-key="up">⬆️</button><span class="empty"></span>
-   <button data-key="left">⬅️</button><button data-key="down">⬇️</button><button data-key="right">➡️</button>
-  </div>
-  <button id="shootBtn">🔫 গুলি করুন</button>
-  <p id="gameStatus" class="small">Battle শুরু হচ্ছে...</p>
-  <button onclick="leaveRoom()" style="background:#344763;color:white">Battle থেকে বের হন</button>
+ <div class="panel" id="lobby">
+  <h1>🎮 Battle Lobby</h1><p>Room: <b id="roomName"></b> · Map: <b id="mapName"></b></p>
+  <div id="playerList"></div><p class="muted" id="lobbyInfo"></p>
+  <button class="main" id="start">BATTLE START</button>
+  <button class="main" id="copy" style="background:#344763;color:white">Room Code কপি</button>
  </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
+(() => {
+"use strict";
 const SUPABASE_URL="https://pdypshgbihrqntvlkhui.supabase.co";
 const SUPABASE_KEY="sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO";
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let me=null,channel=null,roomCode="",mapType="island";
-let players={},bots={},keys={},running=false,hostId=null;
-let x=400,y=260,health=100,kills=0,lastSend=0,lastShot=0,lastBotUpdate=0;
-let obstacles=[],gameStarted=false;
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-
-function say(t){document.getElementById("status").textContent=t}
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"sb-pdypshgbihrqntvlkhui-auth-token"}});
+const $=id=>document.getElementById(id);
+let me=null,channel=null,roomCode="",mapType="island",hostId=null;
+let peers={},bots={},actors=new Map(),running=false,gameStarted=false;
+let hp=100,kills=0,ammo=30,reserve=120,lastShot=0,lastSync=0,lastBot=0;
+let move={x:0,y:0},keys={},yaw=0,pitch=0,aiming=false;
+let scene,camera,renderer,clock,player,playerRoot,gun,raycaster;
+const remoteState={};
+function status(s){$("status").textContent=s}
 function makeCode(){return "MP"+Math.random().toString(36).slice(2,7).toUpperCase()}
-function myName(){return me.user_metadata?.full_name||me.email?.split("@")[0]||"Player"}
-
+function playerName(){return me?.user_metadata?.full_name||me?.email?.split("@")[0]||"Player"}
 async function getUser(){
- const {data,error}=await sb.auth.getUser();
- if(error||!data.user){say("আগে MP book-এ লগইন করুন।");return false}
- me=data.user;return true;
+ try{
+  const {data,error}=await sb.auth.getSession();
+  if(error)throw error;
+  if(!data.session?.user){status("লগইন সেশন পাওয়া যায়নি। MP book একই ব্রাউজারে খুলে আবার লগইন করুন, তারপর এই পেজ Reload করুন।");return false}
+  me=data.session.user;return true;
+ }catch(e){console.error(e);status("Login error: "+e.message);return false}
 }
-async function createRoom(){
- if(!await getUser())return;
- document.getElementById("room").value=makeCode();
- await connectRoom(true);
-}
-async function joinRoom(){
- if(!await getUser())return;
- if(!document.getElementById("room").value.trim()){say("Room Code লিখুন।");return}
- await connectRoom(false);
-}
-
-async function connectRoom(isHost){
- roomCode=document.getElementById("room").value.trim().toUpperCase();
- mapType=document.getElementById("map").value;
+$("create").onclick=async()=>{if(!await getUser())return;$("room").value=makeCode();await connectRoom()};
+$("join").onclick=async()=>{if(!await getUser())return;if(!$("room").value.trim()){status("Room Code লিখুন।");return}await connectRoom()};
+async function connectRoom(){
+ roomCode=$("room").value.trim().toUpperCase();mapType=$("map").value;
+ if(!roomCode)return status("Room Code লিখুন।");
  if(channel)await sb.removeChannel(channel);
- players={};bots={};gameStarted=false;
- say("Room-এর সাথে সংযোগ হচ্ছে...");
-
- channel=sb.channel("mp-battle-"+roomCode,{
-  config:{presence:{key:me.id},broadcast:{self:false}}
- });
-
- channel
- .on("presence",{event:"sync"},syncPlayers)
- .on("broadcast",{event:"player"},({payload})=>{
-  if(!payload||payload.id===me.id)return;
-  players[payload.id]={...players[payload.id],...payload};
-  renderPlayers();
- })
- .on("broadcast",{event:"start"},({payload})=>{
-  if(payload?.map)beginGame(payload.map,payload.bots||[]);
- })
- .on("broadcast",{event:"botstate"},({payload})=>{
-  if(payload?.bots)bots=payload.bots;
-  if(payload?.players)players={...players,...payload.players};
- })
- .on("broadcast",{event:"shot"},({payload})=>handleShot(payload))
- .on("broadcast",{event:"leave"},({payload})=>{
-  if(payload)delete players[payload.id];
-  renderPlayers();
- })
- .subscribe(async state=>{
-  if(state!=="SUBSCRIBED")return;
-  await channel.track({
-   id:me.id,name:myName(),x:Math.random()*650+70,
-   y:Math.random()*380+70,health:100,alive:true
-  });
-  players[me.id]={id:me.id,name:myName(),x:400,y:260,health:100,alive:true};
-  document.getElementById("setup").style.display="none";
-  document.getElementById("lobby").style.display="block";
-  document.getElementById("roomName").textContent=roomCode;
-  document.getElementById("mapName").textContent=mapType==="island"?"Island":"City";
-  renderPlayers();
+ peers={};bots={};gameStarted=false;status("Room সংযোগ হচ্ছে...");
+ channel=sb.channel("mp-battle3d-"+roomCode,{config:{presence:{key:me.id},broadcast:{self:false}}});
+ channel.on("presence",{event:"sync"},syncPeers)
+ .on("broadcast",{event:"state"},({payload})=>{if(payload?.id&&payload.id!==me.id){peers[payload.id]=payload;renderLobby();}})
+ .on("broadcast",{event:"begin"},({payload})=>{if(payload?.map)start3D(payload.map,payload.bots||{});})
+ .on("broadcast",{event:"bots"},({payload})=>{if(payload?.bots)bots=payload.bots;})
+ .on("broadcast",{event:"hit"},({payload})=>receiveHit(payload))
+ .on("broadcast",{event:"leave"},({payload})=>{if(payload?.id)delete peers[payload.id];renderLobby();});
+ channel.subscribe(async state=>{
+  if(state!=="SUBSCRIBED"){status("Realtime সংযোগ ব্যর্থ: "+state+" — Supabase Realtime চালু আছে কি না দেখুন।");return}
+  await channel.track({id:me.id,name:playerName(),hp:100,alive:true,x:0,z:0});
+  peers[me.id]={id:me.id,name:playerName(),hp:100,alive:true,x:0,z:0};
+  $("entry").style.display="none";$("lobby").style.display="block";
+  $("roomName").textContent=roomCode;$("mapName").textContent=mapType==="island"?"Island 3D":"City 3D";
+  renderLobby();status("");
  });
 }
-
-function syncPlayers(){
+function syncPeers(){
  if(!channel)return;
- const state=channel.presenceState(),found={};
- Object.values(state).flat().forEach(p=>{if(p.id)found[p.id]={...players[p.id],...p}});
- players=found;
- const ids=Object.keys(players).sort();
- hostId=ids[0]||null;
- document.getElementById("startBtn").style.display=me.id===hostId?"block":"none";
- renderPlayers();
+ const found={};Object.values(channel.presenceState()).flat().forEach(p=>{if(p.id)found[p.id]={...peers[p.id],...p}});
+ peers=found;hostId=Object.keys(peers).sort()[0]||null;
+ $("start").style.display=me?.id===hostId?"block":"none";renderLobby();
 }
-function renderPlayers(){
- const list=document.getElementById("players");
- list.innerHTML="";
- const humans=Object.values(players);
- humans.forEach(p=>{
-  const d=document.createElement("div");d.className="player";
-  d.textContent=(p.id===me?.id?"🟢 ":"👤 ")+(p.name||"Player");
-  list.appendChild(d);
- });
- const botCount=Math.max(0,10-humans.length);
- for(let i=0;i<botCount;i++){
-  const d=document.createElement("div");d.className="player";
-  d.textContent="🤖 AI Bot "+(i+1);list.appendChild(d);
- }
- document.getElementById("lobbyStatus").textContent=
-  humans.length+" জন মানুষ + "+botCount+"টি AI Bot = সর্বোচ্চ ১০ জন";
+function renderLobby(){
+ const list=Object.values(peers),botN=Math.max(0,10-list.length);
+ $("playerList").innerHTML=list.map(p=>"🧑 "+safe(p.name||"Player")+(p.id===me?.id?" (আপনি)":"")).join("<br>")+
+ Array.from({length:botN},(_,i)=>"🤖 AI Bot "+(i+1)).join("<br>");
+ $("lobbyInfo").textContent=list.length+" জন Player + "+botN+" AI Bot = সর্বোচ্চ ১০ জন";
+ $("countHud").textContent="👥 "+list.length+"/10";
 }
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("copy").onclick=()=>{navigator.clipboard?.writeText(roomCode);$("copy").textContent="কপি হয়েছে: "+roomCode};
+$("start").onclick=()=>{
+ if(me?.id!==hostId)return;
+ const humans=Object.keys(peers).length;if(!humans)return;
+ const newBots={};for(let i=0;i<Math.max(0,10-humans);i++)newBots["bot"+i]={id:"bot"+i,name:"Bot "+(i+1),x:(Math.random()-.5)*34,z:(Math.random()-.5)*34,hp:100,alive:true};
+ channel.send({type:"broadcast",event:"begin",payload:{map:mapType,bots:newBots}});
+ start3D(mapType,newBots);
+};
 
-function startGame(){
- const count=Object.keys(players).length;
- if(count<1)return;
- const botCount=Math.max(0,10-count);
- const newBots={};
- for(let i=0;i<botCount;i++){
-  newBots["bot"+i]={
-   id:"bot"+i,name:"AI Bot "+(i+1),
-   x:Math.random()*700+50,y:Math.random()*420+50,
-   health:100,alive:true,damage:0
-  };
+function init3D(){
+ if(renderer)return;
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x91c7e8);scene.fog=new THREE.Fog(0x91c7e8,45,115);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
+ renderer=new THREE.WebGLRenderer({canvas:$("game"),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ scene.add(new THREE.HemisphereLight(0xd9efff,0x52613a,2));
+ const sun=new THREE.DirectionalLight(0xfff1d2,2.2);sun.position.set(-25,45,20);sun.castShadow=true;scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:mapType==="city"?0x777b80:0x4a9b59,roughness:1}));
+ ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+ addWorld();raycaster=new THREE.Raycaster();clock=new THREE.Clock();
+ window.addEventListener("resize",resize);
+}
+function addWorld(){
+ const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
+ // Roads and simple 3D cover/buildings
+ if(mapType==="city"){
+  const road=new THREE.Mesh(new THREE.PlaneGeometry(180,13),mat(0x343a40));road.rotation.x=-Math.PI/2;road.position.y=.02;scene.add(road);
+  const road2=road.clone();road2.rotation.z=Math.PI/2;scene.add(road2);
  }
- channel.send({type:"broadcast",event:"start",payload:{map:mapType,bots:newBots}});
- beginGame(mapType,newBots);
-}
-
-function beginGame(map,initialBots){
- if(gameStarted)return;
- gameStarted=true;running=true;
- mapType=map;bots=initialBots||{};
- health=100;kills=0;
- x=Math.random()*650+70;y=Math.random()*380+70;
- players[me.id]={...players[me.id],x,y,health:100,alive:true};
- document.getElementById("lobby").style.display="none";
- document.getElementById("gameArea").style.display="block";
- document.getElementById("health").textContent=health;
- document.getElementById("kills").textContent=kills;
- makeMap();requestAnimationFrame(loop);
-}
-
-function makeMap(){
- obstacles=mapType==="city"?[
-  {x:100,y:90,w:100,h:75},{x:300,y:60,w:130,h:90},
-  {x:570,y:100,w:120,h:80},{x:180,y:330,w:120,h:90},
-  {x:480,y:330,w:150,h:85}
- ]:[
-  {x:120,y:110,w:65,h:55},{x:600,y:100,w:70,h:55},
-  {x:330,y:200,w:90,h:70},{x:180,y:390,w:65,h:55},
-  {x:580,y:390,w:65,h:55}
- ];
-}
-function blocked(nx,ny){
- return obstacles.some(o=>nx>o.x-14&&nx<o.x+o.w+14&&ny>o.y-14&&ny<o.y+o.h+14);
-}
-function draw(){
- ctx.clearRect(0,0,800,520);
- ctx.fillStyle=mapType==="city"?"#34404a":"#2d9c79";
- ctx.fillRect(0,0,800,520);
- if(mapType==="island"){
-  ctx.fillStyle="#c5a66a";ctx.fillRect(45,45,710,430);
- }else{
-  ctx.strokeStyle="#84909a";ctx.lineWidth=35;
-  for(let i=150;i<800;i+=220){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,520);ctx.stroke()}
-  for(let i=130;i<520;i+=190){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(800,i);ctx.stroke()}
- }
- obstacles.forEach(o=>{
-  ctx.fillStyle=mapType==="city"?"#596775":"#24613c";
-  ctx.fillRect(o.x,o.y,o.w,o.h);
- });
- Object.values(players).concat(Object.values(bots)).forEach(p=>{
-  if(p.alive===false)return;
-  const isBot=String(p.id).startsWith("bot");
-  ctx.fillStyle=p.id===me.id?"#f5c85b":isBot?"#55b8ff":"#e95d5d";
-  ctx.beginPath();ctx.arc(p.x||400,p.y||260,13,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="white";ctx.font="12px Arial";ctx.textAlign="center";
-  ctx.fillText(p.id===me.id?"YOU":(p.name||"Player").slice(0,11),p.x||400,(p.y||260)-20);
-  ctx.fillStyle="#111";ctx.fillRect((p.x||400)-18,(p.y||260)+17,36,5);
-  ctx.fillStyle="#43d17c";ctx.fillRect((p.x||400)-18,(p.y||260)+17,36*Math.max(0,(p.health??100)/100),5);
- });
- ctx.textAlign="left";
-}
-
-function loop(t){
- if(!running)return;
- let nx=x,ny=y,s=3;
- if(keys.up||keys.w||keys.ArrowUp)ny-=s;
- if(keys.down||keys.s||keys.ArrowDown)ny+=s;
- if(keys.left||keys.a||keys.ArrowLeft)nx-=s;
- if(keys.right||keys.d||keys.ArrowRight)nx+=s;
- nx=Math.max(15,Math.min(785,nx));ny=Math.max(15,Math.min(505,ny));
- if(!blocked(nx,ny)){x=nx;y=ny}
- players[me.id]={...players[me.id],x,y,health,alive:health>0};
-
- if(t-lastSend>150){
-  lastSend=t;
-  channel?.send({type:"broadcast",event:"player",payload:{
-   id:me.id,name:myName(),x,y,health,alive:health>0
-  }});
- }
- if(me.id===hostId&&t-lastBotUpdate>150){
-  lastBotUpdate=t;updateBots();
-  channel?.send({type:"broadcast",event:"botstate",payload:{bots,players}});
- }
- draw();
- const aliveHumans=Object.values(players).filter(p=>p.alive!==false).length;
- const aliveBots=Object.values(bots).filter(p=>p.alive!==false).length;
- document.getElementById("alive").textContent=aliveHumans+aliveBots;
- if(health<=0){endGame("💀 আপনি Battle থেকে বাদ পড়েছেন!");return}
- if(aliveHumans+aliveBots===1){
-  endGame(players[me.id]?.alive?"🏆 অভিনন্দন! আপনি বিজয়ী!":"🏆 Battle শেষ!");
-  return;
- }
- requestAnimationFrame(loop);
-}
-
-function updateBots(){
- const humans=Object.values(players).filter(p=>p.alive!==false);
- Object.values(bots).forEach(bot=>{
-  if(!bot.alive)return;
-  let target=null,dist=Infinity;
-  humans.forEach(p=>{
-   const d=Math.hypot(p.x-bot.x,p.y-bot.y);
-   if(d<dist){dist=d;target=p}
-  });
-  if(!target)return;
-  const dx=target.x-bot.x,dy=target.y-bot.y;
-  const len=Math.max(1,Math.hypot(dx,dy));
-  if(dist>95){
-   const nx=bot.x+(dx/len)*1.7,ny=bot.y+(dy/len)*1.7;
-   if(!blocked(nx,ny)){bot.x=nx;bot.y=ny}
-  }else if(Math.random()<0.045){
-   channel?.send({type:"broadcast",event:"shot",payload:{
-    id:bot.id,target:target.id,damage:8
-   }});
-  }
- });
-}
-
-function shoot(){
- if(!running||Date.now()-lastShot<450)return;
- lastShot=Date.now();
- let target=null,dist=180;
- const all=Object.values(players).concat(Object.values(bots));
- all.forEach(p=>{
-  if(p.id===me.id||p.alive===false)return;
-  const d=Math.hypot((p.x||0)-x,(p.y||0)-y);
-  if(d<dist){dist=d;target=p}
- });
- if(!target){
-  document.getElementById("gameStatus").textContent="কাছাকাছি কোনো প্রতিপক্ষ নেই।";
-  return;
- }
- channel?.send({type:"broadcast",event:"shot",payload:{
-  id:me.id,target:target.id,damage:25
- }});
- document.getElementById("gameStatus").textContent="🎯 গুলি ছোড়া হয়েছে!";
-}
-
-function handleShot(shot){
- if(!shot||!running)return;
- if(shot.target===me.id){
-  health=Math.max(0,health-(shot.damage||20));
-  document.getElementById("health").textContent=health;
-  if(health<=0)endGame("💀 আপনি Battle থেকে বাদ পড়েছেন!");
- }
- if(me.id===hostId&&bots[shot.target]&&bots[shot.target].alive){
-  bots[shot.target].health-=shot.damage||20;
-  if(bots[shot.target].health<=0){
-   bots[shot.target].health=0;bots[shot.target].alive=false;
-   if(players[shot.id])players[shot.id].kills=(players[shot.id].kills||0)+1;
-   if(shot.id===me.id){kills++;document.getElementById("kills").textContent=kills}
+ for(let i=0;i<26;i++){
+  const x=(Math.random()-.5)*130,z=(Math.random()-.5)*130;
+  if(Math.abs(x)<12&&Math.abs(z)<12)continue;
+  if(mapType==="city"&&i<12){
+   const h=4+Math.random()*9,w=5+Math.random()*5;
+   const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),mat([0x687887,0x9b8873,0x596b78][i%3]));
+   b.position.set(x,h/2,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);
+  }else{
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,2,7),mat(0x6b4828));trunk.position.set(x,1,z);trunk.castShadow=true;scene.add(trunk);
+   const leaves=new THREE.Mesh(new THREE.ConeGeometry(2.1,5,7),mat(mapType==="island"?0x176b3a:0x426b42));leaves.position.set(x,4,z);leaves.castShadow=true;scene.add(leaves);
   }
  }
 }
-function endGame(message){
- running=false;document.getElementById("gameStatus").textContent=message;
+function makeCharacter(color=0xe0b17a){
+ const root=new THREE.Group(),skin= new THREE.MeshStandardMaterial({color:0xd7a77b}),shirt=new THREE.MeshStandardMaterial({color}),pants=new THREE.MeshStandardMaterial({color:0x202a38});
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,8),shirt);body.position.y=1.45;body.castShadow=true;root.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),skin);head.position.y=2.35;head.castShadow=true;root.add(head);
+ for(const side of [-1,1]){
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.18,.72,3,7),pants);leg.position.set(side*.22,.55,0);leg.castShadow=true;root.add(leg);
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.65,3,7),shirt);arm.position.set(side*.58,1.55,0);arm.rotation.z=side*.18;root.add(arm);
+ }
+ const weapon=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,1.05),new THREE.MeshStandardMaterial({color:0x24282d,metalness:.55,roughness:.4}));weapon.position.set(.38,1.55,-.7);root.add(weapon);
+ return root;
 }
-
-document.addEventListener("keydown",e=>{
- keys[e.key]=true;
- if(e.code==="Space"){e.preventDefault();shoot()}
-});
-document.addEventListener("keyup",e=>keys[e.key]=false);
-document.querySelectorAll("[data-key]").forEach(btn=>{
- const k=btn.dataset.key;
- btn.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true});
- ["pointerup","pointerleave","pointercancel"].forEach(ev=>
-  btn.addEventListener(ev,()=>keys[k]=false)
- );
-});
-document.getElementById("shootBtn").addEventListener("click",shoot);
-
+function start3D(map,initialBots){
+ if(gameStarted)return;gameStarted=true;running=true;mapType=map;bots=initialBots||{};
+ $("setup").style.display="none";$("top").style.display="flex";
+ init3D();
+ playerRoot=makeCharacter(0xd4a23b);scene.add(playerRoot);player={x:0,z:0,hp:100};
+ for(const [id,p] of Object.entries(peers)){if(id!==me.id)addActor(id,p.name,0x4d9be6)}
+ for(const [id,b] of Object.entries(bots))addActor(id,b.name,0xe35b4d);
+ updateHUD();animate();
+}
+function addActor(id,name,color){if(actors.has(id))return;const model=makeCharacter(color);scene.add(model);actors.set(id,{model,state:{x:(Math.random()-.5)*40,z:(Math.random()-.5)*40,hp:100,alive:true,name}})}
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function updateHUD(){$("hpText").textContent=hp;$("healthFill").style.width=hp+"%";$("kills").textContent=kills;$("ammoHud").textContent="🔫 "+ammo+"/"+reserve}
+function animate(){
+ if(!running)return;requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
+ const forward=-(move.y||0),side=move.x||0;
+ if(keys.w||keys.ArrowUp)move.y=-1;if(keys.s||keys.ArrowDown)move.y=1;
+ if(keys.a||keys.ArrowLeft)move.x=-1;if(keys.d||keys.ArrowRight)move.x=1;
+ const speed=keys.Shift?9:6;
+ const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+ const right=new THREE.Vector3(dir.z,0,-dir.x);
+ player.x+=(-forward*dir.x+side*right.x)*speed*dt;
+ player.z+=(-forward*dir.z+side*right.z)*speed*dt;
+ player.x=THREE.MathUtils.clamp(player.x,-82,82);player.z=THREE.MathUtils.clamp(player.z,-82,82);
+ playerRoot.position.set(player.x,0,player.z);playerRoot.rotation.y=yaw+Math.PI;
+ const camDist=aiming?5.2:7.5,camHeight=aiming?2.7:3.4;
+ const desired=new THREE.Vector3(player.x-Math.sin(yaw)*camDist,camHeight,player.z-Math.cos(yaw)*camDist);
+ camera.position.lerp(desired,.15);camera.lookAt(player.x,aiming?1.8:1.5,player.z);
+ if(me?.id===hostId&&performance.now()-lastBot>220){lastBot=performance.now();moveBots(dt)}
+ for(const [id,a] of actors){const s=a.state;a.model.position.set(s.x,0,s.z);a.model.visible=s.alive!==false}
+ if(performance.now()-lastSync>120){lastSync=performance.now();sendState()}
+ renderer.render(scene,camera);
+}
+function moveBots(dt){
+ for(const [id,b] of Object.entries(bots)){
+  if(!b.alive)continue;
+  const target=Object.values(peers).find(p=>p.alive!==false);
+  if(!target)continue;
+  const tx=target.id===me.id?player.x:(target.x||0),tz=target.id===me.id?player.z:(target.z||0);
+  const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz)||1;
+  if(d>3){b.x+=dx/d*2.3*dt;b.z+=dz/d*2.3*dt}
+  else if(Math.random()<.025)channel?.send({type:"broadcast",event:"hit",payload:{target:target.id,damage:7,from:id}});
+ }
+ for(const [id,b] of Object.entries(bots)){const a=actors.get(id);if(a)a.state={...b}}
+ channel?.send({type:"broadcast",event:"bots",payload:{bots}});
+}
+function sendState(){
+ if(!channel||!running)return;
+ const state={id:me.id,name:playerName(),x:player.x,z:player.z,hp,alive:hp>0};
+ peers[me.id]=state;
+ channel.send({type:"broadcast",event:"state",payload:state});
+ for(const [id,p] of Object.entries(peers)){if(id===me.id)continue;if(!actors.has(id))addActor(id,p.name,0x4d9be6);const a=actors.get(id);a.state={...a.state,x:p.x||0,z:p.z||0,hp:p.hp||100,alive:p.alive!==false,name:p.name}}
+}
+function fire(){
+ if(!running||ammo<=0||Date.now()-lastShot<350)return;
+ lastShot=Date.now();ammo--;updateHUD();
+ const origin=new THREE.Vector3(player.x,1.6,player.z);
+ const dir=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)).normalize();
+ let nearest=null,best=22;
+ for(const [id,a] of actors){if(a.state.alive===false)continue;const dx=a.state.x-player.x,dz=a.state.z-player.z,d=Math.hypot(dx,dz);const dot=(dx*dir.x+dz*dir.z)/(d||1);if(dot>.88&&d<best){best=d;nearest=id}}
+ if(nearest){
+  channel?.send({type:"broadcast",event:"hit",payload:{target:nearest,damage:34,from:me.id}});
+  if(nearest.startsWith("bot")&&me.id===hostId){bots[nearest].hp-=34;if(bots[nearest].hp<=0){bots[nearest].alive=false;kills++;updateHUD()}}
+ }
+}
+function receiveHit(p){
+ if(!p)return;
+ if(p.target===me?.id){hp=Math.max(0,hp-(p.damage||10));updateHUD();if(hp<=0){running=false;alert("আপনি Battle থেকে বাদ পড়েছেন!")}}
+ if(me?.id===hostId&&bots[p.target]){const b=bots[p.target];b.hp-=p.damage||10;if(b.hp<=0){b.hp=0;b.alive=false}}
+}
+function reload(){if(ammo===30||reserve<=0)return;const n=Math.min(30-ammo,reserve);ammo+=n;reserve-=n;updateHUD()}
+$("fire").addEventListener("pointerdown",e=>{e.preventDefault();fire()});
+$("reload").onclick=reload;$("jump").onclick=()=>{if(playerRoot)playerRoot.position.y=.7;setTimeout(()=>{if(playerRoot)playerRoot.position.y=0},350)};
+$("aim").onpointerdown=()=>aiming=true;$("aim").onpointerup=()=>aiming=false;$("aim").onpointerleave=()=>aiming=false;
+window.addEventListener("keydown",e=>{keys[e.key]=true;if(e.code==="Space")fire();if(e.key.toLowerCase()==="r")reload()});
+window.addEventListener("keyup",e=>{keys[e.key]=false});
+let joyActive=false,joyCenter={x:0,y:0};
+$("joy").addEventListener("pointerdown",e=>{joyActive=true;$("joy").setPointerCapture(e.pointerId);const r=$("joy").getBoundingClientRect();joyCenter={x:r.left+r.width/2,y:r.top+r.height/2};joyMove(e)});
+$("joy").addEventListener("pointermove",e=>{if(joyActive)joyMove(e)});
+function joyMove(e){const dx=e.clientX-joyCenter.x,dy=e.clientY-joyCenter.y,len=Math.hypot(dx,dy),max=48,k=len>max?max/len:1;$("stick").style.transform=`translate(${dx*k}px,${dy*k}px)`;move.x=dx*k/max;move.y=dy*k/max}
+function joyEnd(){joyActive=false;move={x:0,y:0};$("stick").style.transform="translate(0,0)"}
+$("joy").addEventListener("pointerup",joyEnd);$("joy").addEventListener("pointercancel",joyEnd);
+let drag=false,lastPointer={x:0,y:0};
+$("game").addEventListener("pointerdown",e=>{drag=true;lastPointer={x:e.clientX,y:e.clientY};try{$("game").setPointerCapture(e.pointerId)}catch(_){}});
+$("game").addEventListener("pointermove",e=>{if(drag){yaw-=(e.clientX-lastPointer.x)*.006;pitch+=(e.clientY-lastPointer.y)*.003;lastPointer={x:e.clientX,y:e.clientY}}});
+$("game").addEventListener("pointerup",()=>drag=false);
 async function leaveRoom(){
  running=false;gameStarted=false;
- if(channel){
-  await channel.send({type:"broadcast",event:"leave",payload:{id:me.id}});
-  await sb.removeChannel(channel);channel=null;
- }
- players={};bots={};
- document.getElementById("gameArea").style.display="none";
- document.getElementById("lobby").style.display="none";
- document.getElementById("setup").style.display="block";
- say("Room থেকে বের হয়েছেন।");
+ if(channel){try{await channel.send({type:"broadcast",event:"leave",payload:{id:me?.id}});await sb.removeChannel(channel)}catch(e){}channel=null}
+ if(renderer){renderer.dispose();renderer=null;scene=null;camera=null;actors.clear()}
+ $("setup").style.display="flex";$("entry").style.display="block";$("lobby").style.display="none";
+ $("room").value="";status("Room থেকে বের হয়েছেন।");
 }
-getUser();
+window.leaveRoom=leaveRoom;
+getUser().then(ok=>{if(ok)status("লগইন পাওয়া গেছে। নতুন Room তৈরি করুন।")});
+})();
 </script>
 </body>
 </html>
