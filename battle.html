@@ -7,26 +7,26 @@
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
   body { background: #111; overflow: hidden; font-family: 'Segoe UI', sans-serif; color: #fff; touch-action: none; }
-  canvas { display: block; width: 100vw; height: 100vh; background: #2e5a27; }
+  canvas { display: block; width: 100vw; height: 100vh; background: #2d4c24; }
 
   /* HUD */
   #hud { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
-  .stat-box { background: rgba(0,0,0,0.65); border: 1px solid rgba(255,215,0,0.5); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: bold; }
+  .stat-box { background: rgba(0,0,0,0.7); border: 1px solid rgba(255,215,0,0.6); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: bold; backdrop-filter: blur(4px); }
   .stat-box span { color: #ffd700; }
 
   /* Health Bar */
-  #hp-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 220px; height: 18px; background: rgba(0,0,0,0.7); border: 2px solid #fff; border-radius: 10px; overflow: hidden; pointer-events: none; z-index: 10; }
+  #hp-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 220px; height: 18px; background: rgba(0,0,0,0.75); border: 2px solid #fff; border-radius: 10px; overflow: hidden; pointer-events: none; z-index: 10; }
   #hp-bar { width: 100%; height: 100%; background: linear-gradient(90deg, #00e676, #ffea00, #ff1744); transition: width 0.1s; }
   #hp-text { position: fixed; bottom: 21px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: bold; text-shadow: 1px 1px 2px #000; pointer-events: none; z-index: 11; }
 
   /* Mobile Controls */
   #joystick-zone { position: fixed; bottom: 25px; left: 25px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); z-index: 15; }
-  #joystick-knob { position: absolute; top: 35px; left: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,215,0,0.65); border: 2px solid #fff; }
-  #fire-btn { position: fixed; bottom: 35px; right: 25px; width: 85px; height: 85px; border-radius: 50%; background: rgba(255, 50, 50, 0.75); border: 3px solid #fff; color: #fff; font-weight: bold; font-size: 16px; display: flex; align-items: center; justify-content: center; z-index: 15; box-shadow: 0 0 15px rgba(255,0,0,0.5); }
+  #joystick-knob { position: absolute; top: 35px; left: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,215,0,0.7); border: 2px solid #fff; }
+  #fire-btn { position: fixed; bottom: 35px; right: 25px; width: 85px; height: 85px; border-radius: 50%; background: rgba(255, 50, 50, 0.8); border: 3px solid #fff; color: #fff; font-weight: bold; font-size: 16px; display: flex; align-items: center; justify-content: center; z-index: 15; box-shadow: 0 0 18px rgba(255,0,0,0.6); }
   #fire-btn:active { transform: scale(0.92); background: rgba(255, 0, 0, 0.95); }
 
   /* Overlay */
-  #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; text-align: center; padding: 20px; }
+  #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; text-align: center; padding: 20px; }
   #overlay h1 { font-size: 36px; color: #ffd700; text-shadow: 0 0 15px rgba(255,215,0,0.6); margin-bottom: 10px; }
   #overlay p { font-size: 15px; color: #ddd; margin-bottom: 20px; max-width: 360px; line-height: 1.5; }
   #start-btn { background: linear-gradient(45deg, #ff9800, #ff3d00); color: #fff; border: none; padding: 14px 36px; font-size: 20px; font-weight: bold; border-radius: 30px; cursor: pointer; box-shadow: 0 5px 20px rgba(255,87,34,0.6); }
@@ -50,7 +50,7 @@
 
 <div id="overlay">
   <h1>🔥 MINI FREE FIRE</h1>
-  <p>সেফ জোনের ভেতরে থাকুন, এনিমিদের গুলি করে পরাজিত করুন এবং <b>BOOYAH!</b> জিতুন।<br><br>কম্পিউটার: WASD/Arrow + মাউস ক্লিক<br>মোবাইল: জয়স্টিক + FIRE বাটন</p>
+  <p>বাস্তব মানুষের মতো ক্যারেক্টার নিয়ে লড়াই করুন! সেফ জোনের ভেতরে থাকুন, এনিমিদের পরাজিত করুন এবং <b>BOOYAH!</b> জিতুন।<br><br>কম্পিউটার: WASD/Arrow + মাউস ক্লিক<br>মোবাইল: জয়স্টিক + FIRE বাটন</p>
   <button id="start-btn" type="button">PLAY NOW</button>
 </div>
 
@@ -82,16 +82,14 @@ function playTone(freq, type, dur, vol = 0.1) {
     gain.connect(audioCtx.destination);
     osc.start();
     osc.stop(audioCtx.currentTime + dur);
-  } catch (err) {
-    // Ignore audio errors
-  }
+  } catch (err) {}
 }
 
 // World Settings
 const MAP_SIZE = 2000;
 let gameRunning = false;
 let rafId = null;
-let player, enemies, bullets, loots, obstacles, safeZone, kills;
+let player, enemies, bullets, loots, obstacles, safeZone, kills, muzzleFlashes;
 const keys = {};
 let mouse = { x: W / 2, y: H / 2, down: false };
 let joy = { active: false, dx: 0, dy: 0 };
@@ -101,16 +99,19 @@ function initGame() {
   player = {
     x: MAP_SIZE / 2,
     y: MAP_SIZE / 2,
-    r: 16,
+    r: 18,
     angle: 0,
     hp: 100,
     maxHp: 100,
     speed: 4.2,
     ammo: 30,
-    lastShot: 0
+    lastShot: 0,
+    walkCycle: 0,
+    moving: false
   };
   safeZone = { x: MAP_SIZE / 2, y: MAP_SIZE / 2, r: 1100, targetR: 150, shrinkSpeed: 0.25 };
   bullets = [];
+  muzzleFlashes = [];
   enemies = [];
   loots = [];
   obstacles = [];
@@ -122,8 +123,8 @@ function initGame() {
     obstacles.push({
       x: ox,
       y: oy,
-      r: 22 + Math.random() * 25,
-      type: Math.random() > 0.4 ? 'tree' : 'rock'
+      r: 26 + Math.random() * 24,
+      type: Math.random() > 0.35 ? 'tree' : 'rock'
     });
   }
 
@@ -133,12 +134,16 @@ function initGame() {
     enemies.push({
       x: Math.min(MAP_SIZE - 50, Math.max(50, MAP_SIZE / 2 + Math.cos(angle) * dist)),
       y: Math.min(MAP_SIZE - 50, Math.max(50, MAP_SIZE / 2 + Math.sin(angle) * dist)),
-      r: 15,
+      r: 17,
       hp: 60,
       maxHp: 60,
       speed: 2.0 + Math.random() * 0.8,
       angle: 0,
-      lastShot: 0
+      lastShot: 0,
+      walkCycle: Math.random() * 10,
+      moving: false,
+      skin: i % 2 === 0 ? '#e0ac69' : '#c68642',
+      shirt: i % 3 === 0 ? '#8b0000' : (i % 3 === 1 ? '#b71c1c' : '#4a148c')
     });
   }
 
@@ -184,9 +189,7 @@ function startGame() {
 
 function bindStartButton() {
   const btn = document.getElementById('start-btn');
-  if (btn) {
-    btn.onclick = startGame;
-  }
+  if (btn) btn.onclick = startGame;
 }
 bindStartButton();
 
@@ -201,15 +204,19 @@ function updateHUD() {
 }
 
 function shootBullet(owner, angle, isPlayer) {
-  const speed = isPlayer ? 12 : 7;
+  const speed = isPlayer ? 13 : 7.5;
+  const barrelDist = 30;
+  const bx = owner.x + Math.cos(angle) * barrelDist;
+  const by = owner.y + Math.sin(angle) * barrelDist;
   bullets.push({
-    x: owner.x + Math.cos(angle) * (owner.r + 6),
-    y: owner.y + Math.sin(angle) * (owner.r + 6),
+    x: bx,
+    y: by,
     vx: Math.cos(angle) * speed,
     vy: Math.sin(angle) * speed,
     isPlayer,
     life: 70
   });
+  muzzleFlashes.push({ x: bx, y: by, angle, life: 4 });
   playTone(isPlayer ? 520 : 280, 'sawtooth', 0.08, 0.08);
 }
 
@@ -218,7 +225,7 @@ function pushOutOfObstacles(entity) {
     const dx = entity.x - obs.x;
     const dy = entity.y - obs.y;
     const dist = Math.hypot(dx, dy);
-    const minDist = entity.r + obs.r * 0.7;
+    const minDist = entity.r + obs.r * 0.65;
     if (dist > 0 && dist < minDist) {
       entity.x = obs.x + (dx / dist) * minDist;
       entity.y = obs.y + (dy / dist) * minDist;
@@ -239,9 +246,7 @@ const joyKnob = document.getElementById('joystick-knob');
 joyZone.addEventListener('touchstart', e => { e.preventDefault(); joy.active = true; handleJoy(e); }, { passive: false });
 joyZone.addEventListener('touchmove', e => { e.preventDefault(); handleJoy(e); }, { passive: false });
 joyZone.addEventListener('touchend', () => {
-  joy.active = false;
-  joy.dx = 0;
-  joy.dy = 0;
+  joy.active = false; joy.dx = 0; joy.dy = 0;
   joyKnob.style.transform = `translate(0px, 0px)`;
 });
 function handleJoy(e) {
@@ -252,12 +257,8 @@ function handleJoy(e) {
   let dy = touch.clientY - (rect.top + rect.height / 2);
   const dist = Math.hypot(dx, dy);
   const maxD = 40;
-  if (dist > maxD) {
-    dx = (dx / dist) * maxD;
-    dy = (dy / dist) * maxD;
-  }
-  joy.dx = dx / maxD;
-  joy.dy = dy / maxD;
+  if (dist > maxD) { dx = (dx / dist) * maxD; dy = (dy / dist) * maxD; }
+  joy.dx = dx / maxD; joy.dy = dy / maxD;
   joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
 }
 
@@ -292,7 +293,11 @@ function update() {
   if (mag > 0) {
     player.x += (mx / mag) * player.speed;
     player.y += (my / mag) * player.speed;
+    player.moving = true;
+    player.walkCycle += 0.22;
     if (joy.active) player.angle = Math.atan2(my, mx);
+  } else {
+    player.moving = false;
   }
   player.x = Math.max(player.r, Math.min(MAP_SIZE - player.r, player.x));
   player.y = Math.max(player.r, Math.min(MAP_SIZE - player.r, player.y));
@@ -327,6 +332,10 @@ function update() {
     if (dist > 180) {
       en.x += Math.cos(en.angle) * en.speed;
       en.y += Math.sin(en.angle) * en.speed;
+      en.moving = true;
+      en.walkCycle += 0.15;
+    } else {
+      en.moving = false;
     }
     pushOutOfObstacles(en);
     if (dist < 420 && now - en.lastShot > 1200 + Math.random() * 500) {
@@ -336,43 +345,38 @@ function update() {
     if (Math.hypot(en.x - safeZone.x, en.y - safeZone.y) > safeZone.r) {
       en.hp -= 0.08;
     }
-    if (en.hp <= 0) {
-      enemies.splice(i, 1);
-    }
+    if (en.hp <= 0) enemies.splice(i, 1);
+  }
+
+  for (let i = muzzleFlashes.length - 1; i >= 0; i--) {
+    muzzleFlashes[i].life--;
+    if (muzzleFlashes[i].life <= 0) muzzleFlashes.splice(i, 1);
   }
 
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
-    b.x += b.vx;
-    b.y += b.vy;
-    b.life--;
+    b.x += b.vx; b.y += b.vy; b.life--;
     if (b.life <= 0) { bullets.splice(i, 1); continue; }
 
     let hitWall = false;
     for (const obs of obstacles) {
-      if (Math.hypot(b.x - obs.x, b.y - obs.y) < obs.r * 0.75) {
-        hitWall = true;
-        break;
-      }
+      if (Math.hypot(b.x - obs.x, b.y - obs.y) < obs.r * 0.7) { hitWall = true; break; }
     }
     if (hitWall) { bullets.splice(i, 1); continue; }
 
     if (b.isPlayer) {
       for (let j = enemies.length - 1; j >= 0; j--) {
         const en = enemies[j];
-        if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + 5) {
+        if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + 6) {
           en.hp -= 25;
           bullets.splice(i, 1);
           playTone(180, 'square', 0.05, 0.06);
-          if (en.hp <= 0) {
-            enemies.splice(j, 1);
-            kills++;
-          }
+          if (en.hp <= 0) { enemies.splice(j, 1); kills++; }
           break;
         }
       }
     } else {
-      if (Math.hypot(b.x - player.x, b.y - player.y) < player.r + 4) {
+      if (Math.hypot(b.x - player.x, b.y - player.y) < player.r + 5) {
         player.hp -= 8;
         bullets.splice(i, 1);
         playTone(120, 'sawtooth', 0.1, 0.12);
@@ -395,6 +399,99 @@ function update() {
   else if (enemies.length === 0) endGame(true);
 }
 
+// বাস্তবসম্মত টপ-ডাউন হিউম্যান সোলজার আঁকার ফাংশন
+function drawHuman(x, y, angle, walkCycle, moving, isPlayer, skinColor, shirtColor, helmetColor) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  // মাটির ছায়া (Shadow)
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(3, 5, 16, 13, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.rotate(angle);
+
+  // হাঁটার সময় পায়ের অ্যানিমেশন
+  const legSwing = moving ? Math.sin(walkCycle) * 7 : 0;
+  ctx.fillStyle = '#222'; // বুট জুতা
+  ctx.beginPath();
+  ctx.ellipse(legSwing, -8, 6, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(-legSwing, 8, 6, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // কাঁধ ও ট্যাকটিক্যাল জ্যাকেট/শার্ট
+  ctx.fillStyle = shirtColor;
+  ctx.beginPath();
+  ctx.roundRect(-8, -14, 16, 28, 7);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // বুলেটপ্রুফ ভেস্ট (Tactical Vest)
+  ctx.fillStyle = isPlayer ? '#263238' : '#3e2723';
+  ctx.beginPath();
+  ctx.roundRect(-6, -10, 12, 20, 4);
+  ctx.fill();
+
+  // ব্যাকপ্যাক (Backpack)
+  ctx.fillStyle = isPlayer ? '#455a64' : '#4e342e';
+  ctx.beginPath();
+  ctx.roundRect(-13, -9, 7, 18, 3);
+  ctx.fill();
+
+  // বাম ও ডান হাত (Arms holding gun)
+  ctx.fillStyle = shirtColor;
+  ctx.beginPath(); // বাম হাত
+  ctx.roundRect(0, -14, 15, 6, 3);
+  ctx.fill();
+  ctx.beginPath(); // ডান হাত
+  ctx.roundRect(0, 8, 12, 6, 3);
+  ctx.fill();
+
+  // হাতের তালু (Skin hands)
+  ctx.fillStyle = skinColor;
+  ctx.beginPath(); ctx.arc(16, -5, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(11, 6, 3.5, 0, Math.PI * 2); ctx.fill();
+
+  // আধুনিক রাইফেল (Assault Rifle)
+  ctx.fillStyle = '#1c1c1c';
+  ctx.fillRect(6, 0, 26, 4); // বন্দুকের বডি ও ব্যারেল
+  ctx.fillStyle = '#4e342e';
+  ctx.fillRect(2, -1, 7, 5); // বাট/স্টক
+  ctx.fillStyle = '#ffd700';
+  if (isPlayer) ctx.fillRect(14, 0, 5, 4); // প্লেয়ারের গোল্ড স্কিন ডিটেইল
+
+  // মাথা ও হেলমেট / চুল
+  ctx.fillStyle = skinColor;
+  ctx.beginPath();
+  ctx.arc(1, 0, 8.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // হেলমেট / হেয়ার
+  ctx.fillStyle = helmetColor;
+  ctx.beginPath();
+  ctx.arc(0, 0, 9, Math.PI * 0.4, Math.PI * 1.6);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // প্লেয়ারের জন্য সামান্য গ্লো রিং
+  if (isPlayer) {
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
 function draw() {
   ctx.clearRect(0, 0, W, H);
   if (!player) return;
@@ -402,9 +499,10 @@ function draw() {
   ctx.save();
   ctx.translate(W / 2 - player.x, H / 2 - player.y);
 
-  ctx.fillStyle = '#2d5a27';
+  // মাটির ব্যাকগ্রাউন্ড ও গ্রিড
+  ctx.fillStyle = '#2d4c24';
   ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
   ctx.lineWidth = 1;
   const grid = 100;
   for (let x = 0; x <= MAP_SIZE; x += grid) {
@@ -418,60 +516,68 @@ function draw() {
   ctx.lineWidth = 4;
   ctx.strokeRect(0, 0, MAP_SIZE, MAP_SIZE);
 
+  // লুট (Medkit & Ammo)
   for (const l of loots) {
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath(); ctx.arc(l.x + 2, l.y + 3, 10, 0, Math.PI * 2); ctx.fill();
+
     ctx.fillStyle = l.type === 'medkit' ? '#ff1744' : '#ffab00';
-    ctx.beginPath();
-    ctx.arc(l.x, l.y, 9, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.roundRect(l.x - 9, l.y - 9, 18, 18, 4); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = '#fff';
-    ctx.font = 'bold 11px sans-serif';
+    ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(l.type === 'medkit' ? '+' : 'A', l.x, l.y + 4);
   }
 
+  // এনিমি (বাস্তব মানুষের মতো)
+  for (const en of enemies) {
+    drawHuman(en.x, en.y, en.angle, en.walkCycle, en.moving, false, en.skin, en.shirt, '#1f1f1f');
+    const bw = 32;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(en.x - bw / 2, en.y - en.r - 14, bw, 5);
+    ctx.fillStyle = '#ff5252';
+    ctx.fillRect(en.x - bw / 2, en.y - en.r - 14, bw * Math.max(0, en.hp / en.maxHp), 5);
+  }
+
+  // প্লেয়ার (বাস্তব মানুষের মতো)
+  drawHuman(player.x, player.y, player.angle, player.walkCycle, player.moving, true, '#f1c27d', '#0277bd', '#1565c0');
+
+  // গাছ ও পাথর
   for (const obs of obstacles) {
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.arc(obs.x + 6, obs.y + 6, obs.r * 0.9, 0, Math.PI * 2); ctx.fill();
+
     if (obs.type === 'tree') {
       ctx.fillStyle = '#1b5e20';
       ctx.beginPath(); ctx.arc(obs.x, obs.y, obs.r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#388e3c';
-      ctx.beginPath(); ctx.arc(obs.x - 4, obs.y - 4, obs.r * 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2e7d32';
+      ctx.beginPath(); ctx.arc(obs.x - 4, obs.y - 4, obs.r * 0.78, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#43a047';
+      ctx.beginPath(); ctx.arc(obs.x - 7, obs.y - 7, obs.r * 0.45, 0, Math.PI * 2); ctx.fill();
     } else {
-      ctx.fillStyle = '#616161';
+      ctx.fillStyle = '#424242';
       ctx.beginPath(); ctx.arc(obs.x, obs.y, obs.r * 0.85, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#757575';
+      ctx.beginPath(); ctx.arc(obs.x - 3, obs.y - 3, obs.r * 0.65, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#9e9e9e';
-      ctx.beginPath(); ctx.arc(obs.x - 4, obs.y - 4, obs.r * 0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(obs.x - 6, obs.y - 6, obs.r * 0.35, 0, Math.PI * 2); ctx.fill();
     }
   }
 
-  for (const en of enemies) {
+  // মাজল ফ্ল্যাশ (গুলির আগুনের ঝলক)
+  for (const f of muzzleFlashes) {
     ctx.save();
-    ctx.translate(en.x, en.y);
-    ctx.rotate(en.angle);
-    ctx.fillStyle = '#e53935';
-    ctx.beginPath(); ctx.arc(0, 0, en.r, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.angle);
     ctx.fillStyle = '#ffeb3b';
-    ctx.fillRect(en.r - 2, -3, 12, 6);
+    ctx.beginPath();
+    ctx.ellipse(6, 0, 10, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
-
-    const bw = 30;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)';
-    ctx.fillRect(en.x - bw / 2, en.y - en.r - 12, bw, 5);
-    ctx.fillStyle = '#ff5252';
-    ctx.fillRect(en.x - bw / 2, en.y - en.r - 12, bw * Math.max(0, en.hp / en.maxHp), 5);
   }
 
-  ctx.save();
-  ctx.translate(player.x, player.y);
-  ctx.rotate(player.angle);
-  ctx.fillStyle = '#29b6f6';
-  ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = '#ffd700';
-  ctx.fillRect(player.r - 2, -3, 14, 6);
-  ctx.restore();
-
+  // গুলি (Bullets)
   for (const b of bullets) {
     ctx.fillStyle = b.isPlayer ? '#ffee58' : '#ff5252';
     ctx.beginPath();
@@ -479,6 +585,7 @@ function draw() {
     ctx.fill();
   }
 
+  // সেফ জোন
   ctx.strokeStyle = '#00e5ff';
   ctx.lineWidth = 4;
   ctx.setLineDash([12, 8]);
