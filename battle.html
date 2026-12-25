@@ -10,9 +10,11 @@
   canvas { display: block; width: 100vw; height: 100vh; background: #2d4c24; }
 
   /* HUD */
-  #hud { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
-  .stat-box { background: rgba(0,0,0,0.7); border: 1px solid rgba(255,215,0,0.6); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: bold; backdrop-filter: blur(4px); }
+  #hud { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; z-index: 10; pointer-events: none; }
+  .stat-box { background: rgba(0,0,0,0.75); border: 1px solid rgba(255,215,0,0.65); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: bold; backdrop-filter: blur(4px); }
   .stat-box span { color: #ffd700; }
+  #wallet-btn { pointer-events: auto; cursor: pointer; background: linear-gradient(135deg, #241907, #132438); border: 1px solid #ffd700; color: #ffd700; border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: bold; box-shadow: 0 0 12px rgba(255,215,0,0.25); }
+  #wallet-btn:active { transform: scale(0.96); }
 
   /* Health Bar */
   #hp-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 220px; height: 18px; background: rgba(0,0,0,0.75); border: 2px solid #fff; border-radius: 10px; overflow: hidden; pointer-events: none; z-index: 10; }
@@ -27,10 +29,26 @@
 
   /* Overlay */
   #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; text-align: center; padding: 20px; }
-  #overlay h1 { font-size: 36px; color: #ffd700; text-shadow: 0 0 15px rgba(255,215,0,0.6); margin-bottom: 10px; }
-  #overlay p { font-size: 15px; color: #ddd; margin-bottom: 20px; max-width: 360px; line-height: 1.5; }
-  #start-btn { background: linear-gradient(45deg, #ff9800, #ff3d00); color: #fff; border: none; padding: 14px 36px; font-size: 20px; font-weight: bold; border-radius: 30px; cursor: pointer; box-shadow: 0 5px 20px rgba(255,87,34,0.6); }
+  #overlay h1 { font-size: 34px; color: #ffd700; text-shadow: 0 0 15px rgba(255,215,0,0.6); margin-bottom: 10px; }
+  #overlay p { font-size: 14px; color: #ddd; margin-bottom: 16px; max-width: 380px; line-height: 1.55; }
+  .wallet-banner { background: linear-gradient(135deg, rgba(255,215,0,0.16), rgba(0,229,255,0.08)); border: 1px solid rgba(255,215,0,0.55); border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; font-size: 14px; color: #ffe082; max-width: 360px; width: 100%; }
+  #start-btn { background: linear-gradient(45deg, #ff9800, #ff3d00); color: #fff; border: none; padding: 13px 34px; font-size: 19px; font-weight: bold; border-radius: 30px; cursor: pointer; box-shadow: 0 5px 20px rgba(255,87,34,0.6); }
   #start-btn:hover { transform: scale(1.05); }
+  .secondary-btn { margin-top: 10px; background: rgba(0, 229, 255, 0.16); color: #84ffff; border: 1px solid #00e5ff; padding: 8px 18px; font-size: 13px; font-weight: bold; border-radius: 20px; cursor: pointer; }
+
+  /* Wallet Modal */
+  #wallet-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 30; align-items: center; justify-content: center; padding: 16px; }
+  .wallet-card { background: #101e31; border: 1px solid #ffd700; border-radius: 16px; width: 100%; max-width: 380px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
+  .wallet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .wallet-top h2 { font-size: 18px; color: #ffd700; }
+  .close-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-weight: bold; }
+  .wallet-bal { background: rgba(255,215,0,0.12); border: 1px solid rgba(255,215,0,0.45); border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 12px; }
+  .wallet-bal .amt { font-size: 28px; font-weight: bold; color: #ffd700; margin: 4px 0; }
+  .wallet-rules { font-size: 12px; color: #cfe2f3; line-height: 1.5; margin-bottom: 12px; }
+  .wallet-log { max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .log-row { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 7px 10px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .log-plus { color: #35d08a; font-weight: bold; }
+  .log-minus { color: #ff6877; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -38,6 +56,7 @@
 <canvas id="gameCanvas"></canvas>
 
 <div id="hud">
+  <button id="wallet-btn" type="button">💳 ওয়ালেট: <span id="coin-count">500</span> 🪙</button>
   <div class="stat-box">জীবিত: <span id="alive-count">11</span> | কিল: <span id="kill-count">0</span></div>
   <div class="stat-box">অ্যামো: <span id="ammo-count">30</span> | জোন: <span id="zone-timer">1100m</span></div>
 </div>
@@ -50,8 +69,33 @@
 
 <div id="overlay">
   <h1>🔥 MINI FREE FIRE</h1>
-  <p>বাস্তব মানুষের মতো ক্যারেক্টার নিয়ে লড়াই করুন! সেফ জোনের ভেতরে থাকুন, এনিমিদের পরাজিত করুন এবং <b>BOOYAH!</b> জিতুন।<br><br>কম্পিউটার: WASD/Arrow + মাউস ক্লিক<br>মোবাইল: জয়স্টিক + FIRE বাটন</p>
-  <button id="start-btn" type="button">PLAY NOW</button>
+  <div class="wallet-banner">
+    💳 ওয়ালেট ব্যালেন্স: <b id="overlay-coins">500</b> 🪙<br>
+    🎟️ এন্ট্রি ফি: <b>1000</b> 🪙 | 🏆 জয় (BOOYAH): <b>2000</b> 🪙 ফেরত
+  </div>
+  <p>সেফ জোনের ভেতরে থাকুন, এনিমিদের পরাজিত করুন এবং <b>BOOYAH!</b> জিতুন।<br><br>কম্পিউটার: WASD/Arrow + মাউস ক্লিক<br>মোবাইল: জয়স্টিক + FIRE বাটন</p>
+  <button id="start-btn" type="button">PLAY NOW (1000 🪙)</button>
+  <button id="refill-btn" class="secondary-btn" type="button">ফ্রি ১০০০ কয়েন নিন</button>
+  <button id="open-wallet-overlay-btn" class="secondary-btn" type="button">💳 ওয়ালেট দেখুন</button>
+</div>
+
+<div id="wallet-modal">
+  <div class="wallet-card">
+    <div class="wallet-top">
+      <h2>💳 পরানপুর গেমস ওয়ালেট</h2>
+      <button id="close-wallet-btn" class="close-btn" type="button">✕</button>
+    </div>
+    <div class="wallet-bal">
+      <div style="font-size:12px;color:#ccc;">বর্তমান ব্যালেন্স (আগের রেকর্ড: 500 🪙)</div>
+      <div class="amt" id="modal-coin-count">500 🪙</div>
+    </div>
+    <div class="wallet-rules">
+      • ম্যাচ এন্ট্রি ফি: <b>1000</b> কয়েন<br>
+      • BOOYAH জিতলে পুরস্কার: <b>2000</b> কয়েন ফেরত
+    </div>
+    <button id="modal-refill-btn" class="secondary-btn" style="width:100%;margin-top:0;" type="button">+১০০০ কয়েন যোগ করুন</button>
+    <div class="wallet-log" id="wallet-log-list"></div>
+  </div>
 </div>
 
 <script>
@@ -63,6 +107,52 @@ window.addEventListener('resize', () => {
   W = canvas.width = Math.max(1, window.innerWidth || 360);
   H = canvas.height = Math.max(1, window.innerHeight || 640);
 });
+
+// Wallet Economy (আগের ৫০০ কয়েন রেকর্ড অনুযায়ী)
+const INITIAL_WALLET_COINS = 500;
+const ENTRY_FEE = 1000;
+const WIN_PAYOUT = 2000;
+const COIN_STORAGE_KEY = 'morshed_paranpur_wallet_coins';
+const LOG_STORAGE_KEY = 'morshed_paranpur_wallet_logs';
+
+function loadCoins() {
+  try {
+    const saved = localStorage.getItem(COIN_STORAGE_KEY);
+    if (saved === null) return INITIAL_WALLET_COINS;
+    const parsed = parseInt(saved, 10);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : INITIAL_WALLET_COINS;
+  } catch (e) {
+    return INITIAL_WALLET_COINS;
+  }
+}
+
+function loadLogs() {
+  try {
+    const raw = localStorage.getItem(LOG_STORAGE_KEY);
+    if (!raw) return [{ label: 'আগের ওয়ালেট ব্যালেন্স', delta: 500 }];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length ? parsed : [{ label: 'আগের ওয়ালেট ব্যালেন্স', delta: 500 }];
+  } catch (e) {
+    return [{ label: 'আগের ওয়ালেট ব্যালেন্স', delta: 500 }];
+  }
+}
+
+let coins = loadCoins();
+let walletLogs = loadLogs();
+
+function saveWalletState() {
+  try {
+    localStorage.setItem(COIN_STORAGE_KEY, String(Math.max(0, Math.floor(coins))));
+    localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(walletLogs.slice(0, 20)));
+  } catch (e) {}
+}
+
+function addWalletEntry(label, delta) {
+  coins = Math.max(0, coins + delta);
+  walletLogs.unshift({ label, delta });
+  saveWalletState();
+  updateWalletUI();
+}
 
 // Audio Engine
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -158,6 +248,33 @@ function initGame() {
   updateHUD();
 }
 
+function updateWalletUI() {
+  const c1 = document.getElementById('coin-count');
+  const c2 = document.getElementById('overlay-coins');
+  const c3 = document.getElementById('modal-coin-count');
+  if (c1) c1.textContent = coins;
+  if (c2) c2.textContent = coins;
+  if (c3) c3.textContent = coins + ' 🪙';
+
+  const logList = document.getElementById('wallet-log-list');
+  if (logList) {
+    logList.innerHTML = walletLogs.map(item => {
+      const sign = item.delta >= 0 ? '+' : '';
+      const cls = item.delta >= 0 ? 'log-plus' : 'log-minus';
+      return `<div class="log-row"><span>${item.label}</span><span class="${cls}">${sign}${item.delta} 🪙</span></div>`;
+    }).join('');
+  }
+}
+
+function openWallet() {
+  updateWalletUI();
+  document.getElementById('wallet-modal').style.display = 'flex';
+}
+
+function closeWallet() {
+  document.getElementById('wallet-modal').style.display = 'none';
+}
+
 function hideOverlay() {
   const ov = document.getElementById('overlay');
   if (ov) {
@@ -176,6 +293,23 @@ function showOverlay(html) {
 }
 
 function startGame() {
+  if (coins < ENTRY_FEE) {
+    showOverlay(`
+      <h1>💳 কয়েন অপর্যাপ্ত</h1>
+      <div class="wallet-banner">
+        বর্তমান ওয়ালেট ব্যালেন্স: <b>${coins}</b> 🪙<br>
+        প্রয়োজনীয় এন্ট্রি ফি: <b>${ENTRY_FEE}</b> 🪙
+      </div>
+      <p>ম্যাচে ঢুকতে আরও কয়েন প্রয়োজন। নিচের বাটন থেকে ফ্রি কয়েন যোগ করুন।</p>
+      <button id="refill-btn" class="secondary-btn" style="margin-top:0;padding:11px 24px;font-size:15px;" type="button">ফ্রি ১০০০ কয়েন নিন</button>
+      <button id="open-wallet-overlay-btn" class="secondary-btn" type="button">💳 ওয়ালেট দেখুন</button>
+    `);
+    bindOverlayButtons();
+    playTone(180, 'sawtooth', 0.25, 0.12);
+    return;
+  }
+
+  addWalletEntry('ম্যাচ এন্ট্রি ফি', -ENTRY_FEE);
   initGame();
   hideOverlay();
   mouse.down = false;
@@ -187,13 +321,43 @@ function startGame() {
   }
 }
 
-function bindStartButton() {
+function refillCoins() {
+  addWalletEntry('ফ্রি কয়েন রিফিল', 1000);
+  playTone(660, 'sine', 0.16, 0.12);
+  const startBtn = document.getElementById('start-btn');
+  if (!startBtn) {
+    showOverlay(`
+      <h1>🔥 MINI FREE FIRE</h1>
+      <div class="wallet-banner">
+        💳 ওয়ালেট ব্যালেন্স: <b id="overlay-coins">${coins}</b> 🪙<br>
+        🎟️ এন্ট্রি ফি: <b>${ENTRY_FEE}</b> 🪙 | 🏆 জয় (BOOYAH): <b>${WIN_PAYOUT}</b> 🪙 ফেরত
+      </div>
+      <p>সেফ জোনের ভেতরে থাকুন, এনিমিদের পরাজিত করুন এবং <b>BOOYAH!</b> জিতুন।</p>
+      <button id="start-btn" type="button">PLAY NOW (${ENTRY_FEE} 🪙)</button>
+      <button id="refill-btn" class="secondary-btn" type="button">ফ্রি ১০০০ কয়েন নিন</button>
+      <button id="open-wallet-overlay-btn" class="secondary-btn" type="button">💳 ওয়ালেট দেখুন</button>
+    `);
+    bindOverlayButtons();
+  }
+}
+
+function bindOverlayButtons() {
   const btn = document.getElementById('start-btn');
   if (btn) btn.onclick = startGame;
+  const refill = document.getElementById('refill-btn');
+  if (refill) refill.onclick = refillCoins;
+  const wBtn = document.getElementById('open-wallet-overlay-btn');
+  if (wBtn) wBtn.onclick = openWallet;
 }
-bindStartButton();
+
+document.getElementById('wallet-btn').onclick = openWallet;
+document.getElementById('close-wallet-btn').onclick = closeWallet;
+document.getElementById('modal-refill-btn').onclick = refillCoins;
+bindOverlayButtons();
+updateWalletUI();
 
 function updateHUD() {
+  updateWalletUI();
   document.getElementById('alive-count').textContent = enemies.length + (player.hp > 0 ? 1 : 0);
   document.getElementById('kill-count').textContent = kills;
   document.getElementById('ammo-count').textContent = player.ammo;
@@ -269,12 +433,26 @@ fireBtn.addEventListener('touchend', e => { e.preventDefault(); mouse.down = fal
 function endGame(win) {
   gameRunning = false;
   mouse.down = false;
+
+  let payoutText = `এন্ট্রি ফি <b>${ENTRY_FEE}</b> 🪙 কাটা হয়েছে।`;
+  if (win) {
+    addWalletEntry('BOOYAH জয়ের পুরস্কার', WIN_PAYOUT);
+    payoutText = `অভিনন্দন! জয়ের পুরস্কার <b>+${WIN_PAYOUT}</b> 🪙 ওয়ালেটে ফেরত এসেছে!`;
+  }
+  updateHUD();
+
   showOverlay(`
     <h1>${win ? '🏆 BOOYAH! 🏆' : '💀 GAME OVER'}</h1>
-    <p>মোট কিল: <b>${kills}</b><br>${win ? 'অভিনন্দন! আপনি শেষ পর্যন্ত বেঁচে ছিলেন।' : 'আবার চেষ্টা করুন!'}</p>
-    <button id="start-btn" type="button">আবার খেলুন</button>
+    <div class="wallet-banner">
+      ${payoutText}<br>
+      💳 বর্তমান ওয়ালেট ব্যালেন্স: <b>${coins}</b> 🪙
+    </div>
+    <p>মোট কিল: <b>${kills}</b></p>
+    <button id="start-btn" type="button">আবার খেলুন (${ENTRY_FEE} 🪙)</button>
+    <button id="refill-btn" class="secondary-btn" type="button">ফ্রি ১০০০ কয়েন নিন</button>
+    <button id="open-wallet-overlay-btn" class="secondary-btn" type="button">💳 ওয়ালেট দেখুন</button>
   `);
-  bindStartButton();
+  bindOverlayButtons();
   playTone(win ? 660 : 140, 'triangle', 0.4, 0.2);
 }
 
@@ -399,94 +577,60 @@ function update() {
   else if (enemies.length === 0) endGame(true);
 }
 
-// বাস্তবসম্মত টপ-ডাউন হিউম্যান সোলজার আঁকার ফাংশন
 function drawHuman(x, y, angle, walkCycle, moving, isPlayer, skinColor, shirtColor, helmetColor) {
   ctx.save();
   ctx.translate(x, y);
 
-  // মাটির ছায়া (Shadow)
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath();
-  ctx.ellipse(3, 5, 16, 13, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.ellipse(3, 5, 16, 13, 0, 0, Math.PI * 2); ctx.fill();
 
   ctx.rotate(angle);
 
-  // হাঁটার সময় পায়ের অ্যানিমেশন
   const legSwing = moving ? Math.sin(walkCycle) * 7 : 0;
-  ctx.fillStyle = '#222'; // বুট জুতা
-  ctx.beginPath();
-  ctx.ellipse(legSwing, -8, 6, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(-legSwing, 8, 6, 4, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillStyle = '#222';
+  ctx.beginPath(); ctx.ellipse(legSwing, -8, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-legSwing, 8, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
 
-  // কাঁধ ও ট্যাকটিক্যাল জ্যাকেট/শার্ট
   ctx.fillStyle = shirtColor;
-  ctx.beginPath();
-  ctx.roundRect(-8, -14, 16, 28, 7);
-  ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-8, -14, 16, 28, 7); ctx.fill();
   ctx.strokeStyle = 'rgba(0,0,0,0.4)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // বুলেটপ্রুফ ভেস্ট (Tactical Vest)
   ctx.fillStyle = isPlayer ? '#263238' : '#3e2723';
-  ctx.beginPath();
-  ctx.roundRect(-6, -10, 12, 20, 4);
-  ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-6, -10, 12, 20, 4); ctx.fill();
 
-  // ব্যাকপ্যাক (Backpack)
   ctx.fillStyle = isPlayer ? '#455a64' : '#4e342e';
-  ctx.beginPath();
-  ctx.roundRect(-13, -9, 7, 18, 3);
-  ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-13, -9, 7, 18, 3); ctx.fill();
 
-  // বাম ও ডান হাত (Arms holding gun)
   ctx.fillStyle = shirtColor;
-  ctx.beginPath(); // বাম হাত
-  ctx.roundRect(0, -14, 15, 6, 3);
-  ctx.fill();
-  ctx.beginPath(); // ডান হাত
-  ctx.roundRect(0, 8, 12, 6, 3);
-  ctx.fill();
+  ctx.beginPath(); ctx.roundRect(0, -14, 15, 6, 3); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(0, 8, 12, 6, 3); ctx.fill();
 
-  // হাতের তালু (Skin hands)
   ctx.fillStyle = skinColor;
   ctx.beginPath(); ctx.arc(16, -5, 3.5, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(11, 6, 3.5, 0, Math.PI * 2); ctx.fill();
 
-  // আধুনিক রাইফেল (Assault Rifle)
   ctx.fillStyle = '#1c1c1c';
-  ctx.fillRect(6, 0, 26, 4); // বন্দুকের বডি ও ব্যারেল
+  ctx.fillRect(6, 0, 26, 4);
   ctx.fillStyle = '#4e342e';
-  ctx.fillRect(2, -1, 7, 5); // বাট/স্টক
+  ctx.fillRect(2, -1, 7, 5);
   ctx.fillStyle = '#ffd700';
-  if (isPlayer) ctx.fillRect(14, 0, 5, 4); // প্লেয়ারের গোল্ড স্কিন ডিটেইল
+  if (isPlayer) ctx.fillRect(14, 0, 5, 4);
 
-  // মাথা ও হেলমেট / চুল
   ctx.fillStyle = skinColor;
-  ctx.beginPath();
-  ctx.arc(1, 0, 8.5, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(1, 0, 8.5, 0, Math.PI * 2); ctx.fill();
 
-  // হেলমেট / হেয়ার
   ctx.fillStyle = helmetColor;
-  ctx.beginPath();
-  ctx.arc(0, 0, 9, Math.PI * 0.4, Math.PI * 1.6);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, 9, Math.PI * 0.4, Math.PI * 1.6); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.2)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // প্লেয়ারের জন্য সামান্য গ্লো রিং
   if (isPlayer) {
     ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)';
     ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, 20, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.stroke();
   }
 
   ctx.restore();
@@ -499,7 +643,6 @@ function draw() {
   ctx.save();
   ctx.translate(W / 2 - player.x, H / 2 - player.y);
 
-  // মাটির ব্যাকগ্রাউন্ড ও গ্রিড
   ctx.fillStyle = '#2d4c24';
   ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
   ctx.strokeStyle = 'rgba(255,255,255,0.05)';
@@ -516,7 +659,6 @@ function draw() {
   ctx.lineWidth = 4;
   ctx.strokeRect(0, 0, MAP_SIZE, MAP_SIZE);
 
-  // লুট (Medkit & Ammo)
   for (const l of loots) {
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath(); ctx.arc(l.x + 2, l.y + 3, 10, 0, Math.PI * 2); ctx.fill();
@@ -530,7 +672,6 @@ function draw() {
     ctx.fillText(l.type === 'medkit' ? '+' : 'A', l.x, l.y + 4);
   }
 
-  // এনিমি (বাস্তব মানুষের মতো)
   for (const en of enemies) {
     drawHuman(en.x, en.y, en.angle, en.walkCycle, en.moving, false, en.skin, en.shirt, '#1f1f1f');
     const bw = 32;
@@ -540,10 +681,8 @@ function draw() {
     ctx.fillRect(en.x - bw / 2, en.y - en.r - 14, bw * Math.max(0, en.hp / en.maxHp), 5);
   }
 
-  // প্লেয়ার (বাস্তব মানুষের মতো)
   drawHuman(player.x, player.y, player.angle, player.walkCycle, player.moving, true, '#f1c27d', '#0277bd', '#1565c0');
 
-  // গাছ ও পাথর
   for (const obs of obstacles) {
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.beginPath(); ctx.arc(obs.x + 6, obs.y + 6, obs.r * 0.9, 0, Math.PI * 2); ctx.fill();
@@ -565,33 +704,24 @@ function draw() {
     }
   }
 
-  // মাজল ফ্ল্যাশ (গুলির আগুনের ঝলক)
   for (const f of muzzleFlashes) {
     ctx.save();
     ctx.translate(f.x, f.y);
     ctx.rotate(f.angle);
     ctx.fillStyle = '#ffeb3b';
-    ctx.beginPath();
-    ctx.ellipse(6, 0, 10, 4, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(6, 0, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
-  // গুলি (Bullets)
   for (const b of bullets) {
     ctx.fillStyle = b.isPlayer ? '#ffee58' : '#ff5252';
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.isPlayer ? 4 : 3.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.isPlayer ? 4 : 3.5, 0, Math.PI * 2); ctx.fill();
   }
 
-  // সেফ জোন
   ctx.strokeStyle = '#00e5ff';
   ctx.lineWidth = 4;
   ctx.setLineDash([12, 8]);
-  ctx.beginPath();
-  ctx.arc(safeZone.x, safeZone.y, safeZone.r, 0, Math.PI * 2);
-  ctx.stroke();
+  ctx.beginPath(); ctx.arc(safeZone.x, safeZone.y, safeZone.r, 0, Math.PI * 2); ctx.stroke();
   ctx.setLineDash([]);
 
   ctx.restore();
@@ -608,4 +738,3 @@ draw();
 </script>
 </body>
 </html>
-এখানে কয়েন আছে ১০০০ এন্ট্রি ফি জয় হলে ২০০০ পেরত
