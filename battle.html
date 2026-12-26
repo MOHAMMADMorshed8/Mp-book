@@ -9,25 +9,21 @@
   body { background: #111; overflow: hidden; font-family: 'Segoe UI', sans-serif; color: #fff; touch-action: none; }
   canvas { display: block; width: 100vw; height: 100vh; background: #2d4c24; }
 
-  /* HUD */
   #hud { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; z-index: 10; pointer-events: none; }
   .stat-box { background: rgba(0,0,0,0.75); border: 1px solid rgba(255,215,0,0.65); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: bold; backdrop-filter: blur(4px); }
   .stat-box span { color: #ffd700; }
   #wallet-btn { pointer-events: auto; cursor: pointer; background: linear-gradient(135deg, #241907, #132438); border: 1px solid #ffd700; color: #ffd700; border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: bold; box-shadow: 0 0 12px rgba(255,215,0,0.25); }
   #wallet-btn:active { transform: scale(0.96); }
 
-  /* Health Bar */
   #hp-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 220px; height: 18px; background: rgba(0,0,0,0.75); border: 2px solid #fff; border-radius: 10px; overflow: hidden; pointer-events: none; z-index: 10; }
   #hp-bar { width: 100%; height: 100%; background: linear-gradient(90deg, #00e676, #ffea00, #ff1744); transition: width 0.1s; }
   #hp-text { position: fixed; bottom: 21px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: bold; text-shadow: 1px 1px 2px #000; pointer-events: none; z-index: 11; }
 
-  /* Mobile Controls */
   #joystick-zone { position: fixed; bottom: 25px; left: 25px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.3); z-index: 15; }
   #joystick-knob { position: absolute; top: 35px; left: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,215,0,0.7); border: 2px solid #fff; }
   #fire-btn { position: fixed; bottom: 35px; right: 25px; width: 85px; height: 85px; border-radius: 50%; background: rgba(255, 50, 50, 0.8); border: 3px solid #fff; color: #fff; font-weight: bold; font-size: 16px; display: flex; align-items: center; justify-content: center; z-index: 15; box-shadow: 0 0 18px rgba(255,0,0,0.6); }
   #fire-btn:active { transform: scale(0.92); background: rgba(255, 0, 0, 0.95); }
 
-  /* Overlay */
   #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; text-align: center; padding: 20px; }
   #overlay h1 { font-size: 34px; color: #ffd700; text-shadow: 0 0 15px rgba(255,215,0,0.6); margin-bottom: 10px; }
   #overlay p { font-size: 14px; color: #ddd; margin-bottom: 16px; max-width: 380px; line-height: 1.55; }
@@ -36,7 +32,6 @@
   #start-btn:hover { transform: scale(1.05); }
   .secondary-btn { margin-top: 10px; background: rgba(0, 229, 255, 0.16); color: #84ffff; border: 1px solid #00e5ff; padding: 8px 18px; font-size: 13px; font-weight: bold; border-radius: 20px; cursor: pointer; }
 
-  /* Wallet Modal */
   #wallet-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 30; align-items: center; justify-content: center; padding: 16px; }
   .wallet-card { background: #101e31; border: 1px solid #ffd700; border-radius: 16px; width: 100%; max-width: 380px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
   .wallet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -56,7 +51,7 @@
 <canvas id="gameCanvas"></canvas>
 
 <div id="hud">
-  <button id="wallet-btn" type="button">💳 ওয়ালেট: <span id="coin-count">500</span> 🪙</button>
+  <button id="wallet-btn" type="button">💳 ওয়ালেট: <span id="coin-count">0</span> 🪙</button>
   <div class="stat-box">জীবিত: <span id="alive-count">11</span> | কিল: <span id="kill-count">0</span></div>
   <div class="stat-box">অ্যামো: <span id="ammo-count">30</span> | জোন: <span id="zone-timer">1100m</span></div>
 </div>
@@ -70,12 +65,11 @@
 <div id="overlay">
   <h1>🔥 MINI FREE FIRE</h1>
   <div class="wallet-banner">
-    💳 ওয়ালেট ব্যালেন্স: <b id="overlay-coins">500</b> 🪙<br>
-    🎟️ এন্ট্রি ফি: <b>1000</b> 🪙 | 🏆 জয় (BOOYAH): <b>2000</b> 🪙 ফেরত
+    💳 ওয়ালেট ব্যালেন্স: <b id="overlay-coins">0</b> 🪙<br>
+    🎟️ এন্ট্রি ফি: <b>1000</b> 🪙 | 🏆 জয় (BOOYAH): <b>2000</b> 🪙
   </div>
   <p>সেফ জোনের ভেতরে থাকুন, এনিমিদের পরাজিত করুন এবং <b>BOOYAH!</b> জিতুন।<br><br>কম্পিউটার: WASD/Arrow + মাউস ক্লিক<br>মোবাইল: জয়স্টিক + FIRE বাটন</p>
   <button id="start-btn" type="button">PLAY NOW (1000 🪙)</button>
-  <button id="refill-btn" class="secondary-btn" type="button">ফ্রি ১০০০ কয়েন নিন</button>
   <button id="open-wallet-overlay-btn" class="secondary-btn" type="button">💳 ওয়ালেট দেখুন</button>
 </div>
 
@@ -86,18 +80,18 @@
       <button id="close-wallet-btn" class="close-btn" type="button">✕</button>
     </div>
     <div class="wallet-bal">
-      <div style="font-size:12px;color:#ccc;">বর্তমান ব্যালেন্স (আগের রেকর্ড: 500 🪙)</div>
-      <div class="amt" id="modal-coin-count">500 🪙</div>
+      <div style="font-size:12px;color:#ccc;">MP book-এর বর্তমান ব্যালেন্স</div>
+      <div class="amt" id="modal-coin-count">0 🪙</div>
     </div>
     <div class="wallet-rules">
       • ম্যাচ এন্ট্রি ফি: <b>1000</b> কয়েন<br>
-      • BOOYAH জিতলে পুরস্কার: <b>2000</b> কয়েন ফেরত
+      • BOOYAH জিতলে পুরস্কার: <b>2000</b> কয়েন
     </div>
-    <button id="modal-refill-btn" class="secondary-btn" style="width:100%;margin-top:0;" type="button">+১০০০ কয়েন যোগ করুন</button>
     <div class="wallet-log" id="wallet-log-list"></div>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -108,60 +102,123 @@ window.addEventListener('resize', () => {
   H = canvas.height = Math.max(1, window.innerHeight || 640);
 });
 
-// Wallet Economy (আগের ৫০০ কয়েন রেকর্ড অনুযায়ী)
-const INITIAL_WALLET_COINS = 500;
+// MP book shared Supabase wallet
 const ENTRY_FEE = 1000;
 const WIN_PAYOUT = 2000;
-const COIN_STORAGE_KEY = 'morshed_paranpur_wallet_coins';
-const LOG_STORAGE_KEY = 'morshed_paranpur_wallet_logs';
+const SUPABASE_URL = "https://pdypshgbihrqntvlkhui.supabase.co";
+const SUPABASE_KEY = "sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-function loadCoins() {
-  try {
-    const saved = localStorage.getItem(COIN_STORAGE_KEY);
-    if (saved === null) return INITIAL_WALLET_COINS;
-    const parsed = parseInt(saved, 10);
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : INITIAL_WALLET_COINS;
-  } catch (e) {
-    return INITIAL_WALLET_COINS;
+let coins = 0;
+let walletLogs = [];
+let mpUser = null;
+let activeMatchId = null;
+let walletBusy = false;
+
+function updateWalletUI() {
+  ['coin-count','overlay-coins'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = coins;
+  });
+
+  const modal = document.getElementById('modal-coin-count');
+  if (modal) modal.textContent = coins + ' 🪙';
+
+  const list = document.getElementById('wallet-log-list');
+  if (list) {
+    list.innerHTML = walletLogs.map(item => {
+      const d = Number(item.delta || 0);
+      const label = String(item.label || 'লেনদেন').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+      return `<div class="log-row"><span>${label}</span><span class="${d >= 0 ? 'log-plus' : 'log-minus'}">${d >= 0 ? '+' : ''}${d} 🪙</span></div>`;
+    }).join('') || '<div class="log-row">এখনো কোনো লেনদেন নেই</div>';
   }
 }
 
-function loadLogs() {
-  try {
-    const raw = localStorage.getItem(LOG_STORAGE_KEY);
-    if (!raw) return [{ label: 'আগের ওয়ালেট ব্যালেন্স', delta: 500 }];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length ? parsed : [{ label: 'আগের ওয়ালেট ব্যালেন্স', delta: 500 }];
-  } catch (e) {
-    return [{ label: 'আগের ওয়ালেট ব্যালেন্স', delta: 500 }];
+async function getMPUser() {
+  const { data, error } = await sb.auth.getSession();
+  if (error) throw error;
+
+  if (!data.session) {
+    throw new Error('প্রথমে MP book-এ লগইন করুন, তারপর এই গেম খুলুন।');
   }
+
+  mpUser = data.session.user;
+  return mpUser;
 }
 
-let coins = loadCoins();
-let walletLogs = loadLogs();
+async function refreshWallet() {
+  const user = await getMPUser();
 
-function saveWalletState() {
-  try {
-    localStorage.setItem(COIN_STORAGE_KEY, String(Math.max(0, Math.floor(coins))));
-    localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(walletLogs.slice(0, 20)));
-  } catch (e) {}
-}
+  const { data, error } = await sb
+    .from('coin_wallets')
+    .select('balance')
+    .eq('user_id', user.id)
+    .maybeSingle();
 
-function addWalletEntry(label, delta) {
-  coins = Math.max(0, coins + delta);
-  walletLogs.unshift({ label, delta });
-  saveWalletState();
+  if (error) throw error;
+
+  coins = Number(data?.balance ?? 0);
+
+  const tx = await sb
+    .from('coin_transactions')
+    .select('amount,reason,description,transaction_type')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+    .limit(12);
+
+  if (!tx.error && Array.isArray(tx.data)) {
+    walletLogs = tx.data.map(x => ({
+      label: x.description || x.reason || x.transaction_type || 'লেনদেন',
+      delta: Number(x.amount || 0)
+    }));
+  }
+
   updateWalletUI();
+  return coins;
+}
+
+function openWallet() {
+  document.getElementById('wallet-modal').style.display = 'flex';
+
+  refreshWallet().catch(err => {
+    const el = document.getElementById('wallet-log-list');
+    if (el) el.textContent = err.message || 'ওয়ালেট লোড হয়নি';
+  });
+}
+
+function closeWallet() {
+  document.getElementById('wallet-modal').style.display = 'none';
+}
+
+function hideOverlay() {
+  const ov = document.getElementById('overlay');
+  if (ov) {
+    ov.classList.add('hidden');
+    ov.style.display = 'none';
+  }
+}
+
+function showOverlay(html) {
+  const ov = document.getElementById('overlay');
+  if (ov) {
+    ov.innerHTML = html;
+    ov.classList.remove('hidden');
+    ov.style.display = 'flex';
+  }
 }
 
 // Audio Engine
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx;
+
 function playTone(freq, type, dur, vol = 0.1) {
   try {
     if (!AudioCtx) return;
     if (!audioCtx) audioCtx = new AudioCtx();
     if (audioCtx.state === 'suspended') audioCtx.resume();
+
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = type;
@@ -186,6 +243,7 @@ let joy = { active: false, dx: 0, dy: 0 };
 
 function initGame() {
   kills = 0;
+
   player = {
     x: MAP_SIZE / 2,
     y: MAP_SIZE / 2,
@@ -199,7 +257,15 @@ function initGame() {
     walkCycle: 0,
     moving: false
   };
-  safeZone = { x: MAP_SIZE / 2, y: MAP_SIZE / 2, r: 1100, targetR: 150, shrinkSpeed: 0.25 };
+
+  safeZone = {
+    x: MAP_SIZE / 2,
+    y: MAP_SIZE / 2,
+    r: 1100,
+    targetR: 150,
+    shrinkSpeed: 0.25
+  };
+
   bullets = [];
   muzzleFlashes = [];
   enemies = [];
@@ -209,7 +275,9 @@ function initGame() {
   for (let i = 0; i < 45; i++) {
     const ox = 100 + Math.random() * (MAP_SIZE - 200);
     const oy = 100 + Math.random() * (MAP_SIZE - 200);
+
     if (Math.hypot(ox - player.x, oy - player.y) < 120) continue;
+
     obstacles.push({
       x: ox,
       y: oy,
@@ -221,6 +289,7 @@ function initGame() {
   for (let i = 0; i < 10; i++) {
     const angle = Math.random() * Math.PI * 2;
     const dist = 350 + Math.random() * 650;
+
     enemies.push({
       x: Math.min(MAP_SIZE - 50, Math.max(50, MAP_SIZE / 2 + Math.cos(angle) * dist)),
       y: Math.min(MAP_SIZE - 50, Math.max(50, MAP_SIZE / 2 + Math.sin(angle) * dist)),
@@ -248,120 +317,91 @@ function initGame() {
   updateHUD();
 }
 
-function updateWalletUI() {
-  const c1 = document.getElementById('coin-count');
-  const c2 = document.getElementById('overlay-coins');
-  const c3 = document.getElementById('modal-coin-count');
-  if (c1) c1.textContent = coins;
-  if (c2) c2.textContent = coins;
-  if (c3) c3.textContent = coins + ' 🪙';
+async function startGame() {
+  if (walletBusy || gameRunning) return;
 
-  const logList = document.getElementById('wallet-log-list');
-  if (logList) {
-    logList.innerHTML = walletLogs.map(item => {
-      const sign = item.delta >= 0 ? '+' : '';
-      const cls = item.delta >= 0 ? 'log-plus' : 'log-minus';
-      return `<div class="log-row"><span>${item.label}</span><span class="${cls}">${sign}${item.delta} 🪙</span></div>`;
-    }).join('');
-  }
-}
+  walletBusy = true;
 
-function openWallet() {
-  updateWalletUI();
-  document.getElementById('wallet-modal').style.display = 'flex';
-}
+  try {
+    await getMPUser();
+    await refreshWallet();
 
-function closeWallet() {
-  document.getElementById('wallet-modal').style.display = 'none';
-}
+    if (coins < ENTRY_FEE) {
+      showOverlay(`
+        <h1>💳 কয়েন অপর্যাপ্ত</h1>
+        <div class="wallet-banner">
+          বর্তমান ব্যালেন্স: <b>${coins}</b> 🪙<br>
+          প্রয়োজন: <b>${ENTRY_FEE}</b> 🪙
+        </div>
+        <p>MP book ওয়ালেটে পর্যাপ্ত কয়েন নেই। আগে MP book-এ কয়েন যোগ করুন।</p>
+        <button id="open-wallet-overlay-btn" class="secondary-btn" type="button">💳 ওয়ালেট দেখুন</button>
+      `);
+      bindOverlayButtons();
+      return;
+    }
 
-function hideOverlay() {
-  const ov = document.getElementById('overlay');
-  if (ov) {
-    ov.classList.add('hidden');
-    ov.style.display = 'none';
-  }
-}
+    const { data, error } = await sb.rpc('battle_royale_start');
+    if (error) throw error;
 
-function showOverlay(html) {
-  const ov = document.getElementById('overlay');
-  if (ov) {
-    ov.innerHTML = html;
-    ov.classList.remove('hidden');
-    ov.style.display = 'flex';
-  }
-}
+    const row = Array.isArray(data) ? data[0] : data;
+    activeMatchId = row?.match_id || row?.id || null;
 
-function startGame() {
-  if (coins < ENTRY_FEE) {
+    if (!activeMatchId) {
+      throw new Error('ম্যাচ আইডি পাওয়া যায়নি। battle_royale_start RPC পরীক্ষা করুন।');
+    }
+
+    await refreshWallet();
+    initGame();
+    hideOverlay();
+    mouse.down = false;
+    gameRunning = true;
+    draw();
+    playTone(440, 'sine', 0.15, 0.12);
+
+    if (!rafId) {
+      rafId = requestAnimationFrame(gameLoop);
+    }
+
+  } catch (err) {
     showOverlay(`
-      <h1>💳 কয়েন অপর্যাপ্ত</h1>
-      <div class="wallet-banner">
-        বর্তমান ওয়ালেট ব্যালেন্স: <b>${coins}</b> 🪙<br>
-        প্রয়োজনীয় এন্ট্রি ফি: <b>${ENTRY_FEE}</b> 🪙
-      </div>
-      <p>ম্যাচে ঢুকতে আরও কয়েন প্রয়োজন। নিচের বাটন থেকে ফ্রি কয়েন যোগ করুন।</p>
-      <button id="refill-btn" class="secondary-btn" style="margin-top:0;padding:11px 24px;font-size:15px;" type="button">ফ্রি ১০০০ কয়েন নিন</button>
-      <button id="open-wallet-overlay-btn" class="secondary-btn" type="button">💳 ওয়ালেট দেখুন</button>
+      <h1>⚠️ ম্যাচ শুরু হয়নি</h1>
+      <div class="wallet-banner">${String(err.message || err)}</div>
+      <p>MP book লগইন ও ওয়ালেট পরীক্ষা করুন।</p>
+      <button id="open-wallet-overlay-btn" class="secondary-btn" type="button">ওয়ালেট দেখুন</button>
     `);
     bindOverlayButtons();
-    playTone(180, 'sawtooth', 0.25, 0.12);
-    return;
-  }
 
-  addWalletEntry('ম্যাচ এন্ট্রি ফি', -ENTRY_FEE);
-  initGame();
-  hideOverlay();
-  mouse.down = false;
-  gameRunning = true;
-  draw();
-  playTone(440, 'sine', 0.15, 0.12);
-  if (!rafId) {
-    rafId = requestAnimationFrame(gameLoop);
-  }
-}
-
-function refillCoins() {
-  addWalletEntry('ফ্রি কয়েন রিফিল', 1000);
-  playTone(660, 'sine', 0.16, 0.12);
-  const startBtn = document.getElementById('start-btn');
-  if (!startBtn) {
-    showOverlay(`
-      <h1>🔥 MINI FREE FIRE</h1>
-      <div class="wallet-banner">
-        💳 ওয়ালেট ব্যালেন্স: <b id="overlay-coins">${coins}</b> 🪙<br>
-        🎟️ এন্ট্রি ফি: <b>${ENTRY_FEE}</b> 🪙 | 🏆 জয় (BOOYAH): <b>${WIN_PAYOUT}</b> 🪙 ফেরত
-      </div>
-      <p>সেফ জোনের ভেতরে থাকুন, এনিমিদের পরাজিত করুন এবং <b>BOOYAH!</b> জিতুন।</p>
-      <button id="start-btn" type="button">PLAY NOW (${ENTRY_FEE} 🪙)</button>
-      <button id="refill-btn" class="secondary-btn" type="button">ফ্রি ১০০০ কয়েন নিন</button>
-      <button id="open-wallet-overlay-btn" class="secondary-btn" type="button">💳 ওয়ালেট দেখুন</button>
-    `);
-    bindOverlayButtons();
+  } finally {
+    walletBusy = false;
   }
 }
 
 function bindOverlayButtons() {
   const btn = document.getElementById('start-btn');
   if (btn) btn.onclick = startGame;
-  const refill = document.getElementById('refill-btn');
-  if (refill) refill.onclick = refillCoins;
-  const wBtn = document.getElementById('open-wallet-overlay-btn');
-  if (wBtn) wBtn.onclick = openWallet;
+
+  const wb = document.getElementById('open-wallet-overlay-btn');
+  if (wb) wb.onclick = openWallet;
 }
 
 document.getElementById('wallet-btn').onclick = openWallet;
 document.getElementById('close-wallet-btn').onclick = closeWallet;
-document.getElementById('modal-refill-btn').onclick = refillCoins;
+
 bindOverlayButtons();
 updateWalletUI();
 
+refreshWallet().catch(err => {
+  console.warn("MP book wallet:", err.message);
+});
+
 function updateHUD() {
   updateWalletUI();
+
   document.getElementById('alive-count').textContent = enemies.length + (player.hp > 0 ? 1 : 0);
   document.getElementById('kill-count').textContent = kills;
   document.getElementById('ammo-count').textContent = player.ammo;
   document.getElementById('zone-timer').textContent = Math.max(0, Math.floor(safeZone.r)) + 'm';
+
   const pct = Math.max(0, (player.hp / player.maxHp) * 100);
   document.getElementById('hp-bar').style.width = pct + '%';
   document.getElementById('hp-text').textContent = `HP: ${Math.max(0, Math.floor(player.hp))} / ${player.maxHp}`;
@@ -372,6 +412,7 @@ function shootBullet(owner, angle, isPlayer) {
   const barrelDist = 30;
   const bx = owner.x + Math.cos(angle) * barrelDist;
   const by = owner.y + Math.sin(angle) * barrelDist;
+
   bullets.push({
     x: bx,
     y: by,
@@ -380,6 +421,7 @@ function shootBullet(owner, angle, isPlayer) {
     isPlayer,
     life: 70
   });
+
   muzzleFlashes.push({ x: bx, y: by, angle, life: 4 });
   playTone(isPlayer ? 520 : 280, 'sawtooth', 0.08, 0.08);
 }
@@ -390,6 +432,7 @@ function pushOutOfObstacles(entity) {
     const dy = entity.y - obs.y;
     const dist = Math.hypot(dx, dy);
     const minDist = entity.r + obs.r * 0.65;
+
     if (dist > 0 && dist < minDist) {
       entity.x = obs.x + (dx / dist) * minDist;
       entity.y = obs.y + (dy / dist) * minDist;
@@ -400,83 +443,149 @@ function pushOutOfObstacles(entity) {
 // Controls
 window.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
 window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-canvas.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-canvas.addEventListener('mousedown', () => { if (gameRunning) mouse.down = true; });
+
+canvas.addEventListener('mousemove', e => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+});
+
+canvas.addEventListener('mousedown', () => {
+  if (gameRunning) mouse.down = true;
+});
+
 window.addEventListener('mouseup', () => mouse.down = false);
 
 // Mobile Joystick
 const joyZone = document.getElementById('joystick-zone');
 const joyKnob = document.getElementById('joystick-knob');
-joyZone.addEventListener('touchstart', e => { e.preventDefault(); joy.active = true; handleJoy(e); }, { passive: false });
-joyZone.addEventListener('touchmove', e => { e.preventDefault(); handleJoy(e); }, { passive: false });
+
+joyZone.addEventListener('touchstart', e => {
+  e.preventDefault();
+  joy.active = true;
+  handleJoy(e);
+}, { passive: false });
+
+joyZone.addEventListener('touchmove', e => {
+  e.preventDefault();
+  handleJoy(e);
+}, { passive: false });
+
 joyZone.addEventListener('touchend', () => {
-  joy.active = false; joy.dx = 0; joy.dy = 0;
+  joy.active = false;
+  joy.dx = 0;
+  joy.dy = 0;
   joyKnob.style.transform = `translate(0px, 0px)`;
 });
+
 function handleJoy(e) {
   const rect = joyZone.getBoundingClientRect();
   const touch = e.touches[0];
   if (!touch) return;
+
   let dx = touch.clientX - (rect.left + rect.width / 2);
   let dy = touch.clientY - (rect.top + rect.height / 2);
   const dist = Math.hypot(dx, dy);
   const maxD = 40;
-  if (dist > maxD) { dx = (dx / dist) * maxD; dy = (dy / dist) * maxD; }
-  joy.dx = dx / maxD; joy.dy = dy / maxD;
+
+  if (dist > maxD) {
+    dx = (dx / dist) * maxD;
+    dy = (dy / dist) * maxD;
+  }
+
+  joy.dx = dx / maxD;
+  joy.dy = dy / maxD;
   joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
 }
 
 const fireBtn = document.getElementById('fire-btn');
-fireBtn.addEventListener('touchstart', e => { e.preventDefault(); if (gameRunning) mouse.down = true; }, { passive: false });
-fireBtn.addEventListener('touchend', e => { e.preventDefault(); mouse.down = false; }, { passive: false });
 
-function endGame(win) {
+fireBtn.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (gameRunning) mouse.down = true;
+}, { passive: false });
+
+fireBtn.addEventListener('touchend', e => {
+  e.preventDefault();
+  mouse.down = false;
+}, { passive: false });
+
+async function endGame(win) {
+  if (!gameRunning) return;
+
   gameRunning = false;
   mouse.down = false;
 
-  let payoutText = `এন্ট্রি ফি <b>${ENTRY_FEE}</b> 🪙 কাটা হয়েছে।`;
-  if (win) {
-    addWalletEntry('BOOYAH জয়ের পুরস্কার', WIN_PAYOUT);
-    payoutText = `অভিনন্দন! জয়ের পুরস্কার <b>+${WIN_PAYOUT}</b> 🪙 ওয়ালেটে ফেরত এসেছে!`;
+  let payoutText = 'ম্যাচের এন্ট্রি ফি কাটা হয়েছে।';
+  let warning = '';
+
+  if (activeMatchId) {
+    try {
+      const { error } = await sb.rpc('battle_royale_finish', {
+        p_match_id: activeMatchId,
+        p_won: !!win
+      });
+
+      if (error) throw error;
+
+      activeMatchId = null;
+      await refreshWallet();
+
+      payoutText = win
+        ? `অভিনন্দন! <b>+${WIN_PAYOUT}</b> 🪙 পুরস্কার যোগ হয়েছে।`
+        : 'ম্যাচ শেষ। হারার কারণে পুরস্কার যোগ হয়নি।';
+
+    } catch (err) {
+      warning = `<br><span style="color:#ffb3b3">ম্যাচ আপডেট সমস্যা: ${String(err.message || err)}</span>`;
+    }
   }
+
   updateHUD();
 
   showOverlay(`
     <h1>${win ? '🏆 BOOYAH! 🏆' : '💀 GAME OVER'}</h1>
     <div class="wallet-banner">
       ${payoutText}<br>
-      💳 বর্তমান ওয়ালেট ব্যালেন্স: <b>${coins}</b> 🪙
+      💳 MP book ব্যালেন্স: <b>${coins}</b> 🪙
+      ${warning}
     </div>
     <p>মোট কিল: <b>${kills}</b></p>
     <button id="start-btn" type="button">আবার খেলুন (${ENTRY_FEE} 🪙)</button>
-    <button id="refill-btn" class="secondary-btn" type="button">ফ্রি ১০০০ কয়েন নিন</button>
     <button id="open-wallet-overlay-btn" class="secondary-btn" type="button">💳 ওয়ালেট দেখুন</button>
   `);
+
   bindOverlayButtons();
   playTone(win ? 660 : 140, 'triangle', 0.4, 0.2);
 }
 
 function update() {
   if (!gameRunning) return;
-  const now = performance.now();
 
+  const now = performance.now();
   let mx = 0, my = 0;
+
   if (keys['w'] || keys['arrowup']) my -= 1;
   if (keys['s'] || keys['arrowdown']) my += 1;
   if (keys['a'] || keys['arrowleft']) mx -= 1;
   if (keys['d'] || keys['arrowright']) mx += 1;
-  if (joy.active) { mx = joy.dx; my = joy.dy; }
+
+  if (joy.active) {
+    mx = joy.dx;
+    my = joy.dy;
+  }
 
   const mag = Math.hypot(mx, my);
+
   if (mag > 0) {
     player.x += (mx / mag) * player.speed;
     player.y += (my / mag) * player.speed;
     player.moving = true;
     player.walkCycle += 0.22;
+
     if (joy.active) player.angle = Math.atan2(my, mx);
   } else {
     player.moving = false;
   }
+
   player.x = Math.max(player.r, Math.min(MAP_SIZE - player.r, player.x));
   player.y = Math.max(player.r, Math.min(MAP_SIZE - player.r, player.y));
   pushOutOfObstacles(player);
@@ -485,11 +594,18 @@ function update() {
     player.angle = Math.atan2(mouse.y - H / 2, mouse.x - W / 2);
   } else if (enemies.length > 0) {
     let closest = enemies[0], minD = Infinity;
+
     for (const en of enemies) {
       const d = Math.hypot(en.x - player.x, en.y - player.y);
-      if (d < minD) { minD = d; closest = en; }
+      if (d < minD) {
+        minD = d;
+        closest = en;
+      }
     }
-    if (minD < 450) player.angle = Math.atan2(closest.y - player.y, closest.x - player.x);
+
+    if (minD < 450) {
+      player.angle = Math.atan2(closest.y - player.y, closest.x - player.x);
+    }
   }
 
   if (mouse.down && player.ammo > 0 && now - player.lastShot > 170) {
@@ -499,6 +615,7 @@ function update() {
   }
 
   if (safeZone.r > safeZone.targetR) safeZone.r -= safeZone.shrinkSpeed;
+
   if (Math.hypot(player.x - safeZone.x, player.y - safeZone.y) > safeZone.r) {
     player.hp -= 0.12;
   }
@@ -506,7 +623,9 @@ function update() {
   for (let i = enemies.length - 1; i >= 0; i--) {
     const en = enemies[i];
     const dist = Math.hypot(player.x - en.x, player.y - en.y);
+
     en.angle = Math.atan2(player.y - en.y, player.x - en.x);
+
     if (dist > 180) {
       en.x += Math.cos(en.angle) * en.speed;
       en.y += Math.sin(en.angle) * en.speed;
@@ -515,14 +634,18 @@ function update() {
     } else {
       en.moving = false;
     }
+
     pushOutOfObstacles(en);
+
     if (dist < 420 && now - en.lastShot > 1200 + Math.random() * 500) {
       shootBullet(en, en.angle + (Math.random() - 0.5) * 0.15, false);
       en.lastShot = now;
     }
+
     if (Math.hypot(en.x - safeZone.x, en.y - safeZone.y) > safeZone.r) {
       en.hp -= 0.08;
     }
+
     if (en.hp <= 0) enemies.splice(i, 1);
   }
 
@@ -533,23 +656,43 @@ function update() {
 
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
-    b.x += b.vx; b.y += b.vy; b.life--;
-    if (b.life <= 0) { bullets.splice(i, 1); continue; }
+    b.x += b.vx;
+    b.y += b.vy;
+    b.life--;
+
+    if (b.life <= 0) {
+      bullets.splice(i, 1);
+      continue;
+    }
 
     let hitWall = false;
+
     for (const obs of obstacles) {
-      if (Math.hypot(b.x - obs.x, b.y - obs.y) < obs.r * 0.7) { hitWall = true; break; }
+      if (Math.hypot(b.x - obs.x, b.y - obs.y) < obs.r * 0.7) {
+        hitWall = true;
+        break;
+      }
     }
-    if (hitWall) { bullets.splice(i, 1); continue; }
+
+    if (hitWall) {
+      bullets.splice(i, 1);
+      continue;
+    }
 
     if (b.isPlayer) {
       for (let j = enemies.length - 1; j >= 0; j--) {
         const en = enemies[j];
+
         if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + 6) {
           en.hp -= 25;
           bullets.splice(i, 1);
           playTone(180, 'square', 0.05, 0.06);
-          if (en.hp <= 0) { enemies.splice(j, 1); kills++; }
+
+          if (en.hp <= 0) {
+            enemies.splice(j, 1);
+            kills++;
+          }
+
           break;
         }
       }
@@ -564,15 +707,21 @@ function update() {
 
   for (let i = loots.length - 1; i >= 0; i--) {
     const l = loots[i];
+
     if (Math.hypot(player.x - l.x, player.y - l.y) < player.r + 16) {
-      if (l.type === 'medkit') player.hp = Math.min(player.maxHp, player.hp + 30);
-      else player.ammo += 25;
+      if (l.type === 'medkit') {
+        player.hp = Math.min(player.maxHp, player.hp + 30);
+      } else {
+        player.ammo += 25;
+      }
+
       playTone(880, 'sine', 0.12, 0.1);
       loots.splice(i, 1);
     }
   }
 
   updateHUD();
+
   if (player.hp <= 0) endGame(false);
   else if (enemies.length === 0) endGame(true);
 }
@@ -582,47 +731,79 @@ function drawHuman(x, y, angle, walkCycle, moving, isPlayer, skinColor, shirtCol
   ctx.translate(x, y);
 
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath(); ctx.ellipse(3, 5, 16, 13, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(3, 5, 16, 13, 0, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.rotate(angle);
 
   const legSwing = moving ? Math.sin(walkCycle) * 7 : 0;
+
   ctx.fillStyle = '#222';
-  ctx.beginPath(); ctx.ellipse(legSwing, -8, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-legSwing, 8, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(legSwing, -8, 6, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(-legSwing, 8, 6, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.fillStyle = shirtColor;
-  ctx.beginPath(); ctx.roundRect(-8, -14, 16, 28, 7); ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(-8, -14, 16, 28, 7);
+  ctx.fill();
+
   ctx.strokeStyle = 'rgba(0,0,0,0.4)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
   ctx.fillStyle = isPlayer ? '#263238' : '#3e2723';
-  ctx.beginPath(); ctx.roundRect(-6, -10, 12, 20, 4); ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(-6, -10, 12, 20, 4);
+  ctx.fill();
 
   ctx.fillStyle = isPlayer ? '#455a64' : '#4e342e';
-  ctx.beginPath(); ctx.roundRect(-13, -9, 7, 18, 3); ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(-13, -9, 7, 18, 3);
+  ctx.fill();
 
   ctx.fillStyle = shirtColor;
-  ctx.beginPath(); ctx.roundRect(0, -14, 15, 6, 3); ctx.fill();
-  ctx.beginPath(); ctx.roundRect(0, 8, 12, 6, 3); ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(0, -14, 15, 6, 3);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.roundRect(0, 8, 12, 6, 3);
+  ctx.fill();
 
   ctx.fillStyle = skinColor;
-  ctx.beginPath(); ctx.arc(16, -5, 3.5, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(11, 6, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath();
+  ctx.arc(16, -5, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(11, 6, 3.5, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.fillStyle = '#1c1c1c';
   ctx.fillRect(6, 0, 26, 4);
+
   ctx.fillStyle = '#4e342e';
   ctx.fillRect(2, -1, 7, 5);
+
   ctx.fillStyle = '#ffd700';
   if (isPlayer) ctx.fillRect(14, 0, 5, 4);
 
   ctx.fillStyle = skinColor;
-  ctx.beginPath(); ctx.arc(1, 0, 8.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath();
+  ctx.arc(1, 0, 8.5, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.fillStyle = helmetColor;
-  ctx.beginPath(); ctx.arc(0, 0, 9, Math.PI * 0.4, Math.PI * 1.6); ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0, 0, 9, Math.PI * 0.4, Math.PI * 1.6);
+  ctx.fill();
+
   ctx.strokeStyle = 'rgba(255,255,255,0.2)';
   ctx.lineWidth = 1;
   ctx.stroke();
@@ -630,7 +811,9 @@ function drawHuman(x, y, angle, walkCycle, moving, isPlayer, skinColor, shirtCol
   if (isPlayer) {
     ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)';
     ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
   ctx.restore();
@@ -645,14 +828,24 @@ function draw() {
 
   ctx.fillStyle = '#2d4c24';
   ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
+
   ctx.strokeStyle = 'rgba(255,255,255,0.05)';
   ctx.lineWidth = 1;
+
   const grid = 100;
+
   for (let x = 0; x <= MAP_SIZE; x += grid) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, MAP_SIZE); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, MAP_SIZE);
+    ctx.stroke();
   }
+
   for (let y = 0; y <= MAP_SIZE; y += grid) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(MAP_SIZE, y); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(MAP_SIZE, y);
+    ctx.stroke();
   }
 
   ctx.strokeStyle = '#ff5252';
@@ -661,11 +854,19 @@ function draw() {
 
   for (const l of loots) {
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.beginPath(); ctx.arc(l.x + 2, l.y + 3, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(l.x + 2, l.y + 3, 10, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.fillStyle = l.type === 'medkit' ? '#ff1744' : '#ffab00';
-    ctx.beginPath(); ctx.roundRect(l.x - 9, l.y - 9, 18, 18, 4); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(l.x - 9, l.y - 9, 18, 18, 4);
+    ctx.fill();
+
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
     ctx.fillStyle = '#fff';
     ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
@@ -674,9 +875,11 @@ function draw() {
 
   for (const en of enemies) {
     drawHuman(en.x, en.y, en.angle, en.walkCycle, en.moving, false, en.skin, en.shirt, '#1f1f1f');
+
     const bw = 32;
     ctx.fillStyle = 'rgba(0,0,0,0.6)';
     ctx.fillRect(en.x - bw / 2, en.y - en.r - 14, bw, 5);
+
     ctx.fillStyle = '#ff5252';
     ctx.fillRect(en.x - bw / 2, en.y - en.r - 14, bw * Math.max(0, en.hp / en.maxHp), 5);
   }
@@ -685,22 +888,41 @@ function draw() {
 
   for (const obs of obstacles) {
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.arc(obs.x + 6, obs.y + 6, obs.r * 0.9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(obs.x + 6, obs.y + 6, obs.r * 0.9, 0, Math.PI * 2);
+    ctx.fill();
 
     if (obs.type === 'tree') {
       ctx.fillStyle = '#1b5e20';
-      ctx.beginPath(); ctx.arc(obs.x, obs.y, obs.r, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(obs.x, obs.y, obs.r, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = '#2e7d32';
-      ctx.beginPath(); ctx.arc(obs.x - 4, obs.y - 4, obs.r * 0.78, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(obs.x - 4, obs.y - 4, obs.r * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = '#43a047';
-      ctx.beginPath(); ctx.arc(obs.x - 7, obs.y - 7, obs.r * 0.45, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(obs.x - 7, obs.y - 7, obs.r * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+
     } else {
       ctx.fillStyle = '#424242';
-      ctx.beginPath(); ctx.arc(obs.x, obs.y, obs.r * 0.85, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(obs.x, obs.y, obs.r * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = '#757575';
-      ctx.beginPath(); ctx.arc(obs.x - 3, obs.y - 3, obs.r * 0.65, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(obs.x - 3, obs.y - 3, obs.r * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = '#9e9e9e';
-      ctx.beginPath(); ctx.arc(obs.x - 6, obs.y - 6, obs.r * 0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(obs.x - 6, obs.y - 6, obs.r * 0.35, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
@@ -708,20 +930,28 @@ function draw() {
     ctx.save();
     ctx.translate(f.x, f.y);
     ctx.rotate(f.angle);
+
     ctx.fillStyle = '#ffeb3b';
-    ctx.beginPath(); ctx.ellipse(6, 0, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(6, 0, 10, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.restore();
   }
 
   for (const b of bullets) {
     ctx.fillStyle = b.isPlayer ? '#ffee58' : '#ff5252';
-    ctx.beginPath(); ctx.arc(b.x, b.y, b.isPlayer ? 4 : 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.isPlayer ? 4 : 3.5, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   ctx.strokeStyle = '#00e5ff';
   ctx.lineWidth = 4;
   ctx.setLineDash([12, 8]);
-  ctx.beginPath(); ctx.arc(safeZone.x, safeZone.y, safeZone.r, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(safeZone.x, safeZone.y, safeZone.r, 0, Math.PI * 2);
+  ctx.stroke();
   ctx.setLineDash([]);
 
   ctx.restore();
