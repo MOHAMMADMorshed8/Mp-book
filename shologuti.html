@@ -1,88 +1,393 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>১৬ গুটি | MP book</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>১৬ গুটি - MP book</title>
 <style>
-:root{--bg:#091321;--panel:#14263d;--gold:#f2c75c;--text:#eef4ff;--muted:#a7b8ce}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b3553,#091321 58%);color:var(--text);font-family:system-ui,"Noto Sans Bengali",sans-serif}
-.wrap{max-width:680px;margin:auto;padding:12px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.brand{font-weight:900;color:var(--gold);font-size:20px}.wallet{background:#1b3049;border:1px solid #3b5673;border-radius:12px;padding:8px 11px;font-size:13px}.wallet b{color:var(--gold);font-size:17px}
-.card{background:linear-gradient(145deg,#172c45,#101e30);border:1px solid #304a68;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 12px 28px #0005}h1{font-size:22px;margin:0 0 5px}p{font-size:13px;line-height:1.5;color:var(--muted);margin:5px 0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stat{background:#0b1929;border-radius:12px;padding:9px;text-align:center}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{color:var(--gold);font-size:18px}
-button{border:0;border-radius:12px;padding:12px 14px;font-weight:800;font-size:14px;cursor:pointer;color:#172235;background:linear-gradient(135deg,#ffe28a,#c99736);min-height:43px}button.secondary{background:#233b57;color:#eaf2ff;border:1px solid #45617e}button:disabled{opacity:.45}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{font-weight:700;color:var(--gold);min-height:24px;margin:8px 0}
-.boardbox{background:#0a1727;border:1px solid #304965;border-radius:16px;padding:8px;overflow:hidden}#board{width:100%;display:block;touch-action:manipulation}
-.line{stroke:#b18a4c;stroke-width:3.4;stroke-linecap:round}.node{fill:#d1ad67;stroke:#ffe4a1;stroke-width:1.5}.piece{stroke:#fff9;stroke-width:2.5;filter:drop-shadow(0 3px 3px #0009);cursor:pointer}.human{fill:#e8edf5}.cpu{fill:#d95f59}.selected{stroke:#ffe16c;stroke-width:6;filter:drop-shadow(0 0 7px #ffdb63)}.possible{fill:#5ee0a0;stroke:#d5ffea;stroke-width:2;cursor:pointer}
-.legend{display:flex;justify-content:center;gap:18px;font-size:12px;color:var(--muted);margin:8px}.legend span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:#e8edf5}.legend .cpuKey:before{background:#d95f59}.notice{font-size:12px;color:var(--muted)}.danger{color:#ff9999}
-</style></head>
-<body><main class="wrap">
-<div class="top"><div class="brand">MP book · ১৬ গুটি</div><div class="wallet">আমার কয়েন: <b id="balance">—</b></div></div>
-<section class="card"><h1>বাংলাদেশের ১৬ গুটি — কঠিন AI</h1><p>আসল ৩৭-বিন্দুর বোর্ড: মাঝখানে ৫×৫ ঘর, দুই প্রান্তে ত্রিভুজ। আপনি বনাম কম্পিউটার।</p>
-<div class="stats"><div class="stat"><small>প্রবেশ ফি</small><strong>১,০০০</strong></div><div class="stat"><small>জিতলে পুরস্কার</small><strong>২,০০০</strong></div><div class="stat"><small>AI</small><strong>কঠিন</strong></div></div>
-<div class="actions"><button id="startBtn">১,০০০ কয়েনে খেলা শুরু</button><button class="secondary" id="backBtn">গেম মেনু</button></div><div class="status" id="status">MP book-এ লগইন করে খেলা শুরু করুন।</div></section>
-<section class="card"><div class="boardbox"><svg id="board" viewBox="0 0 500 660" aria-label="বাংলাদেশের ১৬ গুটি ৩৭ বিন্দুর বোর্ড"></svg></div><div class="legend"><span>আপনি</span><span class="cpuKey">কঠিন AI</span></div>
-<div class="actions"><button class="secondary" id="newBtn" disabled>নতুন ম্যাচ</button><button class="secondary" id="refreshBtn">কয়েন রিফ্রেশ</button></div>
-<p class="notice">নিজের গুটি চাপুন, তারপর সংযুক্ত খালি বিন্দুতে চাপুন। প্রতিপক্ষের গুটি সামনে থাকলে তার পরের খালি বিন্দুতে লাফ দিয়ে কাটুন। সব গুটি কাটা বা প্রতিপক্ষের চাল বন্ধ হলে জয়।</p>
-<p class="notice danger">কয়েনের জন্য Supabase-এ shologuti-setup.sql চালানো থাকতে হবে।</p></section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI,sans-serif}
+body{background:#2b1d14;color:#f4e4c1;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:15px}
+h1{margin:10px;color:#ffd700;text-shadow:1px 1px 4px #000}
+.status-bar{display:flex;justify-content:space-around;align-items:center;gap:10px;width:min(100%,450px);margin:12px 0;background:#3d281a;padding:12px 8px;border-radius:10px;border:1px solid #6b472d;font-size:14px}
+.turn-indicator{font-weight:bold;color:#00ffcc;text-align:center}
+.board-container{width:min(100%,450px);background:#8c5a32;padding:12px;border-radius:15px;box-shadow:0 10px 30px #0009,inset 0 0 15px #4a2c15;border:6px solid #59351a}
+svg{display:block;width:100%;height:auto;background:#c48f5a;border-radius:8px}
+.line{stroke:#3d2310;stroke-width:3;stroke-linecap:round}
+.node{fill:#3d2310}
+.piece{cursor:pointer;filter:drop-shadow(0 2px 2px #0007)}
+.piece.selected{stroke:#00ffcc;stroke-width:4}
+.hint{fill:#00ff8870;stroke:#00ff88;stroke-width:2;cursor:pointer}
+.controls{margin-top:15px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button,select{padding:10px 14px;font-size:14px;border:0;border-radius:8px;cursor:pointer;font-weight:bold;background:#ffd700;color:#2b1d14}
+button:disabled{background:#777;color:#ccc}
+.info{margin-top:12px;font-size:12px;color:#f4e4c1;text-align:center;max-width:450px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<h1>১৬ গুটি (Sholo Guti)</h1>
+
+<div class="status-bar">
+<div>🔴 <span id="red-count">16</span></div>
+<div class="turn-indicator" id="status-text">লালের চাল</div>
+<div>⚪ <span id="white-count">16</span></div>
+</div>
+
+<div class="board-container">
+<svg id="board" viewBox="0 0 420 620"></svg>
+</div>
+
+<div class="controls">
+<select id="mode">
+<option value="ai">কঠিন AI</option>
+<option value="pvp">২ জন খেলোয়াড়</option>
+</select>
+<button id="undo" disabled>↶ Undo</button>
+<button id="reset">নতুন গেম</button>
+</div>
+
+<div class="info">
+গুটি নির্বাচন করে সবুজ ঘরে চাপ দিন।
+প্রতিপক্ষের গুটি লাফিয়ে কাটুন।
+একাধিক গুটি কাটার সুযোগ থাকলে চাল চালিয়ে যান।
+</div>
+
 <script>
-(()=>{'use strict';
-const SUPABASE_URL='https://pdypshgbihrqntvlkhui.supabase.co';
-const SUPABASE_KEY='sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),FEE=1000;
-const $=id=>document.getElementById(id);
-let nodes=[],edges=[],adj=[],board=[],selected=-1,legal=[],matchId=null,active=false,busy=false,turn='human',session=null;
-const key=(x,y)=>x+','+y;
-function add(x,y){let i=nodes.findIndex(p=>p.x===x&&p.y===y);if(i<0){i=nodes.length;nodes.push({x,y});}return i;}
-function link(a,b){if(a===undefined||b===undefined||a===b)return;let k=a<b?a+','+b:b+','+a;if(!edges.some(e=>e.k===k))edges.push({a,b,k});}
-function buildGraph(){
- nodes=[];edges=[];
- // Central 5x5 square
- const grid=[];for(let y=0;y<5;y++){grid[y]=[];for(let x=0;x<5;x++)grid[y][x]=add(x,y);}
- for(let y=0;y<5;y++)for(let x=0;x<5;x++){
-  if(x<4)link(grid[y][x],grid[y][x+1]);if(y<4)link(grid[y][x],grid[y+1][x]);
-  if(x<4&&y<4&&(x+y)%2===0)link(grid[y][x],grid[y+1][x+1]);
-  if(x>0&&y<4&&(x+y)%2===0)link(grid[y][x],grid[y+1][x-1]);
- }
- // Six-point triangular wings at both ends; each base joins the square.
- const top=[[2,-3],[1,-2],[3,-2],[0,-1],[2,-1],[4,-1]].map(p=>add(...p));
- const bottom=[[0,5],[2,5],[4,5],[1,6],[3,6],[2,7]].map(p=>add(...p));
- // Triangle perimeter and internal spokes
- [[0,1],[0,2],[1,3],[1,4],[2,4],[2,5],[3,4],[4,5]].forEach(([a,b])=>link(top[a],top[b]));
- [[0,1],[0,3],[1,2],[1,3],[1,4],[2,4],[2,5],[3,4],[4,5]].forEach(([a,b])=>link(bottom[a],bottom[b]));
- link(top[3],grid[0][0]);link(top[4],grid[0][2]);link(top[5],grid[0][4]);
- link(bottom[0],grid[4][0]);link(bottom[1],grid[4][2]);link(bottom[2],grid[4][4]);
- adj=nodes.map(()=>[]);for(const e of edges){adj[e.a].push(e.b);adj[e.b].push(e.a);}
+const svg=document.getElementById('board');
+const redEl=document.getElementById('red-count');
+const whiteEl=document.getElementById('white-count');
+const statusEl=document.getElementById('status-text');
+const undoBtn=document.getElementById('undo');
+const mode=document.getElementById('mode');
+
+const points=[];
+for(const p of [[0,0],[2,0],[4,0],[1,1],[2,1],[3,1]])
+points.push({x:p[0],y:p[1]});
+
+for(let y=2;y<=6;y++)
+for(let x=0;x<=4;x++)
+points.push({x,y});
+
+for(const p of [[1,7],[2,7],[3,7],[0,8],[2,8],[4,8]])
+points.push({x:p[0],y:p[1]});
+
+const getIdx=(x,y)=>points.findIndex(p=>p.x===x&&p.y===y);
+const edges=[];
+const edgeSet=new Set();
+
+function addEdge(x1,y1,x2,y2){
+let a=getIdx(x1,y1),b=getIdx(x2,y2);
+if(a<0||b<0)return;
+let k=a<b?a+','+b:b+','+a;
+if(!edgeSet.has(k)){edgeSet.add(k);edges.push([a,b]);}
 }
-function xy(i){return nodes[i]}
-function aligned(a,b,c){let A=xy(a),B=xy(b),C=xy(c);return (B.x-A.x)*(C.y-B.y)===(B.y-A.y)*(C.x-B.x);}
-function movesFor(b,side){let out=[];for(let i=0;i<nodes.length;i++)if(b[i]===side){
- for(const j of adj[i])if(b[j]===null)out.push({from:i,to:j,cap:-1});
- for(const mid of adj[i])if(b[mid]&&b[mid]!==side)for(const dest of adj[mid])if(b[dest]===null&&dest!==i&&aligned(i,mid,dest))out.push({from:i,to:dest,cap:mid});
- }return out;}
-function apply(b,m,s){let n=b.slice();n[m.to]=s;n[m.from]=null;if(m.cap>=0)n[m.cap]=null;return n;}
-function count(b,s){return b.filter(v=>v===s).length;}
-function evaluate(b){let h=count(b,'human'),c=count(b,'cpu'),hm=movesFor(b,'human').length,cm=movesFor(b,'cpu').length;let score=(c-h)*120+(cm-hm)*2;
- for(let i=0;i<nodes.length;i++)if(b[i]){let p=nodes[i],central=(p.x>=0&&p.x<=4&&p.y>=0&&p.y<=4)?1:0;score+=(b[i]==='cpu'?1:-1)*(central*2+adj[i].length*.7);}
- return score;}
-function minimax(b,depth,alpha,beta,max){let side=max?'cpu':'human',ms=movesFor(b,side);if(!count(b,'human'))return 9999+depth;if(!count(b,'cpu'))return -9999-depth;if(!ms.length)return max?-9000:9000;if(!depth)return evaluate(b);
- if(max){let best=-Infinity;for(const m of ms){best=Math.max(best,minimax(apply(b,m,'cpu'),depth-1,alpha,beta,false));alpha=Math.max(alpha,best);if(beta<=alpha)break;}return best;}
- let best=Infinity;for(const m of ms){best=Math.min(best,minimax(apply(b,m,'human'),depth-1,alpha,beta,true));beta=Math.min(beta,best);if(beta<=alpha)break;}return best;}
-function aiMove(){let ms=movesFor(board,'cpu');if(!ms.length){finish(false);return;}let best=-Infinity,chosen=[];for(const m of ms){let v=minimax(apply(board,m,'cpu'),2,-Infinity,Infinity,false);if(v>best){best=v;chosen=[m]}else if(v===best)chosen.push(m);}let m=chosen[Math.floor(Math.random()*chosen.length)];board=apply(board,m,'cpu');render();if(!movesFor(board,'human').length||!count(board,'human')){finish(false);return;}turn='human';$('status').textContent='আপনার চাল। AI চাল দিয়েছে।';}
-function setup(){board=Array(nodes.length).fill(null);for(let i=0;i<nodes.length;i++){let {x,y}=nodes[i];if(y<0||y===0||y===1)board[i]='cpu';if(y>4||(y===4&&false)||y===3)board[i]='human';}
- // bottom wing + bottom two rows (rows 3 and 4)
- for(let i=0;i<nodes.length;i++){let {x,y}=nodes[i];if(y>=5)board[i]='human';if(y===3||y===4)board[i]='human';}
+
+addEdge(0,0,2,0);addEdge(2,0,4,0);
+addEdge(1,1,2,1);addEdge(2,1,3,1);
+addEdge(0,0,1,1);addEdge(1,1,2,2);
+addEdge(4,0,3,1);addEdge(3,1,2,2);
+addEdge(2,0,2,1);addEdge(2,1,2,2);
+
+addEdge(0,8,2,8);addEdge(2,8,4,8);
+addEdge(1,7,2,7);addEdge(2,7,3,7);
+addEdge(0,8,1,7);addEdge(1,7,2,6);
+addEdge(4,8,3,7);addEdge(3,7,2,6);
+addEdge(2,8,2,7);addEdge(2,7,2,6);
+
+for(let y=2;y<=6;y++){
+for(let x=0;x<=4;x++){
+if(x<4)addEdge(x,y,x+1,y);
+if(y<6)addEdge(x,y,x,y+1);
+if((x+y)%2===0){
+if(x<4&&y<6)addEdge(x,y,x+1,y+1);
+if(x>0&&y<6)addEdge(x,y,x-1,y+1);
 }
-function render(){let s='';for(const e of edges){let a=xy(e.a),b=xy(e.b),X=x=>250+x*65,Y=y=>90+y*65;s+=`<line class="line" x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}"/>`;}
- for(let i=0;i<nodes.length;i++){let p=xy(i),x=250+p.x*65,y=90+p.y*65;s+=`<circle class="node" cx="${x}" cy="${y}" r="5"/>`;if(legal.some(m=>m.to===i))s+=`<circle class="possible" cx="${x}" cy="${y}" r="17" onclick="window.__gutiTap(${i})"/>`;if(board[i])s+=`<circle class="piece ${board[i]==='human'?'human':'cpu'} ${i===selected?'selected':''}" cx="${x}" cy="${y}" r="18" onclick="window.__gutiTap(${i})"/>`;else s+=`<circle cx="${x}" cy="${y}" r="18" fill="transparent" onclick="window.__gutiTap(${i})"/>`;}
- $('board').innerHTML=s;}
-window.__gutiTap=i=>{if(!active||busy||turn!=='human')return;if(selected>=0){let m=legal.find(x=>x.to===i);if(m){board=apply(board,m,'human');selected=-1;legal=[];render();if(!count(board,'cpu')||!movesFor(board,'cpu').length){finish(true);return;}turn='cpu';busy=true;$('status').textContent='কঠিন AI ভাবছে…';setTimeout(()=>{aiMove();busy=false;},150);return;}}
- if(board[i]==='human'){selected=i;legal=movesFor(board,'human').filter(m=>m.from===i);render();}};
-async function getSession(){let {data,error}=await sb.auth.getSession();if(error)throw error;session=data.session;if(!session)throw Error('আগে MP book-এ লগইন করুন।');}
-async function refreshBalance(){try{await getSession();let {data,error}=await sb.from('coin_wallets').select('balance').eq('user_id',session.user.id).single();if(error)throw error;$('balance').textContent=Number(data.balance).toLocaleString('bn-BD');}catch(e){$('balance').textContent='—';$('status').textContent=e.message;}}
-async function start(){if(busy||active)return;busy=true;$('startBtn').disabled=true;try{await getSession();let {data,error}=await sb.rpc('shologuti_start');if(error)throw error;matchId=typeof data==='string'?data:(data?.match_id||data?.id);if(!matchId)throw Error('ম্যাচ আইডি পাওয়া যায়নি');setup();selected=-1;legal=[];turn='human';active=true;render();$('status').textContent='খেলা শুরু! আপনার চাল দিন।';await refreshBalance();}catch(e){$('status').textContent='শুরু হয়নি: '+e.message;}finally{busy=false;$('startBtn').disabled=false;}}
-async function finish(won){if(!active||!matchId)return;active=false;busy=true;$('status').textContent=won?'আপনি জিতেছেন! পুরস্কার যোগ হচ্ছে…':'AI জিতেছে।';try{let {error}=await sb.rpc('shologuti_finish',{p_match_id:matchId,p_won:won});if(error)throw error;$('status').textContent=won?'🎉 অভিনন্দন! ২,০০০ কয়েন যোগ হয়েছে।':'ম্যাচ শেষ। প্রবেশ ফি কাটা হয়েছে।';}catch(e){$('status').textContent='ফল জমা হয়নি: '+e.message;}finally{matchId=null;busy=false;$('newBtn').disabled=false;await refreshBalance();}}
-$('startBtn').onclick=start;$('newBtn').onclick=()=>{if(!active)start();};$('refreshBtn').onclick=refreshBalance;$('backBtn').onclick=()=>location.href='./games.html';
-buildGraph();setup();render();refreshBalance();
-})();
-</script></body></html>
+}
+}
+
+const adj=Array.from({length:points.length},()=>[]);
+edges.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a)});
+
+const pos=p=>({x:50+p.x*80,y:50+p.y*65});
+
+let board=[],turn='red',selected=null;
+let mustContinue=false,history=[],gameOver=false;
+let aiBusy=false;
+
+function count(c){
+return board.filter(x=>x===c).length;
+}
+
+function getMoves(i){
+let piece=board[i],steps=[],jumps=[];
+if(!piece)return {steps,jumps};
+let p=points[i];
+
+for(let n of adj[i]){
+if(board[n]===null)steps.push({to:n});
+else if(board[n]!==piece){
+let q=points[n];
+let dx=q.x-p.x,dy=q.y-p.y;
+let land=getIdx(q.x+dx,q.y+dy);
+if(land!==-1&&board[land]===null&&adj[n].includes(land))
+jumps.push({to:land,capture:n});
+}
+}
+return {steps,jumps};
+}
+
+function allMoves(color){
+let result=[];
+for(let i=0;i<board.length;i++){
+if(board[i]!==color)continue;
+let m=getMoves(i);
+m.jumps.forEach(x=>result.push({from:i,move:x}));
+m.steps.forEach(x=>result.push({from:i,move:x}));
+}
+return result;
+}
+
+function capturesExist(color){
+return allMoves(color).some(x=>x.move.capture!==undefined);
+}
+
+function legalMoves(i){
+let m=getMoves(i);
+return capturesExist(turn)?m.jumps:[...m.steps,...m.jumps];
+}
+
+function save(){
+history.push({
+board:[...board],turn,selected,mustContinue,gameOver
+});
+undoBtn.disabled=false;
+}
+
+function undo(){
+if(!history.length||aiBusy)return;
+let s=history.pop();
+board=s.board;turn=s.turn;selected=s.selected;
+mustContinue=s.mustContinue;gameOver=s.gameOver;
+render();
+}
+
+function checkWin(){
+if(count('red')===0||allMoves('red').length===0){
+gameOver=true;statusEl.textContent='⚪ সাদা জিতেছে!';
+}
+else if(count('white')===0||allMoves('white').length===0){
+gameOver=true;statusEl.textContent='🔴 লাল জিতেছে!';
+}
+}
+
+function switchTurn(){
+turn=turn==='red'?'white':'red';
+selected=null;mustContinue=false;
+checkWin();render();
+
+if(!gameOver&&mode.value==='ai'&&turn==='white')
+setTimeout(aiMove,400);
+}
+
+function executeMove(from,m){
+save();
+let piece=board[from];
+board[from]=null;
+board[m.to]=piece;
+
+if(m.capture!==undefined){
+board[m.capture]=null;
+let next=getMoves(m.to).jumps;
+if(next.length){
+selected=m.to;mustContinue=true;
+render();
+if(mode.value==='ai'&&turn==='white')
+setTimeout(aiMove,400);
+return;
+}
+}
+switchTurn();
+}
+
+function handleClick(i){
+if(gameOver||aiBusy)return;
+if(mode.value==='ai'&&turn==='white')return;
+
+if(board[i]===turn){
+if(mustContinue&&i!==selected)return;
+if(capturesExist(turn)&&getMoves(i).jumps.length===0&&!mustContinue){
+statusEl.textContent='আগে গুটি কাটতে হবে!';
+return;
+}
+selected=i;render();return;
+}
+
+if(selected!==null&&board[i]===null){
+let m=legalMoves(selected).find(x=>x.to===i);
+if(m)executeMove(selected,m);
+}
+}
+
+// AI search
+function cloneBoard(b){return b.slice();}
+
+function applyAI(b,from,m){
+let n=cloneBoard(b);
+n[m.to]=n[from];n[from]=null;
+if(m.capture!==undefined)n[m.capture]=null;
+return n;
+}
+
+function evaluate(b){
+let score=(b.filter(x=>x==='white').length-
+b.filter(x=>x==='red').length)*100;
+
+for(let i=0;i<b.length;i++){
+if(!b[i])continue;
+let mobility=adj[i].filter(n=>b[n]===null).length;
+score+=(b[i]==='white'?1:-1)*mobility*2;
+}
+return score;
+}
+
+function search(b,depth,maximizing,alpha,beta){
+let color=maximizing?'white':'red';
+let moves=[];
+
+for(let i=0;i<b.length;i++){
+if(b[i]!==color)continue;
+let p=points[i];
+for(let n of adj[i]){
+if(b[n]===null)moves.push({from:i,move:{to:n}});
+else if(b[n]!==color){
+let q=points[n],dx=q.x-p.x,dy=q.y-p.y;
+let land=getIdx(q.x+dx,q.y+dy);
+if(land!==-1&&b[land]===null&&adj[n].includes(land))
+moves.push({from:i,move:{to:land,capture:n}});
+}
+}
+}
+
+let caps=moves.filter(x=>x.move.capture!==undefined);
+if(caps.length)moves=caps;
+
+if(depth===0||!moves.length)return evaluate(b)*(maximizing?1:1);
+
+let best=maximizing?-Infinity:Infinity;
+
+for(let x of moves){
+let n=applyAI(b,x.from,x.move);
+let v=search(n,depth-1,!maximizing,alpha,beta);
+if(maximizing){best=Math.max(best,v);alpha=Math.max(alpha,best);}
+else{best=Math.min(best,v);beta=Math.min(beta,best);}
+if(beta<=alpha)break;
+}
+return best;
+}
+
+function aiMove(){
+if(gameOver||turn!=='white'||aiBusy)return;
+aiBusy=true;
+
+if(mustContinue&&selected!==null){
+let jumps=getMoves(selected).jumps;
+if(jumps.length){
+let m=jumps[Math.floor(Math.random()*jumps.length)];
+aiBusy=false;executeMove(selected,m);return;
+}
+switchTurn();aiBusy=false;return;
+}
+
+let moves=allMoves('white');
+let caps=moves.filter(x=>x.move.capture!==undefined);
+if(caps.length)moves=caps;
+
+if(!moves.length){
+gameOver=true;aiBusy=false;render();return;
+}
+
+let best=-Infinity,choices=[];
+for(let x of moves){
+let n=applyAI(board,x.from,x.move);
+let value=search(n,2,false,-Infinity,Infinity);
+if(value>best){best=value;choices=[x];}
+else if(value===best)choices.push(x);
+}
+
+let choice=choices[Math.floor(Math.random()*choices.length)];
+aiBusy=false;
+executeMove(choice.from,choice.move);
+}
+
+function render(){
+svg.innerHTML='';
+
+edges.forEach(([a,b])=>{
+let p=pos(points[a]),q=pos(points[b]);
+let l=document.createElementNS('http://www.w3.org/2000/svg','line');
+l.setAttribute('x1',p.x);l.setAttribute('y1',p.y);
+l.setAttribute('x2',q.x);l.setAttribute('y2',q.y);
+l.setAttribute('class','line');svg.appendChild(l);
+});
+
+points.forEach((p,i)=>{
+let q=pos(p);
+let dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+dot.setAttribute('cx',q.x);dot.setAttribute('cy',q.y);
+dot.setAttribute('r',5);dot.setAttribute('class','node');
+dot.addEventListener('click',()=>handleClick(i));
+svg.appendChild(dot);
+});
+
+if(selected!==null){
+legalMoves(selected).forEach(m=>{
+let p=pos(points[m.to]);
+let h=document.createElementNS('http://www.w3.org/2000/svg','circle');
+h.setAttribute('cx',p.x);h.setAttribute('cy',p.y);
+h.setAttribute('r',12);h.setAttribute('class','hint');
+h.addEventListener('click',()=>handleClick(m.to));
+svg.appendChild(h);
+});
+}
+
+board.forEach((piece,i)=>{
+if(!piece)return;
+let p=pos(points[i]);
+let c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);
+c.setAttribute('r',16);
+c.setAttribute('fill',piece==='red'?'#c92a2a':'#f8f9fa');
+c.setAttribute('stroke',piece==='red'?'#660000':'#888');
+c.setAttribute('stroke-width',2.5);
+c.setAttribute('class','piece'+(selected===i?' selected':''));
+c.addEventListener('click',()=>handleClick(i));
+svg.appendChild(c);
+});
+
+redEl.textContent=count('red');
+whiteEl.textContent=count('white');
+if(!gameOver){
+statusEl.textContent=(turn==='red'?'লালের চাল':'সাদার চাল')+
+(mustContinue?' (আরও কাটুন)':'');
+}
+undoBtn.disabled=!history.length;
+}
+
+function initGame(){
+board=Array(points.length).fill(null);
+for(let i=0;i<=15;i++)board[i]='white';
+for(let i=21;i<=36;i++)board[i]='red';
+turn='red';selected=null;mustContinue=false;
+history=[];gameOver=false;aiBusy=false;
+render();
+}
+
+document.getElementById('reset').addEventListener('click',initGame);
+undoBtn.addEventListener('click',undo);
+mode.addEventListener('change',initGame);
+
+initGame();
+</script>
+</body>
+</html>
