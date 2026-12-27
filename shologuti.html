@@ -25,6 +25,7 @@ button:disabled{background:#777;color:#ccc;cursor:not-allowed}
 .coin-box{width:min(100%,450px);background:#3d281a;border:1px solid #bd8b28;border-radius:12px;padding:13px;margin:10px 0;text-align:center;line-height:2}
 .coin-box strong{color:#ffd700}
 #coin-message{color:#00ffcc;overflow-wrap:anywhere}
+.ai-label{color:#ffcf40;font-weight:bold}
 </style>
 </head>
 <body>
@@ -32,600 +33,795 @@ button:disabled{background:#777;color:#ccc;cursor:not-allowed}
 <h1>১৬ গুটি (Sholo Guti)</h1>
 
 <div class="coin-box">
-  🪙 ওয়ালেট: <strong id="coin-balance">লোড হচ্ছে...</strong><br>
-  🎟️ এন্ট্রি ফি: <strong>১০০০ কয়েন</strong>
-  &nbsp; 🏆 জয়ের পুরস্কার: <strong>২০০০ কয়েন</strong>
-  <div id="coin-message">লগইন করে গেম শুরু করুন।</div>
+🪙 ওয়ালেট: <strong id="coin-balance">লোড হচ্ছে...</strong><br>
+🎟️ এন্ট্রি ফি: <strong>১০০০ কয়েন</strong>
+&nbsp; 🏆 জয়ের পুরস্কার: <strong>২০০০ কয়েন</strong>
+<div class="ai-label">🔥 EXPERT AI ACTIVE</div>
+<div id="coin-message">লগইন করে গেম শুরু করুন।</div>
 </div>
 
 <div class="status-bar">
-  <div>🔴 <span id="red-count">16</span></div>
-  <div class="turn-indicator" id="status-text">লালের চাল</div>
-  <div>⚪ <span id="white-count">16</span></div>
+<div>🔴 <span id="red-count">16</span></div>
+<div class="turn-indicator" id="status-text">লালের চাল</div>
+<div>⚪ <span id="white-count">16</span></div>
 </div>
 
 <div class="board-container">
-  <svg id="board" viewBox="0 0 420 620"></svg>
+<svg id="board" viewBox="0 0 420 620"></svg>
 </div>
 
 <div class="controls">
-  <select id="mode">
-    <option value="ai">কঠিন AI</option>
-    <option value="pvp">২ জন খেলোয়াড়</option>
-  </select>
-  <button id="start-match">🎮 গেম শুরু — ১০০০ কয়েন</button>
-  <button id="undo" disabled>↶ Undo</button>
-  <button id="reset">নতুন গেম</button>
+<select id="mode">
+<option value="ai">🔥 Expert AI</option>
+<option value="pvp">২ জন খেলোয়াড়</option>
+</select>
+<button id="start-match">🎮 গেম শুরু — ১০০০ কয়েন</button>
+<button id="undo" disabled>↶ Undo</button>
+<button id="reset">নতুন গেম</button>
 </div>
 
 <div class="info">
-  গুটি নির্বাচন করে সবুজ ঘরে চাপ দিন।
-  প্রতিপক্ষের গুটি লাফিয়ে কাটুন।
-  একাধিক গুটি কাটার সুযোগ থাকলে চাল চালিয়ে যান।
-  <br>গেমের ডিজাইন ও বোর্ড অপরিবর্তিত রাখা হয়েছে।
+গুটি নির্বাচন করে সবুজ ঘরে চাপ দিন।
+প্রতিপক্ষের গুটি লাফিয়ে কাটুন।
+AI সর্বদা Expert Mode-এ খেলবে।
+<br>জয়ের পুরস্কার ২০০০ কয়েন।
 </div>
 
 <script type="module">
-import { createClient } from
+import {createClient} from
 "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const sb=createClient(
-  "https://pdypshgbihrqntvlkhui.supabase.co",
-  "sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO"
+"https://pdypshgbihrqntvlkhui.supabase.co",
+"sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO"
 );
 
-const coinBalanceEl=document.getElementById("coin-balance");
-const coinMessageEl=document.getElementById("coin-message");
-const startMatchBtn=document.getElementById("start-match");
+const $=id=>document.getElementById(id);
+
+const coinBalanceEl=$("coin-balance");
+const coinMessageEl=$("coin-message");
+const startMatchBtn=$("start-match");
+const svg=$("board");
+const redEl=$("red-count");
+const whiteEl=$("white-count");
+const statusEl=$("status-text");
+const undoBtn=$("undo");
+const mode=$("mode");
 
 let currentMatchId=null;
 let gameStarted=false;
 let currentUser=null;
+let finishingMatch=false;
+let matchFinished=false;
+
+let board=[],turn="red",selected=null;
+let mustContinue=false,history=[];
+let gameOver=false,aiBusy=false;
 
 async function refreshCoinBalance(){
-  const {data:{user},error:authError}=await sb.auth.getUser();
+ const {data:{user},error:authError}=await sb.auth.getUser();
 
-  if(authError||!user){
-    currentUser=null;
-    coinBalanceEl.textContent="লগইন নেই";
-    return;
-  }
+ if(authError||!user){
+  currentUser=null;
+  coinBalanceEl.textContent="লগইন নেই";
+  return;
+ }
 
-  currentUser=user;
+ currentUser=user;
 
-  const {data,error}=await sb
-    .from("coin_wallets")
-    .select("balance")
-    .eq("user_id",user.id)
-    .maybeSingle();
+ const {data,error}=await sb
+ .from("coin_wallets")
+ .select("balance")
+ .eq("user_id",user.id)
+ .maybeSingle();
 
-  if(error){
-    coinBalanceEl.textContent="লোড হয়নি";
-    return;
-  }
+ if(error){
+  coinBalanceEl.textContent="লোড হয়নি";
+  console.error(error);
+  return;
+ }
 
-  coinBalanceEl.textContent=
-    Number(data?.balance||0).toLocaleString("en-US")+" কয়েন";
+ coinBalanceEl.textContent=
+ Number(data?.balance||0).toLocaleString("en-US")+" কয়েন";
 }
 
-const svg=document.getElementById("board");
-const redEl=document.getElementById("red-count");
-const whiteEl=document.getElementById("white-count");
-const statusEl=document.getElementById("status-text");
-const undoBtn=document.getElementById("undo");
-const mode=document.getElementById("mode");
+// BOARD
 
 const points=[];
 
 for(const p of [[0,0],[2,0],[4,0],[1,1],[2,1],[3,1]])
-  points.push({x:p[0],y:p[1]});
+ points.push({x:p[0],y:p[1]});
 
 for(let y=2;y<=6;y++)
-  for(let x=0;x<=4;x++)
-    points.push({x,y});
+ for(let x=0;x<=4;x++)
+  points.push({x,y});
 
 for(const p of [[1,7],[2,7],[3,7],[0,8],[2,8],[4,8]])
-  points.push({x:p[0],y:p[1]});
+ points.push({x:p[0],y:p[1]});
 
-const getIdx=(x,y)=>points.findIndex(p=>p.x===x&&p.y===y);
+const getIdx=(x,y)=>points.findIndex(
+ p=>p.x===x&&p.y===y
+);
+
 const edges=[];
 const edgeSet=new Set();
 
 function addEdge(x1,y1,x2,y2){
-  let a=getIdx(x1,y1),b=getIdx(x2,y2);
-  if(a<0||b<0)return;
-  let k=a<b?a+","+b:b+","+a;
-  if(!edgeSet.has(k)){
-    edgeSet.add(k);
-    edges.push([a,b]);
-  }
+ let a=getIdx(x1,y1),b=getIdx(x2,y2);
+ if(a<0||b<0)return;
+
+ let k=a<b?a+","+b:b+","+a;
+
+ if(!edgeSet.has(k)){
+  edgeSet.add(k);
+  edges.push([a,b]);
+ }
 }
 
-addEdge(0,0,2,0);addEdge(2,0,4,0);
-addEdge(1,1,2,1);addEdge(2,1,3,1);
-addEdge(0,0,1,1);addEdge(1,1,2,2);
-addEdge(4,0,3,1);addEdge(3,1,2,2);
-addEdge(2,0,2,1);addEdge(2,1,2,2);
+addEdge(0,0,2,0);
+addEdge(2,0,4,0);
+addEdge(1,1,2,1);
+addEdge(2,1,3,1);
+addEdge(0,0,1,1);
+addEdge(1,1,2,2);
+addEdge(4,0,3,1);
+addEdge(3,1,2,2);
+addEdge(2,0,2,1);
+addEdge(2,1,2,2);
 
-addEdge(0,8,2,8);addEdge(2,8,4,8);
-addEdge(1,7,2,7);addEdge(2,7,3,7);
-addEdge(0,8,1,7);addEdge(1,7,2,6);
-addEdge(4,8,3,7);addEdge(3,7,2,6);
-addEdge(2,8,2,7);addEdge(2,7,2,6);
+addEdge(0,8,2,8);
+addEdge(2,8,4,8);
+addEdge(1,7,2,7);
+addEdge(2,7,3,7);
+addEdge(0,8,1,7);
+addEdge(1,7,2,6);
+addEdge(4,8,3,7);
+addEdge(3,7,2,6);
+addEdge(2,8,2,7);
+addEdge(2,7,2,6);
 
 for(let y=2;y<=6;y++){
-  for(let x=0;x<=4;x++){
-    if(x<4)addEdge(x,y,x+1,y);
-    if(y<6)addEdge(x,y,x,y+1);
-    if((x+y)%2===0){
-      if(x<4&&y<6)addEdge(x,y,x+1,y+1);
-      if(x>0&&y<6)addEdge(x,y,x-1,y+1);
-    }
+ for(let x=0;x<=4;x++){
+  if(x<4)addEdge(x,y,x+1,y);
+  if(y<6)addEdge(x,y,x,y+1);
+
+  if((x+y)%2===0){
+   if(x<4&&y<6)addEdge(x,y,x+1,y+1);
+   if(x>0&&y<6)addEdge(x,y,x-1,y+1);
   }
+ }
 }
 
-const adj=Array.from({length:points.length},()=>[]);
+const adj=Array.from(
+ {length:points.length},()=>[]
+);
+
 edges.forEach(([a,b])=>{
-  adj[a].push(b);
-  adj[b].push(a);
+ adj[a].push(b);
+ adj[b].push(a);
 });
 
-const pos=p=>({x:50+p.x*80,y:50+p.y*65});
+const pos=p=>({
+ x:50+p.x*80,
+ y:50+p.y*65
+});
 
-let board=[],turn="red",selected=null;
-let mustContinue=false,history=[],gameOver=false;
-let aiBusy=false;
+// GAME RULES
 
 function count(c){
-  return board.filter(x=>x===c).length;
+ return board.filter(x=>x===c).length;
 }
 
 function getMoves(i){
-  let piece=board[i],steps=[],jumps=[];
-  if(!piece)return {steps,jumps};
+ let piece=board[i];
+ let steps=[],jumps=[];
+
+ if(!piece)return {steps,jumps};
+
+ let p=points[i];
+
+ for(let n of adj[i]){
+  if(board[n]===null){
+   steps.push({to:n});
+  }else if(board[n]!==piece){
+   let q=points[n];
+   let dx=q.x-p.x,dy=q.y-p.y;
+   let land=getIdx(q.x+dx,q.y+dy);
+
+   if(land!==-1&&board[land]===null&&adj[n].includes(land)){
+    jumps.push({to:land,capture:n});
+   }
+  }
+ }
+
+ return {steps,jumps};
+}
+
+function allMoves(color){
+ let result=[];
+
+ for(let i=0;i<board.length;i++){
+  if(board[i]!==color)continue;
+
+  let m=getMoves(i);
+
+  m.jumps.forEach(x=>result.push({from:i,move:x}));
+  m.steps.forEach(x=>result.push({from:i,move:x}));
+ }
+
+ return result;
+}
+
+function capturesExist(color){
+ return allMoves(color).some(
+ x=>x.move.capture!==undefined
+ );
+}
+
+function legalMoves(i){
+ let m=getMoves(i);
+ return capturesExist(turn)?m.jumps:[...m.steps,...m.jumps];
+}
+
+function save(){
+ history.push({
+  board:[...board],
+  turn,
+  selected,
+  mustContinue,
+  gameOver
+ });
+ undoBtn.disabled=false;
+}
+
+function undo(){
+ if(!history.length||aiBusy||!gameStarted)return;
+
+ let s=history.pop();
+
+ board=s.board;
+ turn=s.turn;
+ selected=s.selected;
+ mustContinue=s.mustContinue;
+ gameOver=s.gameOver;
+
+ render();
+}
+
+// SECURE MATCH RESULT REQUEST
+
+async function finishPaidMatch(result){
+ if(!currentMatchId||matchFinished||finishingMatch)return;
+
+ finishingMatch=true;
+ startMatchBtn.disabled=true;
+
+ coinMessageEl.textContent="🏆 ম্যাচের ফল সার্ভারে পাঠানো হচ্ছে...";
+
+ try{
+  const {data,error}=await sb.rpc(
+   "finish_shologuti_match",
+   {
+    p_match_id:currentMatchId,
+    p_result:result
+   }
+  );
+
+  if(error)throw error;
+
+  matchFinished=true;
+
+  if(result==="won"){
+   coinMessageEl.textContent=
+    "🎊 অভিনন্দন! ২০০০ কয়েনের পুরস্কার সার্ভার গ্রহণ করেছে।";
+  }else{
+   coinMessageEl.textContent=
+    "ম্যাচ শেষ। এই ম্যাচে জয় হয়নি।";
+  }
+
+  await refreshCoinBalance();
+
+ }catch(error){
+  console.error("Match result error:",error);
+
+  coinMessageEl.textContent=
+   "ফল জমা হয়নি: "+(error.message||"সার্ভার সমস্যা")+
+   "। ম্যাচ আইডি: "+currentMatchId;
+
+ }finally{
+  finishingMatch=false;
+  startMatchBtn.disabled=false;
+ }
+}
+
+// WIN CHECK
+
+function checkWin(){
+ if(count("red")===0||allMoves("red").length===0){
+  gameOver=true;
+  statusEl.textContent="⚪ AI জিতেছে!";
+  gameStarted=false;
+
+  finishPaidMatch("lost");
+
+ }else if(count("white")===0||allMoves("white").length===0){
+  gameOver=true;
+  statusEl.textContent="🔴 তুমি জিতেছ!";
+  gameStarted=false;
+
+  finishPaidMatch("won");
+ }
+
+ if(gameOver){
+  selected=null;
+  undoBtn.disabled=true;
+ }
+}
+
+function switchTurn(){
+ turn=turn==="red"?"white":"red";
+ selected=null;
+ mustContinue=false;
+
+ checkWin();
+ render();
+
+ if(!gameOver&&mode.value==="ai"&&turn==="white"){
+  setTimeout(aiMove,450);
+ }
+}
+
+function executeMove(from,m){
+ if(!gameStarted||gameOver)return;
+
+ save();
+
+ let piece=board[from];
+ board[from]=null;
+ board[m.to]=piece;
+
+ if(m.capture!==undefined){
+  board[m.capture]=null;
+
+  let next=getMoves(m.to).jumps;
+
+  if(next.length){
+   selected=m.to;
+   mustContinue=true;
+   render();
+
+   if(mode.value==="ai"&&turn==="white"){
+    setTimeout(aiMove,400);
+   }
+   return;
+  }
+ }
+
+ switchTurn();
+}
+
+function handleClick(i){
+ if(!gameStarted){
+  coinMessageEl.textContent="আগে কয়েন দিয়ে গেম শুরু করুন।";
+  return;
+ }
+
+ if(gameOver||aiBusy||finishingMatch)return;
+ if(mode.value==="ai"&&turn==="white")return;
+
+ if(board[i]===turn){
+  if(mustContinue&&i!==selected)return;
+
+  if(capturesExist(turn)&&
+     getMoves(i).jumps.length===0&&!mustContinue){
+   statusEl.textContent="আগে গুটি কাটতে হবে!";
+   return;
+  }
+
+  selected=i;
+  render();
+  return;
+ }
+
+ if(selected!==null&&board[i]===null){
+  let m=legalMoves(selected).find(x=>x.to===i);
+  if(m)executeMove(selected,m);
+ }
+}
+
+// EXPERT AI ENGINE
+
+function cloneBoard(b){
+ return b.slice();
+}
+
+function applyAI(b,from,m){
+ let n=cloneBoard(b);
+
+ n[m.to]=n[from];
+ n[from]=null;
+
+ if(m.capture!==undefined)n[m.capture]=null;
+
+ return n;
+}
+
+function getAIMoves(b,color){
+ let moves=[];
+
+ for(let i=0;i<b.length;i++){
+  if(b[i]!==color)continue;
 
   let p=points[i];
 
   for(let n of adj[i]){
-    if(board[n]===null){
-      steps.push({to:n});
-    }else if(board[n]!==piece){
-      let q=points[n];
-      let dx=q.x-p.x,dy=q.y-p.y;
-      let land=getIdx(q.x+dx,q.y+dy);
+   if(b[n]===null){
+    moves.push({from:i,move:{to:n}});
+   }else if(b[n]!==color){
+    let q=points[n];
+    let dx=q.x-p.x,dy=q.y-p.y;
+    let land=getIdx(q.x+dx,q.y+dy);
 
-      if(land!==-1&&board[land]===null&&adj[n].includes(land)){
-        jumps.push({to:land,capture:n});
-      }
+    if(land!==-1&&b[land]===null&&adj[n].includes(land)){
+     moves.push({
+      from:i,
+      move:{to:land,capture:n}
+     });
     }
+   }
   }
+ }
 
-  return {steps,jumps};
-}
+ let caps=moves.filter(
+ x=>x.move.capture!==undefined
+ );
 
-function allMoves(color){
-  let result=[];
-
-  for(let i=0;i<board.length;i++){
-    if(board[i]!==color)continue;
-    let m=getMoves(i);
-    m.jumps.forEach(x=>result.push({from:i,move:x}));
-    m.steps.forEach(x=>result.push({from:i,move:x}));
-  }
-
-  return result;
-}
-
-function capturesExist(color){
-  return allMoves(color).some(x=>x.move.capture!==undefined);
-}
-
-function legalMoves(i){
-  let m=getMoves(i);
-  return capturesExist(turn)?m.jumps:[...m.steps,...m.jumps];
-}
-
-function save(){
-  history.push({
-    board:[...board],
-    turn,
-    selected,
-    mustContinue,
-    gameOver
-  });
-  undoBtn.disabled=false;
-}
-
-function undo(){
-  if(!history.length||aiBusy||!gameStarted)return;
-
-  let s=history.pop();
-  board=s.board;
-  turn=s.turn;
-  selected=s.selected;
-  mustContinue=s.mustContinue;
-  gameOver=s.gameOver;
-  render();
-}
-
-function checkWin(){
-  if(count("red")===0||allMoves("red").length===0){
-    gameOver=true;
-    statusEl.textContent="⚪ সাদা জিতেছে!";
-    coinMessageEl.textContent=
-      "ম্যাচ শেষ। জয়ের ফল সার্ভারে যাচাই করা বাকি।";
-  }else if(count("white")===0||allMoves("white").length===0){
-    gameOver=true;
-    statusEl.textContent="🔴 লাল জিতেছে!";
-    coinMessageEl.textContent=
-      "ম্যাচ শেষ। জয়ের ফল সার্ভারে যাচাই করা বাকি।";
-  }
-
-  if(gameOver){
-    gameStarted=false;
-    startMatchBtn.disabled=false;
-    undoBtn.disabled=true;
-  }
-}
-
-function switchTurn(){
-  turn=turn==="red"?"white":"red";
-  selected=null;
-  mustContinue=false;
-  checkWin();
-  render();
-
-  if(!gameOver&&mode.value==="ai"&&turn==="white"){
-    setTimeout(aiMove,400);
-  }
-}
-
-function executeMove(from,m){
-  if(!gameStarted)return;
-
-  save();
-
-  let piece=board[from];
-  board[from]=null;
-  board[m.to]=piece;
-
-  if(m.capture!==undefined){
-    board[m.capture]=null;
-    let next=getMoves(m.to).jumps;
-
-    if(next.length){
-      selected=m.to;
-      mustContinue=true;
-      render();
-
-      if(mode.value==="ai"&&turn==="white"){
-        setTimeout(aiMove,400);
-      }
-      return;
-    }
-  }
-
-  switchTurn();
-}
-
-function handleClick(i){
-  if(!gameStarted){
-    coinMessageEl.textContent="আগে কয়েন দিয়ে গেম শুরু করুন।";
-    return;
-  }
-
-  if(gameOver||aiBusy)return;
-  if(mode.value==="ai"&&turn==="white")return;
-
-  if(board[i]===turn){
-    if(mustContinue&&i!==selected)return;
-
-    if(capturesExist(turn)&&getMoves(i).jumps.length===0&&!mustContinue){
-      statusEl.textContent="আগে গুটি কাটতে হবে!";
-      return;
-    }
-
-    selected=i;
-    render();
-    return;
-  }
-
-  if(selected!==null&&board[i]===null){
-    let m=legalMoves(selected).find(x=>x.to===i);
-    if(m)executeMove(selected,m);
-  }
-}
-
-// AI search
-
-function cloneBoard(b){
-  return b.slice();
-}
-
-function applyAI(b,from,m){
-  let n=cloneBoard(b);
-  n[m.to]=n[from];
-  n[from]=null;
-  if(m.capture!==undefined)n[m.capture]=null;
-  return n;
+ return caps.length?caps:moves;
 }
 
 function evaluate(b){
-  let score=
-    (b.filter(x=>x==="white").length-
-     b.filter(x=>x==="red").length)*100;
+ let score=0;
 
-  for(let i=0;i<b.length;i++){
-    if(!b[i])continue;
-    let mobility=adj[i].filter(n=>b[n]===null).length;
-    score+=(b[i]==="white"?1:-1)*mobility*2;
+ let wc=0,rc=0;
+
+ for(let i=0;i<b.length;i++){
+  if(!b[i])continue;
+
+  const color=b[i]==="white"?1:-1;
+
+  if(color===1)wc++;
+  else rc++;
+
+  const mobility=adj[i].filter(
+   n=>b[n]===null
+  ).length;
+
+  score+=color*100;
+  score+=color*mobility*5;
+
+  if(mobility===0)score-=color*35;
+
+  const p=points[i];
+
+  if(p.x===2)score+=color*8;
+
+  if(p.y>=2&&p.y<=6){
+   score+=color*3;
   }
+ }
 
-  return score;
+ const wm=getAIMoves(b,"white").length;
+ const rm=getAIMoves(b,"red").length;
+
+ score+=(wm-rm)*5;
+
+ if(wc===0)return -100000;
+ if(rc===0)return 100000;
+ if(wm===0)return -90000;
+ if(rm===0)return 90000;
+
+ return score;
 }
 
 function search(b,depth,maximizing,alpha,beta){
-  let color=maximizing?"white":"red";
-  let moves=[];
+ const color=maximizing?"white":"red";
+ const moves=getAIMoves(b,color);
 
-  for(let i=0;i<b.length;i++){
-    if(b[i]!==color)continue;
+ const wc=b.filter(x=>x==="white").length;
+ const rc=b.filter(x=>x==="red").length;
 
-    let p=points[i];
+ if(rc===0)return 100000+depth;
+ if(wc===0)return -100000-depth;
 
-    for(let n of adj[i]){
-      if(b[n]===null){
-        moves.push({from:i,move:{to:n}});
-      }else if(b[n]!==color){
-        let q=points[n],dx=q.x-p.x,dy=q.y-p.y;
-        let land=getIdx(q.x+dx,q.y+dy);
+ if(!moves.length){
+  return maximizing?-90000-depth:90000+depth;
+ }
 
-        if(land!==-1&&b[land]===null&&adj[n].includes(land)){
-          moves.push({from:i,move:{to:land,capture:n}});
-        }
-      }
-    }
+ if(depth===0)return evaluate(b);
+
+ let best=maximizing?-Infinity:Infinity;
+
+ for(const x of moves){
+  const n=applyAI(b,x.from,x.move);
+
+  const value=search(
+   n,depth-1,!maximizing,alpha,beta
+  );
+
+  if(maximizing){
+   best=Math.max(best,value);
+   alpha=Math.max(alpha,best);
+  }else{
+   best=Math.min(best,value);
+   beta=Math.min(beta,best);
   }
 
-  let caps=moves.filter(x=>x.move.capture!==undefined);
-  if(caps.length)moves=caps;
+  if(beta<=alpha)break;
+ }
 
-  if(depth===0||!moves.length){
-    return evaluate(b);
-  }
-
-  let best=maximizing?-Infinity:Infinity;
-
-  for(let x of moves){
-    let n=applyAI(b,x.from,x.move);
-    let v=search(n,depth-1,!maximizing,alpha,beta);
-
-    if(maximizing){
-      best=Math.max(best,v);
-      alpha=Math.max(alpha,best);
-    }else{
-      best=Math.min(best,v);
-      beta=Math.min(beta,best);
-    }
-
-    if(beta<=alpha)break;
-  }
-
-  return best;
+ return best;
 }
 
 function aiMove(){
-  if(!gameStarted||gameOver||turn!=="white"||aiBusy)return;
+ if(!gameStarted||gameOver||turn!=="white"||aiBusy)return;
 
-  aiBusy=true;
+ aiBusy=true;
 
+ try{
   if(mustContinue&&selected!==null){
-    let jumps=getMoves(selected).jumps;
+   const jumps=getMoves(selected).jumps;
 
-    if(jumps.length){
-      let m=jumps[Math.floor(Math.random()*jumps.length)];
-      aiBusy=false;
-      executeMove(selected,m);
-      return;
-    }
+   if(jumps.length){
+    const ranked=jumps.map(m=>({
+     move:m,
+     score:evaluate(applyAI(board,selected,m))
+    }));
 
-    switchTurn();
+    ranked.sort((a,b)=>b.score-a.score);
+
+    const choice=ranked[0];
+
     aiBusy=false;
+    executeMove(selected,choice.move);
     return;
+   }
   }
 
-  let moves=allMoves("white");
-  let caps=moves.filter(x=>x.move.capture!==undefined);
-  if(caps.length)moves=caps;
+  const moves=getAIMoves(board,"white");
 
   if(!moves.length){
-    gameOver=true;
-    aiBusy=false;
-    checkWin();
-    render();
-    return;
+   aiBusy=false;
+   checkWin();
+   render();
+   return;
   }
 
-  let best=-Infinity,choices=[];
+  let best=-Infinity;
+  let choices=[];
 
-  for(let x of moves){
-    let n=applyAI(board,x.from,x.move);
-    let value=search(n,2,false,-Infinity,Infinity);
+  for(const x of moves){
+   const next=applyAI(board,x.from,x.move);
 
-    if(value>best){
-      best=value;
-      choices=[x];
-    }else if(value===best){
-      choices.push(x);
-    }
+   const value=search(
+    next,6,false,-Infinity,Infinity
+   );
+
+   if(value>best){
+    best=value;
+    choices=[x];
+   }else if(value===best){
+    choices.push(x);
+   }
   }
 
-  let choice=choices[Math.floor(Math.random()*choices.length)];
+  const choice=choices[
+   Math.floor(Math.random()*choices.length)
+  ];
+
   aiBusy=false;
   executeMove(choice.from,choice.move);
+
+ }catch(error){
+  console.error("AI error:",error);
+  aiBusy=false;
+ }
 }
+
+// RENDER BOARD
 
 function render(){
-  svg.innerHTML="";
+ svg.innerHTML="";
 
-  edges.forEach(([a,b])=>{
-    let p=pos(points[a]),q=pos(points[b]);
-    let l=document.createElementNS("http://www.w3.org/2000/svg","line");
+ edges.forEach(([a,b])=>{
+  let p=pos(points[a]),q=pos(points[b]);
 
-    l.setAttribute("x1",p.x);
-    l.setAttribute("y1",p.y);
-    l.setAttribute("x2",q.x);
-    l.setAttribute("y2",q.y);
-    l.setAttribute("class","line");
-    svg.appendChild(l);
+  let l=document.createElementNS(
+   "http://www.w3.org/2000/svg","line"
+  );
+
+  l.setAttribute("x1",p.x);
+  l.setAttribute("y1",p.y);
+  l.setAttribute("x2",q.x);
+  l.setAttribute("y2",q.y);
+  l.setAttribute("class","line");
+
+  svg.appendChild(l);
+ });
+
+ points.forEach((p,i)=>{
+  let q=pos(p);
+
+  let dot=document.createElementNS(
+   "http://www.w3.org/2000/svg","circle"
+  );
+
+  dot.setAttribute("cx",q.x);
+  dot.setAttribute("cy",q.y);
+  dot.setAttribute("r",5);
+  dot.setAttribute("class","node");
+
+  dot.addEventListener("click",()=>handleClick(i));
+
+  svg.appendChild(dot);
+ });
+
+ if(selected!==null){
+  legalMoves(selected).forEach(m=>{
+   let p=pos(points[m.to]);
+
+   let h=document.createElementNS(
+    "http://www.w3.org/2000/svg","circle"
+   );
+
+   h.setAttribute("cx",p.x);
+   h.setAttribute("cy",p.y);
+   h.setAttribute("r",12);
+   h.setAttribute("class","hint");
+
+   h.addEventListener("click",()=>handleClick(m.to));
+
+   svg.appendChild(h);
   });
+ }
 
-  points.forEach((p,i)=>{
-    let q=pos(p);
-    let dot=document.createElementNS("http://www.w3.org/2000/svg","circle");
+ board.forEach((piece,i)=>{
+  if(!piece)return;
 
-    dot.setAttribute("cx",q.x);
-    dot.setAttribute("cy",q.y);
-    dot.setAttribute("r",5);
-    dot.setAttribute("class","node");
-    dot.addEventListener("click",()=>handleClick(i));
-    svg.appendChild(dot);
-  });
+  let p=pos(points[i]);
 
-  if(selected!==null){
-    legalMoves(selected).forEach(m=>{
-      let p=pos(points[m.to]);
-      let h=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  let c=document.createElementNS(
+   "http://www.w3.org/2000/svg","circle"
+  );
 
-      h.setAttribute("cx",p.x);
-      h.setAttribute("cy",p.y);
-      h.setAttribute("r",12);
-      h.setAttribute("class","hint");
-      h.addEventListener("click",()=>handleClick(m.to));
-      svg.appendChild(h);
-    });
-  }
+  c.setAttribute("cx",p.x);
+  c.setAttribute("cy",p.y);
+  c.setAttribute("r",16);
+  c.setAttribute("fill",
+   piece==="red"?"#c92a2a":"#f8f9fa"
+  );
+  c.setAttribute("stroke",
+   piece==="red"?"#660000":"#888"
+  );
+  c.setAttribute("stroke-width",2.5);
+  c.setAttribute("class",
+   "piece"+(selected===i?" selected":"")
+  );
 
-  board.forEach((piece,i)=>{
-    if(!piece)return;
+  c.addEventListener("click",()=>handleClick(i));
 
-    let p=pos(points[i]);
-    let c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  svg.appendChild(c);
+ });
 
-    c.setAttribute("cx",p.x);
-    c.setAttribute("cy",p.y);
-    c.setAttribute("r",16);
-    c.setAttribute("fill",piece==="red"?"#c92a2a":"#f8f9fa");
-    c.setAttribute("stroke",piece==="red"?"#660000":"#888");
-    c.setAttribute("stroke-width",2.5);
-    c.setAttribute("class","piece"+(selected===i?" selected":""));
-    c.addEventListener("click",()=>handleClick(i));
-    svg.appendChild(c);
-  });
+ redEl.textContent=count("red");
+ whiteEl.textContent=count("white");
 
-  redEl.textContent=count("red");
-  whiteEl.textContent=count("white");
+ if(!gameOver){
+  statusEl.textContent=
+   (turn==="red"?"লালের চাল":"Expert AI-এর চাল")+
+   (mustContinue?" (আরও কাটুন)":"");
+ }
 
-  if(!gameOver){
-    statusEl.textContent=
-      (turn==="red"?"লালের চাল":"সাদার চাল")+
-      (mustContinue?" (আরও কাটুন)":"");
-  }
-
-  undoBtn.disabled=!history.length||!gameStarted;
+ undoBtn.disabled=!history.length||!gameStarted||aiBusy;
 }
+
+// INIT GAME
 
 function initGame(){
-  board=Array(points.length).fill(null);
+ board=Array(points.length).fill(null);
 
-  for(let i=0;i<=15;i++)board[i]="white";
-  for(let i=21;i<=36;i++)board[i]="red";
+ for(let i=0;i<=15;i++)board[i]="white";
+ for(let i=21;i<=36;i++)board[i]="red";
 
-  turn="red";
-  selected=null;
-  mustContinue=false;
-  history=[];
-  gameOver=false;
-  aiBusy=false;
+ turn="red";
+ selected=null;
+ mustContinue=false;
+ history=[];
+ gameOver=false;
+ aiBusy=false;
 
-  render();
+ render();
 }
 
+// START PAID MATCH
+
 async function startPaidMatch(){
-  if(gameStarted){
-    coinMessageEl.textContent="একটি ম্যাচ ইতিমধ্যে চলছে।";
-    return;
+ if(gameStarted||finishingMatch){
+  coinMessageEl.textContent="একটি ম্যাচ চলছে বা ফল জমা হচ্ছে।";
+  return;
+ }
+
+ if(mode.value!=="ai"){
+  coinMessageEl.textContent=
+   "১০০০ কয়েনের ম্যাচে Expert AI নির্বাচন করুন।";
+  return;
+ }
+
+ startMatchBtn.disabled=true;
+ coinMessageEl.textContent="১০০০ কয়েন কাটা হচ্ছে...";
+
+ try{
+  const {data:{user},error:authError}=await sb.auth.getUser();
+
+  if(authError||!user){
+   throw new Error("প্রথমে MP book-এ লগইন করুন।");
   }
 
-  if(mode.value!=="ai"){
-    coinMessageEl.textContent=
-      "এন্ট্রি ফি ম্যাচে আপাতত কঠিন AI নির্বাচন করুন।";
-    return;
-  }
+  const {data,error}=await sb.rpc("start_shologuti_match");
 
-  startMatchBtn.disabled=true;
-  coinMessageEl.textContent="১০০০ কয়েন কাটা হচ্ছে...";
+  if(error)throw error;
+  if(!data)throw new Error("ম্যাচ তৈরি হয়নি।");
 
-  try{
-    const {data:{user},error:authError}=await sb.auth.getUser();
+  currentUser=user;
+  currentMatchId=data;
+  matchFinished=false;
 
-    if(authError||!user){
-      throw new Error("প্রথমে MP book-এ লগইন করুন।");
-    }
+  gameStarted=true;
+  initGame();
 
-    const {data,error}=await sb.rpc("start_shologuti_match");
+  coinMessageEl.textContent="🎮 ম্যাচ শুরু হয়েছে! শুভকামনা!";
 
-    if(error)throw error;
-    if(!data)throw new Error("ম্যাচ তৈরি হয়নি।");
+  await refreshCoinBalance();
 
-    currentUser=user;
-    currentMatchId=data;
-    gameStarted=true;
+ }catch(error){
+  coinMessageEl.textContent=
+   "গেম শুরু হয়নি: "+(error.message||"সমস্যা হয়েছে");
 
-    initGame();
-
-    coinMessageEl.textContent=
-      "🎮 ম্যাচ শুরু হয়েছে! শুভকামনা!";
-
-    await refreshCoinBalance();
-
-  }catch(error){
-    coinMessageEl.textContent=
-      "গেম শুরু হয়নি: "+(error.message||"সমস্যা হয়েছে");
-  }finally{
-    startMatchBtn.disabled=false;
-  }
+ }finally{
+  startMatchBtn.disabled=false;
+ }
 }
 
 startMatchBtn.addEventListener("click",startPaidMatch);
 
-document.getElementById("reset").addEventListener("click",()=>{
-  if(gameStarted){
-    coinMessageEl.textContent=
-      "চলমান ম্যাচ শেষ না করে নতুন ম্যাচ শুরু করা যাবে না।";
-    return;
-  }
-  initGame();
+$("reset").addEventListener("click",()=>{
+ if(gameStarted||finishingMatch){
+  coinMessageEl.textContent=
+   "চলমান ম্যাচ শেষ না করে নতুন ম্যাচ শুরু করা যাবে না।";
+  return;
+ }
+
+ initGame();
 });
 
 undoBtn.addEventListener("click",undo);
 
 mode.addEventListener("change",()=>{
-  if(gameStarted){
-    coinMessageEl.textContent=
-      "চলমান ম্যাচে মোড পরিবর্তন করা যাবে না।";
-    mode.value="ai";
-    return;
-  }
-  initGame();
+ if(gameStarted){
+  coinMessageEl.textContent="চলমান ম্যাচে মোড পরিবর্তন করা যাবে না।";
+  mode.value="ai";
+  return;
+ }
+
+ initGame();
 });
 
 sb.auth.onAuthStateChange(()=>{
-  refreshCoinBalance();
+ refreshCoinBalance();
 });
 
 initGame();
 refreshCoinBalance();
+
 </script>
 </body>
 </html>
