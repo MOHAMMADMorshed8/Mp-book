@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1424"><title>Broneo Schematic | MP book</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1424;color:#edf2fa;font-family:Arial,sans-serif}
+header{padding:14px;background:#101c30;border-bottom:1px solid #f5c85b;display:flex;justify-content:space-between;align-items:center}
+h1{color:#f5c85b;font-size:23px}main{max-width:900px;margin:18px auto;padding:0 12px}
+.card{background:#15243a;border:1px solid #344763;border-radius:14px;padding:15px;margin-bottom:12px}
+input,select{width:100%;padding:12px;margin:7px 0;background:#101c30;color:white;border:1px solid #344763;border-radius:9px}
+button{padding:10px 13px;border:0;border-radius:9px;background:#293c58;color:#f5c85b;font-weight:bold;cursor:pointer}
+.primary{background:#f5c85b;color:#101827}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{background:#101c30;padding:13px;border:1px solid #344763;border-radius:12px}.muted{color:#a9b6c9;font-size:13px}
+.hidden{display:none!important}.tag{color:#f5c85b;font-size:12px}footer{text-align:center;color:#a9b6c9;padding:20px}
+</style></head>
+<body>
+<header><strong style="color:#f5c85b">🔧 BRONEO SCHEMATIC</strong><button onclick="location.href='./index.html'">← MP book</button></header>
+<main>
+<div class="card"><h1>Mobile Motherboard Repair Library</h1><p>সব ব্র্যান্ডের মোবাইল মাদারবোর্ড Schematic, Boardview ও PCB ফাইল খুঁজুন।</p><p class="muted">Samsung · Xiaomi · Redmi · Oppo · Vivo · Realme · iPhone · Tecno · Infinix · Motorola · Nokia · OnePlus · Huawei</p></div>
+<div class="card"><h3>🔎 ডায়াগ্রাম খুঁজুন</h3>
+<input id="search" placeholder="মডেল লিখুন, যেমন Galaxy A12">
+<select id="brand"><option value="">সব ব্র্যান্ড</option><option>Samsung</option><option>Xiaomi</option><option>Redmi</option><option>POCO</option><option>Oppo</option><option>Vivo</option><option>Realme</option><option>Apple</option><option>Tecno</option><option>Infinix</option><option>Motorola</option><option>Nokia</option><option>OnePlus</option><option>Huawei</option><option>অন্যান্য</option></select>
+<select id="kind"><option value="">সব ফাইল</option><option>PDF</option><option>Boardview</option><option>PCB</option><option>Other</option></select><p id="status" class="muted">লাইব্রেরি লোড হচ্ছে...</p></div>
+<div id="results" class="grid"></div>
+<div id="adminPanel" class="card hidden"><h2>🛡️ Admin Upload</h2>
+<form id="uploadForm"><label>ব্র্যান্ড</label><select id="upBrand" required><option value="">বাছুন</option><option>Samsung</option><option>Xiaomi</option><option>Redmi</option><option>Oppo</option><option>Vivo</option><option>Realme</option><option>Apple</option><option>Tecno</option><option>Infinix</option><option>অন্যান্য</option></select>
+<label>মডেল</label><input id="upModel" required placeholder="মডেল নম্বর"><label>সেকশন / বিবরণ</label><input id="upSection" placeholder="Charging / Power / Full schematic">
+<label>ফাইল ধরন</label><select id="upType"><option>PDF</option><option>Boardview</option><option>PCB</option><option>Other</option></select>
+<label>ফাইল</label><input id="upFile" type="file" required><button class="primary" id="upBtn">আপলোড করুন</button><p id="upStatus" class="muted"></p></form></div>
+<div class="card"><h3>ফাইল সম্পর্কে</h3><p class="muted">PDF ব্রাউজারে দেখা যাবে। ZXW বা proprietary Boardview ফাইল সংশ্লিষ্ট সফটওয়্যারে খুলতে হতে পারে। যাচাইকৃত আসল ফাইল আপলোড না হওয়া পর্যন্ত কোনো মডেলকে ডায়াগ্রাম-সহ উপলভ্য দেখানো হবে না।</p></div>
+</main><footer>BRONEO SCHEMATIC · MP book</footer>
+<script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const sb=createClient("https://pdypshgbihrqntvlkhui.supabase.co","sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO");
+const el=id=>document.getElementById(id);let user=null,isAdmin=false,data=[];
+const esc=s=>String(s||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+function render(){const q=el("search").value.toLowerCase(),b=el("brand").value,k=el("kind").value;const list=data.filter(x=>(!b||x.brand===b)&&(!k||x.file_type===k)&&(!q||(x.brand+" "+x.model+" "+(x.section||"")).toLowerCase().includes(q)));el("status").textContent=list.length+"টি ডায়াগ্রাম পাওয়া গেছে।";el("results").innerHTML=list.map(x=>'<div class="item"><span class="tag">'+esc(x.brand)+' · '+esc(x.file_type)+'</span><h3>'+esc(x.model)+'</h3><p class="muted">'+esc(x.section||"বিবরণ নেই")+'</p><button class="primary" data-file="'+x.id+'">ফাইল খুলুন</button></div>').join("")||'<div class="card">এখনো কোনো যাচাইকৃত ডায়াগ্রাম যোগ করা হয়নি।</div>';}
+async function load(){const r=await sb.from("broneo_schematics").select("id,brand,model,section,file_type,file_path").order("brand").order("model").limit(500);if(r.error){el("status").textContent="ডেটাবেস সেটআপ প্রয়োজন: "+r.error.message;return;}data=r.data||[];render();}
+async function init(){const a=await sb.auth.getUser();user=a.data.user;if(!user){el("status").textContent="প্রথমে MP book-এ Login করুন।";return;}const p=await sb.from("profiles").select("is_admin").eq("id",user.id).maybeSingle();isAdmin=!!p.data&&p.data.is_admin===true;if(isAdmin)el("adminPanel").classList.remove("hidden");await load();}
+["search","brand","kind"].forEach(id=>el(id).addEventListener(id==="search"?"input":"change",render));
+el("results").addEventListener("click",async e=>{const b=e.target.closest("[data-file]");if(!b)return;const x=data.find(v=>String(v.id)===b.dataset.file);if(!x)return;const r=await sb.storage.from("broneo-schematics").createSignedUrl(x.file_path,3600);if(r.error){alert(r.error.message);return;}window.open(r.data.signedUrl,"_blank","noopener");});
+el("uploadForm").addEventListener("submit",async e=>{e.preventDefault();if(!isAdmin)return alert("Admin অনুমতি প্রয়োজন");const f=el("upFile").files[0];if(!f)return;if(f.size>100*1024*1024)return alert("ফাইল ১০০ MB-এর মধ্যে হতে হবে");el("upBtn").disabled=true;el("upStatus").textContent="আপলোড হচ্ছে...";try{const safe=f.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=user.id+"/"+Date.now()+"-"+safe;const up=await sb.storage.from("broneo-schematics").upload(path,f,{upsert:false});if(up.error)throw up.error;const ins=await sb.from("broneo_schematics").insert({brand:el("upBrand").value,model:el("upModel").value.trim(),section:el("upSection").value.trim(),file_type:el("upType").value,file_path:path,original_name:f.name,uploaded_by:user.id});if(ins.error){await sb.storage.from("broneo-schematics").remove([path]);throw ins.error;}el("uploadForm").reset();el("upStatus").textContent="ফাইল যোগ হয়েছে।";await load();}catch(err){el("upStatus").textContent="সমস্যা: "+err.message;}finally{el("upBtn").disabled=false;}});
+init();
+</script></body></html>
