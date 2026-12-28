@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -8,12 +9,17 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#091321;--card:#14243a;--panel:#101d30;--line:#29415e;--gold:#f5c85b;--gold2:#bd8b28;--text:#eef4ff;--muted:#9fb0c7;--green:#42d392;--red:#ff7373}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0d1c30,#08111e 65%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#0d1c30,#08111e 65%);color:var(--text);font-family:system-ui,sans-serif;min-height:100vh}
 header{position:sticky;top:0;z-index:5;background:#0b1728ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 15px}
-.top{max-width:1000px;margin:auto;display:flex;align-items:center;gap:12px}.back{border:1px solid var(--line);background:var(--card);color:var(--gold);padding:9px 12px;border-radius:11px;text-decoration:none;font-weight:700}
-.brandmark{font-weight:900;color:var(--gold);font-size:19px}.sub{font-size:12px;color:var(--muted)}
-main{max-width:1000px;margin:20px auto;padding:0 13px 40px}.hero{background:linear-gradient(130deg,#1a304b,#102039);border:1px solid #35516e;border-radius:20px;padding:22px;margin-bottom:16px}
-h1{font-size:25px;margin:0 0 7px;color:var(--gold)}p{margin:5px 0;color:var(--muted);line-height:1.55}
+.top{max-width:1000px;margin:auto;display:flex;align-items:center;gap:12px}
+.back{border:1px solid var(--line);background:var(--card);color:var(--gold);padding:9px 12px;border-radius:11px;text-decoration:none;font-weight:700}
+.brandmark{font-weight:900;color:var(--gold);font-size:19px}
+.sub{font-size:12px;color:var(--muted)}
+main{max-width:1000px;margin:20px auto;padding:0 13px 40px}
+.hero{background:linear-gradient(130deg,#1a304b,#102039);border:1px solid #35516e;border-radius:20px;padding:22px;margin-bottom:16px}
+h1{font-size:25px;margin:0 0 7px;color:var(--gold)}
+p{margin:5px 0;color:var(--muted);line-height:1.55}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:14px 0}
 h2{font-size:18px;margin:0 0 13px;color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
@@ -25,21 +31,67 @@ button.secondary{background:#203650;color:#e9f1ff;border:1px solid #3b5878}
 button.danger{background:#512a35;color:#ffdce1;border:1px solid #8a4655}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .status{padding:10px 12px;border-radius:10px;background:#102b28;color:#9ef0c8;margin:10px 0;font-size:13px}
-.error{background:#351d28;color:#ffc3ca}.muted{color:var(--muted);font-size:13px}
-.list{display:grid;gap:10px}.item{background:#0d1a2b;border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;justify-content:space-between;gap:12px;align-items:center}
-.item h3{margin:0 0 5px;font-size:16px}.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:11px;border:1px solid #38516f;border-radius:20px;padding:3px 8px;color:#c7d6e9}
+.error{background:#351d28;color:#ffc3ca}
+.muted{color:var(--muted);font-size:13px}
+.list{display:grid;gap:10px}
+.item{background:#0d1a2b;border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.item h3{margin:0 0 5px;font-size:16px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;border:1px solid #38516f;border-radius:20px;padding:3px 8px;color:#c7d6e9}
 .empty{text-align:center;padding:24px;color:var(--muted);border:1px dashed #405570;border-radius:12px}
-.hidden{display:none!important}.admin{border-color:#80652b;background:linear-gradient(145deg,#1d2c40,#17243a)}
+.hidden{display:none!important}
+.admin{border-color:#80652b;background:linear-gradient(145deg,#1d2c40,#17243a)}
 footer{text-align:center;color:#8497b0;font-size:12px;padding:22px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.hero{padding:18px}.item{align-items:flex-start;flex-direction:column}.item .actions{margin-top:3px}h1{font-size:22px}}
+
+/* Interactive Board View */
+.board-panel{border-color:#80652b;background:linear-gradient(145deg,#1a2c43,#101d30)}
+.board-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.board-toolbar button{padding:10px 12px}
+.board-stage{
+ height:min(65vh,560px);
+ min-height:280px;
+ position:relative;
+ overflow:hidden;
+ background:#050b13;
+ background-image:linear-gradient(45deg,#111d2c 25%,transparent 25%),linear-gradient(-45deg,#111d2c 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#111d2c 75%),linear-gradient(-45deg,transparent 75%,#111d2c 75%);
+ background-size:24px 24px;
+ background-position:0 0,0 12px,12px -12px,-12px 0;
+ border:1px solid #38516f;
+ border-radius:13px;
+ touch-action:none
+}
+.board-canvas{position:absolute;left:50%;top:50%;transform-origin:center center;user-select:none}
+.board-image{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#boardMarkers{position:absolute;inset:0;pointer-events:none}
+.board-marker{position:absolute;width:18px;height:18px;border:2px solid #fff;border-radius:50%;background:#ffcc39;box-shadow:0 0 0 5px #f5c85b44;transform:translate(-50%,-50%)}
+.board-marker span{position:absolute;left:16px;top:-8px;white-space:nowrap;background:#071321ed;color:#ffe28a;border:1px solid #d7a83e;border-radius:5px;padding:2px 5px;font-size:11px;font-weight:800}
+.board-note{font-size:12px;color:#b8c7da;margin-top:9px}
+.board-status{font-size:13px;color:#9ef0c8;margin-top:8px}
+
+@media(max-width:600px){
+ .grid{grid-template-columns:1fr}
+ .hero{padding:18px}
+ .item{align-items:flex-start;flex-direction:column}
+ .item .actions{margin-top:3px}
+ h1{font-size:22px}
+ .board-stage{height:55vh;min-height:250px}
+}
 </style>
 </head>
 <body>
-<header><div class="top">
+
+<header>
+<div class="top">
 <a class="back" href="./index.html">← MP book</a>
-<div><div class="brandmark">🔧 BRONEO SCHEMATIC</div><div class="sub">Mobile Repair Diagram Library</div></div>
-</div></header>
+<div>
+<div class="brandmark">🔧 BRONEO SCHEMATIC</div>
+<div class="sub">Mobile Repair Diagram Library</div>
+</div>
+</div>
+</header>
+
 <main>
+
 <section class="hero">
 <h1>মোবাইল ডায়াগ্রাম লাইব্রেরি</h1>
 <p>ব্র্যান্ড ও মডেল নির্বাচন করে Schematic, Boardview, PCB Layout এবং IC/Pinout ফাইল খুঁজুন।</p>
@@ -49,152 +101,762 @@ footer{text-align:center;color:#8497b0;font-size:12px;padding:22px}
 <section class="panel">
 <h2>🔎 ডায়াগ্রাম খুঁজুন</h2>
 <div class="grid">
-<div><label for="brandFilter">মোবাইল ব্র্যান্ড</label><select id="brandFilter"><option value="">সব ব্র্যান্ড</option></select></div>
-<div><label for="modelFilter">মডেল</label><select id="modelFilter"><option value="">সব মডেল</option></select></div>
-<div><label for="typeFilter">ডায়াগ্রামের ধরন</label><select id="typeFilter"><option value="">সব ধরন</option><option>PDF</option><option>Boardview</option><option>PCB</option><option>Other</option></select></div>
-<div><label for="keyword">মডেল / IC / সেকশন সার্চ</label><input id="keyword" placeholder="যেমন: A15, charging, power"></div>
+<div>
+<label for="brandFilter">মোবাইল ব্র্যান্ড</label>
+<select id="brandFilter"><option value="">সব ব্র্যান্ড</option></select>
 </div>
-<div class="actions"><button id="searchBtn">সার্চ করুন</button><button class="secondary" id="resetBtn">রিসেট</button></div>
+<div>
+<label for="modelFilter">মডেল</label>
+<select id="modelFilter"><option value="">সব মডেল</option></select>
+</div>
+<div>
+<label for="typeFilter">ডায়াগ্রামের ধরন</label>
+<select id="typeFilter">
+<option value="">সব ধরন</option>
+<option>PDF</option>
+<option>Boardview</option>
+<option>PCB</option>
+<option>Other</option>
+</select>
+</div>
+<div>
+<label for="keyword">মডেল / IC / সেকশন সার্চ</label>
+<input id="keyword" placeholder="যেমন: A15, charging, power">
+</div>
+</div>
+<div class="actions">
+<button id="searchBtn">সার্চ করুন</button>
+<button class="secondary" id="resetBtn">রিসেট</button>
+</div>
 <div id="resultCount" class="muted" style="margin-top:12px"></div>
-<div id="results" class="list" style="margin-top:10px"><div class="empty">ডায়াগ্রাম লোড হচ্ছে...</div></div>
+<div id="results" class="list" style="margin-top:10px">
+<div class="empty">ডায়াগ্রাম লোড হচ্ছে...</div>
+</div>
 </section>
 
 <section id="adminPanel" class="panel admin hidden">
 <h2>🛡️ Admin — ডায়াগ্রাম আপলোড</h2>
 <p>শুধু Admin এখানে ফাইল যোগ করতে পারবেন। আপলোডের আগে সঠিক মডেল ও বোর্ড রিভিশন যাচাই করুন।</p>
 <div class="grid" style="margin-top:13px">
-<div><label for="upBrand">ব্র্যান্ড</label><select id="upBrand"></select></div>
-<div><label for="upModel">মডেল</label><select id="upModel"></select></div>
-<div><label for="upSection">সেকশন / বিবরণ</label><input id="upSection" placeholder="Charging / Power / Display / CPU"></div>
-<div><label for="upType">ফাইলের ধরন</label><select id="upType"><option>PDF</option><option>Boardview</option><option>PCB</option><option>Other</option></select></div>
-<div style="grid-column:1/-1"><label for="upFile">ডায়াগ্রাম ফাইল (সর্বোচ্চ 100 MB)</label><input id="upFile" type="file" accept=".pdf,.zip,.rar,.brd,.fz,.cad,.bin,.png,.jpg,.jpeg"></div>
+<div>
+<label for="upBrand">ব্র্যান্ড</label>
+<select id="upBrand"></select>
 </div>
-<div class="actions"><button id="uploadBtn">ফাইল আপলোড করুন</button></div>
+<div>
+<label for="upModel">মডেল</label>
+<select id="upModel"></select>
+</div>
+<div>
+<label for="upSection">সেকশন / বিবরণ</label>
+<input id="upSection" placeholder="Charging / Power / Display / CPU">
+</div>
+<div>
+<label for="upType">ফাইলের ধরন</label>
+<select id="upType">
+<option>PDF</option>
+<option>Boardview</option>
+<option>PCB</option>
+<option>Other</option>
+</select>
+</div>
+<div style="grid-column:1/-1">
+<label for="upFile">ডায়াগ্রাম ফাইল (সর্বোচ্চ 100 MB)</label>
+<input id="upFile" type="file" accept=".pdf,.zip,.rar,.brd,.fz,.cad,.bin,.png,.jpg,.jpeg,.webp">
+</div>
+</div>
+<div class="actions">
+<button id="uploadBtn">ফাইল আপলোড করুন</button>
+</div>
 <div id="adminStatus" class="muted" style="margin-top:10px"></div>
 </section>
-<footer>Broneo Schematic · MP book<br>অ্যাপ তৈরি করেছে পরানপুর মো: মোরশেদ আলম</footer>
+
+<!-- Interactive Board View -->
+<section id="boardPanel" class="panel board-panel hidden">
+<div class="top" style="justify-content:space-between;max-width:none">
+<h2 style="margin:0">🧭 Interactive IC Line Board View</h2>
+<button type="button" class="secondary" id="closeBoard">বন্ধ করুন ✕</button>
+</div>
+
+<p id="boardTitle">ডায়াগ্রাম বোর্ড</p>
+
+<div class="board-toolbar">
+<button type="button" id="zoomIn">＋ Zoom</button>
+<button type="button" id="zoomOut">－ Zoom</button>
+<button type="button" id="rotateBoard">⟳ Rotate 90°</button>
+<button type="button" class="secondary" id="resetBoard">Reset View</button>
+
+<select id="signalType" style="width:auto;min-width:145px">
+<option value="VCC">🔴 VCC</option>
+<option value="GND">⚫ GND</option>
+<option value="CLK">🟡 CLK</option>
+<option value="DATA">🔵 DATA</option>
+<option value="IC PIN">🟢 IC PIN</option>
+</select>
+
+<button type="button" class="secondary" id="clearPins">মার্কার মুছুন</button>
+</div>
+
+<div id="boardStage" class="board-stage" aria-label="বোর্ড জুম ও সরানোর জায়গ">
+<div id="boardCanvas" class="board-canvas">
+<img id="boardImage" class="board-image" alt="Motherboard diagram">
+<div id="boardMarkers"></div>
+</div>
+</div>
+
+<div id="boardStatus" class="board-status">ছবির ওপর টাচ করে IC পয়েন্ট মার্ক করুন।</div>
+
+<p class="board-note">
+এক আঙুলে বোর্ড টেনে সরান, দুই আঙুলে Zoom করুন।
+Rotate বোতামে বোর্ড ঘুরবে।
+ছবিতে টাচ করলে নির্বাচিত সিগন্যালের মার্কার বসবে।
+প্রকৃত সার্কিট নেট/পিন তথ্য ছবিতে বা ডেটায় না থাকলে অ্যাপ নিজে তা অনুমান করে না।
+</p>
+</section>
+
+<footer>
+Broneo Schematic · MP book<br>
+অ্যাপ তৈরি করেছে পরানপুর মো: মোরশেদ আলম
+</footer>
+
 </main>
 
 <script>
 (() => {
+
 const SUPABASE_URL = "https://pdypshgbihrqntvlkhui.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO";
 const BUCKET = "broneo-schematics";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-});
-let currentUser=null, isAdmin=false, brands=[];
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_ANON_KEY,
+ {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+);
+
+let currentUser=null;
+let isAdmin=false;
+let brands=[];
 
 const $ = id => document.getElementById(id);
-const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function showStatus(id,msg,bad=false){$(id).textContent=msg;$(id).className=bad?"status error":"status";}
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+}[c]));
+
+function showStatus(id,msg,bad=false){
+ $(id).textContent=msg;
+ $(id).className=bad?"status error":"status";
+}
 
 async function getSession(){
-  const {data,error}=await db.auth.getSession();
-  if(error) throw error;
-  return data.session;
+ const {data,error}=await db.auth.getSession();
+ if(error) throw error;
+ return data.session;
 }
+
 async function loadBrands(){
-  const {data,error}=await db.from("broneo_brands").select("id,name").eq("active",true).order("sort_order").order("name");
-  if(error) throw error;
-  brands=data||[];
-  const options='<option value="">সব ব্র্যান্ড</option>'+brands.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
-  $("brandFilter").innerHTML=options;
-  $("upBrand").innerHTML='<option value="">ব্র্যান্ড নির্বাচন</option>'+brands.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
+
+ const {data,error}=await db
+ .from("broneo_brands")
+ .select("id,name")
+ .eq("active",true)
+ .order("sort_order")
+ .order("name");
+
+ if(error) throw error;
+
+ brands=data||[];
+
+ const options='<option value="">সব ব্র্যান্ড</option>'+
+ brands.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
+
+ $("brandFilter").innerHTML=options;
+
+ $("upBrand").innerHTML=
+ '<option value="">ব্র্যান্ড নির্বাচন</option>'+
+ brands.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join("");
 }
-async function fillModels(brandId, targetId, includeAll){
-  const target=$(targetId);
-  if(!brandId){target.innerHTML=includeAll?'<option value="">সব মডেল</option>':'<option value="">আগে ব্র্যান্ড নির্বাচন করুন</option>';return;}
-  const {data,error}=await db.from("broneo_models").select("id,model_name,model_code").eq("brand_id",brandId).order("model_name");
-  if(error){target.innerHTML='<option value="">মডেল লোড হয়নি</option>';return;}
-  target.innerHTML=(includeAll?'<option value="">সব মডেল</option>':'<option value="">মডেল নির্বাচন</option>')+
-    (data||[]).map(m=>`<option value="${esc(m.model_name)}">${esc(m.model_name)}${m.model_code?' · '+esc(m.model_code):''}</option>`).join("");
+
+async function fillModels(brandId,targetId,includeAll){
+
+ const target=$(targetId);
+
+ if(!brandId){
+  target.innerHTML=includeAll?
+  '<option value="">সব মডেল</option>':
+  '<option value="">আগে ব্র্যান্ড নির্বাচন করুন</option>';
+  return;
+ }
+
+ const {data,error}=await db
+ .from("broneo_models")
+ .select("id,model_name,model_code")
+ .eq("brand_id",brandId)
+ .order("model_name");
+
+ if(error){
+  target.innerHTML='<option value="">মডেল লোড হয়নি</option>';
+  return;
+ }
+
+ target.innerHTML=
+ (includeAll?'<option value="">সব মডেল</option>':'<option value="">মডেল নির্বাচন</option>')+
+ (data||[]).map(m=>
+ `<option value="${esc(m.model_name)}">${esc(m.model_name)}${m.model_code?' · '+esc(m.model_code):''}</option>`
+ ).join("");
 }
+
 async function renderResults(){
-  $("results").innerHTML='<div class="empty">খোঁজা হচ্ছে...</div>';
-  let q=db.from("broneo_schematics").select("id,brand,model,section,file_type,original_name,created_at").order("created_at",{ascending:false}).limit(100);
-  const brandId=$("brandFilter").value, model=$("modelFilter").value, type=$("typeFilter").value, keyword=$("keyword").value.trim();
-  if(brandId){const b=brands.find(x=>String(x.id)===brandId);if(b)q=q.eq("brand",b.name);}
-  if(model)q=q.eq("model",model);
-  if(type)q=q.eq("file_type",type);
-  if(keyword)q=q.or(`brand.ilike.%${keyword}%,model.ilike.%${keyword}%,section.ilike.%${keyword}%,original_name.ilike.%${keyword}%`);
-  const {data,error}=await q;
-  if(error){$("results").innerHTML=`<div class="empty">ডায়াগ্রাম লোড করা যায়নি: ${esc(error.message)}</div>`;return;}
-  $("resultCount").textContent=`${(data||[]).length}টি ফলাফল`;
-  if(!data?.length){$("results").innerHTML='<div class="empty">এই মডেলের ডায়াগ্রাম এখনো যোগ করা হয়নি। Admin পরে ফাইল যোগ করতে পারবেন।</div>';return;}
-  $("results").innerHTML=data.map(x=>`
-    <article class="item">
-      <div><h3>${esc(x.brand)} · ${esc(x.model)}</h3>
-      <div class="tags"><span class="tag">${esc(x.file_type)}</span><span class="tag">${esc(x.section||'General')}</span></div>
-      <div class="muted" style="margin-top:6px">${esc(x.original_name||'Diagram file')}</div></div>
-      <div class="actions"><button class="openFile" data-id="${esc(x.id)}">দেখুন / ডাউনলোড</button>${isAdmin?`<button class="danger deleteFile" data-id="${esc(x.id)}" data-path="${esc(x.file_path||'')}">মুছুন</button>`:''}</div>
-    </article>`).join("");
-}
-async function openFile(id){
-  const {data,error}=await db.from("broneo_schematics").select("file_path,original_name").eq("id",id).single();
-  if(error||!data){alert("ফাইল পাওয়া যায়নি।");return;}
-  const {data:link,error:linkError}=await db.storage.from(BUCKET).createSignedUrl(data.file_path,300,{download:data.original_name||true});
-  if(linkError||!link?.signedUrl){alert("ফাইল খোলা যায়নি: "+(linkError?.message||"Unknown error"));return;}
-  window.open(link.signedUrl,"_blank","noopener");
-}
-async function uploadFile(){
-  if(!isAdmin){showStatus("adminStatus","শুধু Admin আপলোড করতে পারবেন।",true);return;}
-  const brandId=$("upBrand").value, model=$("upModel").value, section=$("upSection").value.trim(), type=$("upType").value, file=$("upFile").files[0];
+
+ $("results").innerHTML='<div class="empty">খোঁজা হচ্ছে...</div>';
+
+ let q=db.from("broneo_schematics")
+ .select("id,brand,model,section,file_type,original_name,created_at")
+ .order("created_at",{ascending:false})
+ .limit(100);
+
+ const brandId=$("brandFilter").value;
+ const model=$("modelFilter").value;
+ const type=$("typeFilter").value;
+ const keyword=$("keyword").value.trim();
+
+ if(brandId){
   const b=brands.find(x=>String(x.id)===brandId);
-  if(!b||!model||!file){showStatus("adminStatus","ব্র্যান্ড, মডেল এবং ফাইল নির্বাচন করুন।",true);return;}
-  if(file.size>100*1024*1024){showStatus("adminStatus","ফাইল 100 MB-এর বেশি। ছোট ফাইল ব্যবহার করুন।",true);return;}
-  $("uploadBtn").disabled=true;$("uploadBtn").textContent="আপলোড হচ্ছে...";
-  try{
-    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const path=`${currentUser.id}/${Date.now()}_${safeName}`;
-    const {error:upErr}=await db.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
-    if(upErr)throw upErr;
-    const {error:rowErr}=await db.from("broneo_schematics").insert({
-      brand:b.name,model,section:section||"General",file_type:type,file_path:path,
-      original_name:file.name,uploaded_by:currentUser.id
-    });
-    if(rowErr){await db.storage.from(BUCKET).remove([path]);throw rowErr;}
-    showStatus("adminStatus","সফলভাবে ডায়াগ্রাম যোগ হয়েছে।");
-    $("upFile").value="";$("upSection").value="";
-    await renderResults();
-  }catch(e){showStatus("adminStatus","আপলোড ব্যর্থ: "+e.message,true);}
-  finally{$("uploadBtn").disabled=false;$("uploadBtn").textContent="ফাইল আপলোড করুন";}
+  if(b)q=q.eq("brand",b.name);
+ }
+
+ if(model)q=q.eq("model",model);
+ if(type)q=q.eq("file_type",type);
+
+ if(keyword){
+  q=q.or(`brand.ilike.%${keyword}%,model.ilike.%${keyword}%,section.ilike.%${keyword}%,original_name.ilike.%${keyword}%`);
+ }
+
+ const {data,error}=await q;
+
+ if(error){
+  $("results").innerHTML=`<div class="empty">ডায়াগ্রাম লোড করা যায়নি: ${esc(error.message)}</div>`;
+  return;
+ }
+
+ $("resultCount").textContent=`${(data||[]).length}টি ফলাফল`;
+
+ if(!data?.length){
+  $("results").innerHTML='<div class="empty">এই মডেলের ডায়াগ্রাম এখনো যোগ করা হয়নি। Admin পরে ফাইল যোগ করতে পারবেন।</div>';
+  return;
+ }
+
+ $("results").innerHTML=data.map(x=>`
+ <article class="item">
+  <div>
+   <h3>${esc(x.brand)} · ${esc(x.model)}</h3>
+   <div class="tags">
+    <span class="tag">${esc(x.file_type)}</span>
+    <span class="tag">${esc(x.section||'General')}</span>
+   </div>
+   <div class="muted" style="margin-top:6px">${esc(x.original_name||'Diagram file')}</div>
+  </div>
+
+  <div class="actions">
+   <button class="openFile" data-id="${esc(x.id)}">দেখুন / ডাউনলোড</button>
+   <button class="secondary boardFile" data-id="${esc(x.id)}">Board View</button>
+   ${isAdmin?`<button class="danger deleteFile" data-id="${esc(x.id)}" data-path="${esc(x.file_path||'')}">মুছুন</button>`:''}
+  </div>
+ </article>
+ `).join("");
 }
-async function deleteFile(id,path){
-  if(!isAdmin||!confirm("এই ডায়াগ্রামটি মুছে ফেলবেন?"))return;
-  const {error}=await db.from("broneo_schematics").delete().eq("id",id);
-  if(error){alert("মুছতে সমস্যা: "+error.message);return;}
-  if(path)await db.storage.from(BUCKET).remove([path]);
+
+async function openFile(id){
+
+ const {data,error}=await db
+ .from("broneo_schematics")
+ .select("file_path,original_name")
+ .eq("id",id)
+ .single();
+
+ if(error||!data){
+  alert("ফাইল পাওয়া যায়নি।");
+  return;
+ }
+
+ const {data:link,error:linkError}=await db.storage
+ .from(BUCKET)
+ .createSignedUrl(data.file_path,300,{download:data.original_name||true});
+
+ if(linkError||!link?.signedUrl){
+  alert("ফাইল খোলা যায়নি: "+(linkError?.message||"Unknown error"));
+  return;
+ }
+
+ window.open(link.signedUrl,"_blank","noopener");
+}
+
+async function uploadFile(){
+
+ if(!isAdmin){
+  showStatus("adminStatus","শুধু Admin আপলোড করতে পারবেন।",true);
+  return;
+ }
+
+ const brandId=$("upBrand").value;
+ const model=$("upModel").value;
+ const section=$("upSection").value.trim();
+ const type=$("upType").value;
+ const file=$("upFile").files[0];
+
+ const b=brands.find(x=>String(x.id)===brandId);
+
+ if(!b||!model||!file){
+  showStatus("adminStatus","ব্র্যান্ড, মডেল এবং ফাইল নির্বাচন করুন।",true);
+  return;
+ }
+
+ if(file.size>100*1024*1024){
+  showStatus("adminStatus","ফাইল 100 MB-এর বেশি। ছোট ফাইল ব্যবহার করুন।",true);
+  return;
+ }
+
+ $("uploadBtn").disabled=true;
+ $("uploadBtn").textContent="আপলোড হচ্ছে...";
+
+ try{
+
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=`${currentUser.id}/${Date.now()}_${safeName}`;
+
+  const {error:upErr}=await db.storage
+   .from(BUCKET)
+   .upload(path,file,{
+    upsert:false,
+    contentType:file.type||"application/octet-stream"
+   });
+
+  if(upErr)throw upErr;
+
+  const {error:rowErr}=await db.from("broneo_schematics").insert({
+   brand:b.name,
+   model,
+   section:section||"General",
+   file_type:type,
+   file_path:path,
+   original_name:file.name,
+   uploaded_by:currentUser.id
+  });
+
+  if(rowErr){
+   await db.storage.from(BUCKET).remove([path]);
+   throw rowErr;
+  }
+
+  showStatus("adminStatus","সফলভাবে ডায়াগ্রাম যোগ হয়েছে।");
+
+  $("upFile").value="";
+  $("upSection").value="";
+
   await renderResults();
+
+ }catch(e){
+  showStatus("adminStatus","আপলোড ব্যর্থ: "+e.message,true);
+ }
+ finally{
+  $("uploadBtn").disabled=false;
+  $("uploadBtn").textContent="ফাইল আপলোড করুন";
+ }
 }
+
+async function deleteFile(id,path){
+
+ if(!isAdmin||!confirm("এই ডায়াগ্রামটি মুছে ফেলবেন?"))return;
+
+ const {error}=await db
+ .from("broneo_schematics")
+ .delete()
+ .eq("id",id);
+
+ if(error){
+  alert("মুছতে সমস্যা: "+error.message);
+  return;
+ }
+
+ if(path)await db.storage.from(BUCKET).remove([path]);
+
+ await renderResults();
+}
+
+/* ============================
+   INTERACTIVE BOARD VIEW ENGINE
+============================ */
+
+let boardScale=1;
+let boardRotation=0;
+let boardX=0;
+let boardY=0;
+let boardPointers=new Map();
+let boardStart=null;
+let boardMoved=false;
+let boardPinchStart=0;
+let boardPinchScale=1;
+
+function applyBoardTransform(){
+
+ $("boardCanvas").style.transform=
+ `translate(calc(-50% + ${boardX}px),calc(-50% + ${boardY}px)) scale(${boardScale}) rotate(${boardRotation}deg)`;
+
+}
+
+function resetBoardTransform(){
+
+ boardScale=1;
+ boardRotation=0;
+ boardX=0;
+ boardY=0;
+
+ applyBoardTransform();
+}
+
+async function openBoardView(id){
+
+ const {data,error}=await db
+ .from("broneo_schematics")
+ .select("file_path,original_name,brand,model,section")
+ .eq("id",id)
+ .single();
+
+ if(error||!data){
+  alert("ডায়াগ্রাম পাওয়া যায়নি: "+(error?.message||""));
+  return;
+ }
+
+ const {data:link,error:linkError}=await db.storage
+ .from(BUCKET)
+ .createSignedUrl(data.file_path,3600);
+
+ if(linkError||!link?.signedUrl){
+  alert("ফাইল খোলা যায়নি: "+(linkError?.message||""));
+  return;
+ }
+
+ $("boardPanel").classList.remove("hidden");
+
+ $("boardTitle").textContent=
+ data.brand+" · "+data.model+" · "+(data.section||"Board")+" — "+(data.original_name||"Diagram");
+
+ $("boardMarkers").innerHTML="";
+ resetBoardTransform();
+
+ const ext=(data.original_name||"").split(".").pop().toLowerCase();
+ const img=$("boardImage");
+ const canvas=$("boardCanvas");
+
+ if(!["png","jpg","jpeg","webp","gif"].includes(ext)){
+
+  img.removeAttribute("src");
+  canvas.style.width="0px";
+  canvas.style.height="0px";
+
+  $("boardStatus").textContent=
+  "এই ফাইলটি ("+ext+") সরাসরি ছবির Board View নয়। ফাইলটি নতুন ট্যাবে খোলা হয়েছে। Touch Board View-এর জন্য একই বোর্ডের PNG/JPG/WebP ছবি আপলোড করুন।";
+
+  window.open(link.signedUrl,"_blank","noopener");
+
+ }else{
+
+  $("boardStatus").textContent="বোর্ড ছবি লোড হচ্ছে...";
+
+  img.onload=()=>{
+
+   canvas.style.width=img.naturalWidth+"px";
+   canvas.style.height=img.naturalHeight+"px";
+
+   const stage=$("boardStage");
+
+   const fit=Math.min(
+    (stage.clientWidth-24)/img.naturalWidth,
+    (stage.clientHeight-24)/img.naturalHeight,
+    1
+   );
+
+   boardScale=Math.max(.05,fit);
+   boardX=0;
+   boardY=0;
+
+   applyBoardTransform();
+
+   $("boardStatus").textContent=
+   "ছবি প্রস্তুত। এক আঙুলে সরান, দুই আঙুলে জুম করুন; সিগন্যাল বেছে টাচ করে মার্কার বসান।";
+
+  };
+
+  img.onerror=()=>{
+   $("boardStatus").textContent="ছবি দেখানো যাচ্ছে না। ফাইলটি পরীক্ষা করুন।";
+  };
+
+  img.src=link.signedUrl;
+ }
+
+ $("boardPanel").scrollIntoView({
+  behavior:"smooth",
+  block:"start"
+ });
+}
+
+function boardPointerDown(e){
+
+ $("boardStage").setPointerCapture(e.pointerId);
+
+ boardPointers.set(e.pointerId,{
+  x:e.clientX,
+  y:e.clientY
+ });
+
+ boardMoved=false;
+
+ if(boardPointers.size===1){
+
+  boardStart={
+   x:e.clientX,
+   y:e.clientY,
+   bx:boardX,
+   by:boardY
+  };
+
+ }
+
+ if(boardPointers.size===2){
+
+  const p=[...boardPointers.values()];
+
+  boardPinchStart=Math.hypot(
+   p[0].x-p[1].x,
+   p[0].y-p[1].y
+  );
+
+  boardPinchScale=boardScale;
+ }
+}
+
+function boardPointerMove(e){
+
+ if(!boardPointers.has(e.pointerId))return;
+
+ boardPointers.set(e.pointerId,{
+  x:e.clientX,
+  y:e.clientY
+ });
+
+ if(boardPointers.size===1&&boardStart){
+
+  const dx=e.clientX-boardStart.x;
+  const dy=e.clientY-boardStart.y;
+
+  if(Math.abs(dx)+Math.abs(dy)>4)boardMoved=true;
+
+  boardX=boardStart.bx+dx;
+  boardY=boardStart.by+dy;
+
+  applyBoardTransform();
+
+ }else if(boardPointers.size===2){
+
+  const p=[...boardPointers.values()];
+
+  const dist=Math.hypot(
+   p[0].x-p[1].x,
+   p[0].y-p[1].y
+  );
+
+  boardScale=Math.max(
+   .05,
+   Math.min(8,boardPinchScale*(dist/(boardPinchStart||dist)))
+  );
+
+  boardMoved=true;
+
+  applyBoardTransform();
+ }
+}
+
+function boardPointerUp(e){
+
+ if(!boardPointers.has(e.pointerId))return;
+
+ const wasTap=boardPointers.size===1&&!boardMoved;
+
+ boardPointers.delete(e.pointerId);
+
+ if(wasTap){
+
+  const img=$("boardImage");
+  const ir=img.getBoundingClientRect();
+
+  if(
+   img.src&&ir.width&&ir.height&&
+   e.clientX>=ir.left&&
+   e.clientX<=ir.right&&
+   e.clientY>=ir.top&&
+   e.clientY<=ir.bottom
+  ){
+
+   const marker=document.createElement("div");
+
+   marker.className="board-marker";
+
+   marker.style.left=
+   ((e.clientX-ir.left)/ir.width*$("boardCanvas").clientWidth)+"px";
+
+   marker.style.top=
+   ((e.clientY-ir.top)/ir.height*$("boardCanvas").clientHeight)+"px";
+
+   const tag=document.createElement("span");
+
+   tag.textContent=$("signalType").value;
+
+   marker.appendChild(tag);
+
+   $("boardMarkers").appendChild(marker);
+
+   $("boardStatus").textContent=
+   $("signalType").value+" মার্কার যোগ হয়েছে।";
+  }
+ }
+
+ if(boardPointers.size===0)boardStart=null;
+}
+
+/* ============================
+   APP INITIALIZATION
+============================ */
+
 async function init(){
-  try{
-    const session=await getSession();
-    if(!session?.user){$("accountLine").textContent="Broneo ব্যবহার করতে MP book-এ লগইন করুন।";$("results").innerHTML='<div class="empty">প্রথমে MP book-এ লগইন করুন, তারপর এই পেজ খুলুন।</div>';return;}
-    currentUser=session.user;
-    const {data:profile,error:pErr}=await db.from("profiles").select("is_admin").eq("id",currentUser.id).maybeSingle();
-    if(pErr)throw pErr;
-    isAdmin=profile?.is_admin===true;
-    $("accountLine").textContent=isAdmin?"Admin হিসেবে লগইন করেছেন":"সদস্য হিসেবে লগইন করেছেন";
-    if(isAdmin)$("adminPanel").classList.remove("hidden");
-    await loadBrands();
-    await fillModels("", "modelFilter", true);
-    if(isAdmin)await fillModels("", "upModel", false);
-    await renderResults();
-  }catch(e){$("accountLine").textContent="সেটআপ/লগইন সমস্যা: "+e.message;$("results").innerHTML='<div class="empty">ডেটা লোড হয়নি। Supabase SQL ও লগইন যাচাই করুন।</div>';}
+
+ try{
+
+  const session=await getSession();
+
+  if(!session?.user){
+
+   $("accountLine").textContent=
+   "Broneo ব্যবহার করতে MP book-এ লগইন করুন।";
+
+   $("results").innerHTML=
+   '<div class="empty">প্রথমে MP book-এ লগইন করুন, তারপর এই পেজ খুলুন।</div>';
+
+   return;
+  }
+
+  currentUser=session.user;
+
+  const {data:profile,error:pErr}=await db
+   .from("profiles")
+   .select("is_admin")
+   .eq("id",currentUser.id)
+   .maybeSingle();
+
+  if(pErr)throw pErr;
+
+  isAdmin=profile?.is_admin===true;
+
+  $("accountLine").textContent=
+  isAdmin?"Admin হিসেবে লগইন করেছেন":"সদস্য হিসেবে লগইন করেছেন";
+
+  if(isAdmin)$("adminPanel").classList.remove("hidden");
+
+  await loadBrands();
+
+  await fillModels("","modelFilter",true);
+
+  if(isAdmin)await fillModels("","upModel",false);
+
+  await renderResults();
+
+ }catch(e){
+
+  $("accountLine").textContent="সেটআপ/লগইন সমস্যা: "+e.message;
+
+  $("results").innerHTML=
+  '<div class="empty">ডেটা লোড হয়নি। Supabase SQL ও লগইন যাচাই করুন।</div>';
+ }
 }
-$("brandFilter").addEventListener("change",async e=>{await fillModels(e.target.value,"modelFilter",true);});
-$("upBrand").addEventListener("change",e=>fillModels(e.target.value,"upModel",false));
-$("searchBtn").addEventListener("click",renderResults);
-$("resetBtn").addEventListener("click",async()=>{$("brandFilter").value="";$("modelFilter").innerHTML='<option value="">সব মডেল</option>';$("typeFilter").value="";$("keyword").value="";await renderResults();});
-$("uploadBtn").addEventListener("click",uploadFile);
-$("results").addEventListener("click",e=>{
- const open=e.target.closest(".openFile");if(open)openFile(open.dataset.id);
- const del=e.target.closest(".deleteFile");if(del)deleteFile(del.dataset.id,del.dataset.path);
+
+$("brandFilter").addEventListener("change",async e=>{
+ await fillModels(e.target.value,"modelFilter",true);
 });
-$("keyword").addEventListener("keydown",e=>{if(e.key==="Enter")renderResults();});
+
+$("upBrand").addEventListener("change",e=>{
+ fillModels(e.target.value,"upModel",false);
+});
+
+$("searchBtn").addEventListener("click",renderResults);
+
+$("resetBtn").addEventListener("click",async()=>{
+
+ $("brandFilter").value="";
+ $("modelFilter").innerHTML='<option value="">সব মডেল</option>';
+ $("typeFilter").value="";
+ $("keyword").value="";
+
+ await renderResults();
+});
+
+$("uploadBtn").addEventListener("click",uploadFile);
+
+$("results").addEventListener("click",e=>{
+
+ const open=e.target.closest(".openFile");
+ if(open)openFile(open.dataset.id);
+
+ const del=e.target.closest(".deleteFile");
+ if(del)deleteFile(del.dataset.id,del.dataset.path);
+
+ const board=e.target.closest(".boardFile");
+ if(board)openBoardView(board.dataset.id);
+});
+
+$("keyword").addEventListener("keydown",e=>{
+ if(e.key==="Enter")renderResults();
+});
+
+/* Board Controls */
+
+$("closeBoard").addEventListener("click",()=>{
+ $("boardPanel").classList.add("hidden");
+});
+
+$("zoomIn").addEventListener("click",()=>{
+ boardScale=Math.min(8,boardScale*1.25);
+ applyBoardTransform();
+});
+
+$("zoomOut").addEventListener("click",()=>{
+ boardScale=Math.max(.05,boardScale/1.25);
+ applyBoardTransform();
+});
+
+$("rotateBoard").addEventListener("click",()=>{
+ boardRotation=(boardRotation+90)%360;
+ applyBoardTransform();
+});
+
+$("resetBoard").addEventListener("click",resetBoardTransform);
+
+$("clearPins").addEventListener("click",()=>{
+ $("boardMarkers").innerHTML="";
+ $("boardStatus").textContent="সব মার্কার মুছে ফেলা হয়েছে।";
+});
+
+$("boardStage").addEventListener("pointerdown",boardPointerDown);
+$("boardStage").addEventListener("pointermove",boardPointerMove);
+$("boardStage").addEventListener("pointerup",boardPointerUp);
+$("boardStage").addEventListener("pointercancel",boardPointerUp);
+
 init();
+
 })();
 </script>
+
 </body>
 </html>
