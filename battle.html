@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mini Free Fire 3D - Minimap & Jump</title>
+  <title>Mini Free Fire 3D - Medkit & Weapons</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
@@ -35,18 +35,6 @@
     .alive-num { color: #ffcc33; }
     .kill-num { color: #ff5b5b; }
     .coin-num { color: #4ade80; }
-
-    /* Mini-map */
-    #minimapWrap {
-      position: fixed; top: 58px; right: 16px;
-      width: 112px; height: 112px;
-      border-radius: 50%;
-      overflow: hidden;
-      background: rgba(10, 18, 28, 0.75);
-      border: 2px solid rgba(255,255,255,0.35);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
-    }
-    #minimap { display: block; width: 100%; height: 100%; }
 
     /* Crosshair */
     #crosshair {
@@ -135,23 +123,18 @@
       background: rgba(255,255,255,0.6);
     }
     .action-btns {
-      position: fixed; right: 20px; bottom: 26px;
-      display: flex; gap: 10px; align-items: flex-end; pointer-events: auto;
-    }
-    .btn-col {
-      display: flex; flex-direction: column; gap: 10px; align-items: center;
+      position: fixed; right: 24px; bottom: 26px;
+      display: flex; gap: 14px; align-items: flex-end; pointer-events: auto;
     }
     .btn-circle {
-      width: 58px; height: 58px; border-radius: 50%;
+      width: 68px; height: 68px; border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.35);
-      color: #fff; font-weight: 800; font-size: 12px;
+      color: #fff; font-weight: 800; font-size: 13px;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; backdrop-filter: blur(4px);
     }
     #fireBtn { width: 82px; height: 82px; background: rgba(239,68,68,0.82); font-size: 15px; }
-    #reloadBtn { background: rgba(234,179,8,0.75); width: 52px; height: 52px; }
-    #jumpBtn { background: rgba(56,189,248,0.78); width: 56px; height: 56px; font-size: 11px; }
-
+    #reloadBtn { background: rgba(234,179,8,0.75); width: 56px; height: 56px; }
     #zoneWarn {
       position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
       background: rgba(220,38,38,0.88); padding: 6px 14px; border-radius: 20px;
@@ -197,15 +180,15 @@
 <!-- Main Menu -->
 <div id="menu">
   <h1>Mini Free Fire 3D</h1>
-  <div class="subtitle">বাস্তবসম্মত ৩ডি ক্যারেক্টার, মিনি-ম্যাপ, জাম্প, মেডকিট, শটগান, SMG ও AR</div>
+  <div class="subtitle">বাস্তবসম্মত ৩ডি ক্যারেক্টার, মেডকিট, শটগান, SMG ও ARসহ স্মুথ কলিশন</div>
   <div class="wallet-card">
     কয়েন ব্যালেন্স: <strong id="menuCoins" style="color:#4ade80;">2000</strong> 🪙<br>
     <span style="font-size:12px;color:#cbd5e1;">এন্ট্রি ফি: 1000 | বিজয় পুরস্কার: 2000</span>
   </div>
   <button class="play-btn" id="startBtn">ম্যাচ শুরু করুন (1000 🪙)</button>
   <div class="controls-hint">
-    PC: WASD চলুন • Space লাফ • মাউস ক্যামেরা • 1/2/3 অস্ত্র বদল • R রিলোড<br>
-    Mobile: জয়স্টিক • JUMP বাটন • AR/SG/SMG • FIRE
+    PC: WASD চলুন • মাউস/ড্র্যাগ ক্যামেরা • 1/2/3 অস্ত্র বদল • R রিলোড<br>
+    Mobile: বাম জয়স্টিক • ডান সোয়াইপ ক্যামেরা • AR/SG/SMG • FIRE
   </div>
 </div>
 
@@ -220,7 +203,6 @@
       <span class="coin-num">🪙 <span id="hudCoins">1000</span></span>
     </div>
   </div>
-  <div id="minimapWrap"><canvas id="minimap" width="112" height="112"></canvas></div>
   <div id="zoneWarn">⚠️ সেফ জোনের বাইরে! ভেতরে যান</div>
   <div id="pickupToast">+75 HP মেডকিট!</div>
   <div id="crosshair"></div>
@@ -243,10 +225,7 @@
   <div class="touch-controls">
     <div id="joystick"><div id="stick"></div></div>
     <div class="action-btns">
-      <div class="btn-col">
-        <div class="btn-circle" id="jumpBtn">JUMP</div>
-        <div class="btn-circle" id="reloadBtn">R</div>
-      </div>
+      <div class="btn-circle" id="reloadBtn">R</div>
       <div class="btn-circle" id="fireBtn">FIRE</div>
     </div>
   </div>
@@ -406,6 +385,7 @@
   function spawnMedkits() {
     medkits.forEach(m => scene.remove(m.mesh));
     medkits = [];
+    // Place medkits near trees & cover crates
     for (let i = 0; i < obstacles.length; i++) {
       if (i % 2 !== 0) continue;
       const o = obstacles[i];
@@ -605,74 +585,14 @@
     };
   }
 
-  // === Mini-map Renderer ===
-  const mmCanvas = document.getElementById('minimap');
-  const mmCtx = mmCanvas.getContext('2d');
-  function drawMinimap() {
-    const w = mmCanvas.width, h = mmCanvas.height;
-    const cx = w / 2, cy = h / 2;
-    const scale = 0.72;
-
-    mmCtx.clearRect(0, 0, w, h);
-
-    // Safe Zone circle
-    mmCtx.beginPath();
-    mmCtx.arc(cx, cy, zoneRadius * scale, 0, Math.PI * 2);
-    mmCtx.strokeStyle = '#38bdf8';
-    mmCtx.lineWidth = 1.8;
-    mmCtx.stroke();
-
-    // Medkits (green dots)
-    mmCtx.fillStyle = '#4ade80';
-    for (const m of medkits) {
-      const mx = cx + m.x * scale;
-      const my = cy + m.z * scale;
-      mmCtx.fillRect(mx - 1.5, my - 1.5, 3, 3);
-    }
-
-    // Enemies (red dots)
-    mmCtx.fillStyle = '#ef4444';
-    for (const e of enemies) {
-      const ex = cx + e.model.root.position.x * scale;
-      const ey = cy + e.model.root.position.z * scale;
-      mmCtx.beginPath();
-      mmCtx.arc(ex, ey, 2.5, 0, Math.PI * 2);
-      mmCtx.fill();
-    }
-
-    // Player (white arrow)
-    const px = cx + playerPos.x * scale;
-    const py = cy + playerPos.z * scale;
-    mmCtx.save();
-    mmCtx.translate(px, py);
-    mmCtx.rotate(-playerYaw);
-    mmCtx.fillStyle = '#ffffff';
-    mmCtx.beginPath();
-    mmCtx.moveTo(0, -5);
-    mmCtx.lineTo(3.5, 4);
-    mmCtx.lineTo(-3.5, 4);
-    mmCtx.closePath();
-    mmCtx.fill();
-    mmCtx.restore();
-  }
-
   // === Game State ===
   let isPlaying = false, playerModel = null;
   let playerPos = new THREE.Vector3(0, 0, 0);
-  let playerVelY = 0;
-  let isGrounded = true;
   let playerYaw = 0, playerPitch = 0.15;
   let playerHP = 350; const maxPlayerHP = 350;
   let reloading = false, kills = 0, fireCooldown = 0;
   let enemies = [], bullets = [];
   const keys = {}; let joyX = 0, joyY = 0, isFiring = false;
-
-  function triggerJump() {
-    if (!isPlaying || !isGrounded) return;
-    playerVelY = 9.5;
-    isGrounded = false;
-    playTone(320, 0.1, 'sine', 0.08);
-  }
 
   function switchWeapon(key) {
     if (!WEAPONS[key] || currentWeaponKey === key) return;
@@ -692,7 +612,6 @@
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
     if (e.code === 'KeyR') triggerReload();
-    if (e.code === 'Space') triggerJump();
     if (e.code === 'Digit1') switchWeapon('AR');
     if (e.code === 'Digit2') switchWeapon('SHOTGUN');
     if (e.code === 'Digit3') switchWeapon('SMG');
@@ -738,7 +657,6 @@
   fireBtn.addEventListener('pointerup', () => { isFiring = false; });
   fireBtn.addEventListener('pointerleave', () => { isFiring = false; });
   document.getElementById('reloadBtn').addEventListener('click', e => { e.stopPropagation(); triggerReload(); });
-  document.getElementById('jumpBtn').addEventListener('pointerdown', e => { e.stopPropagation(); triggerJump(); });
 
   function triggerReload() {
     const w = WEAPONS[currentWeaponKey];
@@ -831,7 +749,6 @@
     spawnMedkits();
 
     playerPos.set(0, 0, 0);
-    playerVelY = 0; isGrounded = true;
     resolveEntityCollision(playerPos, 0.48);
     playerYaw = 0; playerPitch = 0.15;
     playerHP = maxPlayerHP;
@@ -905,21 +822,10 @@
       playerPos.z += moveVec.z * moveSpeed * dt;
       resolveEntityCollision(playerPos, 0.48);
 
-      // Jump gravity
-      if (!isGrounded) {
-        playerPos.y += playerVelY * dt;
-        playerVelY -= 24 * dt;
-        if (playerPos.y <= 0) {
-          playerPos.y = 0;
-          playerVelY = 0;
-          isGrounded = true;
-        }
-      }
-
       const actualSpeed = Math.hypot(playerPos.x - prevPos.x, playerPos.z - prevPos.z) / Math.max(dt, 0.0001);
       playerModel.root.position.copy(playerPos);
       playerModel.root.rotation.y = playerYaw + Math.PI;
-      playerModel.animate(isGrounded ? actualSpeed : 0.05, dt);
+      playerModel.animate(actualSpeed, dt);
 
       // Medkit pickup & animation
       for (let i = medkits.length - 1; i >= 0; i--) {
@@ -1017,7 +923,7 @@
           }
         } else if (!remove && !b.fromPlayer) {
           if (Math.hypot(b.mesh.position.x - playerPos.x, b.mesh.position.z - playerPos.z) < 0.65 &&
-              b.mesh.position.y > playerPos.y + 0.1 && b.mesh.position.y < playerPos.y + 2.0) {
+              b.mesh.position.y > 0.1 && b.mesh.position.y < 2.0) {
             playerHP -= b.damage;
             updateHUD();
             remove = true;
@@ -1027,8 +933,6 @@
 
         if (remove) { scene.remove(b.mesh); bullets.splice(i, 1); }
       }
-
-      drawMinimap();
     }
 
     renderer.render(scene, camera);
