@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mini Free Fire 3D - Medkit & Weapons</title>
+  <title>Mini Free Fire 3D - 5 Enemies in 5 Spots</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
@@ -35,6 +35,18 @@
     .alive-num { color: #ffcc33; }
     .kill-num { color: #ff5b5b; }
     .coin-num { color: #4ade80; }
+
+    /* Mini-map */
+    #minimapWrap {
+      position: fixed; top: 58px; right: 16px;
+      width: 112px; height: 112px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: rgba(10, 18, 28, 0.75);
+      border: 2px solid rgba(255,255,255,0.35);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    }
+    #minimap { display: block; width: 100%; height: 100%; }
 
     /* Crosshair */
     #crosshair {
@@ -123,18 +135,23 @@
       background: rgba(255,255,255,0.6);
     }
     .action-btns {
-      position: fixed; right: 24px; bottom: 26px;
-      display: flex; gap: 14px; align-items: flex-end; pointer-events: auto;
+      position: fixed; right: 20px; bottom: 26px;
+      display: flex; gap: 10px; align-items: flex-end; pointer-events: auto;
+    }
+    .btn-col {
+      display: flex; flex-direction: column; gap: 10px; align-items: center;
     }
     .btn-circle {
-      width: 68px; height: 68px; border-radius: 50%;
+      width: 58px; height: 58px; border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.35);
-      color: #fff; font-weight: 800; font-size: 13px;
+      color: #fff; font-weight: 800; font-size: 12px;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; backdrop-filter: blur(4px);
     }
     #fireBtn { width: 82px; height: 82px; background: rgba(239,68,68,0.82); font-size: 15px; }
-    #reloadBtn { background: rgba(234,179,8,0.75); width: 56px; height: 56px; }
+    #reloadBtn { background: rgba(234,179,8,0.75); width: 52px; height: 52px; }
+    #jumpBtn { background: rgba(56,189,248,0.78); width: 56px; height: 56px; font-size: 11px; }
+
     #zoneWarn {
       position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
       background: rgba(220,38,38,0.88); padding: 6px 14px; border-radius: 20px;
@@ -155,15 +172,19 @@
     }
     #gameOver { display: none; }
     h1 {
-      font-size: 30px; margin-bottom: 8px;
+      font-size: 30px; margin-bottom: 6px;
       background: linear-gradient(90deg, #facc15, #f97316);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .subtitle { color: #cbd5e1; font-size: 14px; margin-bottom: 20px; max-width: 360px; }
+    .brand-tag {
+      font-size: 12px; color: #38bdf8; font-weight: 700; margin-bottom: 10px;
+    }
+    .subtitle { color: #cbd5e1; font-size: 14px; margin-bottom: 18px; max-width: 360px; }
     .wallet-card {
       background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
-      padding: 12px 24px; border-radius: 14px; margin-bottom: 22px; font-size: 15px;
+      padding: 12px 24px; border-radius: 14px; margin-bottom: 20px; font-size: 15px;
     }
+    .wallet-status { font-size: 11px; color: #94a3b8; margin-top: 6px; }
     .play-btn {
       background: linear-gradient(135deg, #f97316, #ef4444);
       border: none; color: #fff; padding: 14px 36px; border-radius: 12px;
@@ -180,15 +201,17 @@
 <!-- Main Menu -->
 <div id="menu">
   <h1>Mini Free Fire 3D</h1>
-  <div class="subtitle">বাস্তবসম্মত ৩ডি ক্যারেক্টার, মেডকিট, শটগান, SMG ও ARসহ স্মুথ কলিশন</div>
+  <div class="brand-tag">MP book • 5 Zones Battle</div>
+  <div class="subtitle">৫টি আলাদা জায়গায় ৫টি এনিমি, মিনি-ম্যাপ, জাম্প, মেডকিট, শটগান, SMG ও AR</div>
   <div class="wallet-card">
     কয়েন ব্যালেন্স: <strong id="menuCoins" style="color:#4ade80;">2000</strong> 🪙<br>
     <span style="font-size:12px;color:#cbd5e1;">এন্ট্রি ফি: 1000 | বিজয় পুরস্কার: 2000</span>
+    <div class="wallet-status" id="walletStatus">ওয়ালেট: লোকাল মোড (Supabase রেডি)</div>
   </div>
   <button class="play-btn" id="startBtn">ম্যাচ শুরু করুন (1000 🪙)</button>
   <div class="controls-hint">
-    PC: WASD চলুন • মাউস/ড্র্যাগ ক্যামেরা • 1/2/3 অস্ত্র বদল • R রিলোড<br>
-    Mobile: বাম জয়স্টিক • ডান সোয়াইপ ক্যামেরা • AR/SG/SMG • FIRE
+    PC: WASD চলুন • Space লাফ • মাউস ক্যামেরা • 1/2/3 অস্ত্র বদল • R রিলোড<br>
+    Mobile: জয়স্টিক • JUMP বাটন • AR/SG/SMG • FIRE
   </div>
 </div>
 
@@ -196,13 +219,14 @@
 <div id="hud">
   <div class="top-bar">
     <div class="stat-box">
-      <span>জীবিত: <span class="alive-num" id="aliveText">21</span></span>
+      <span>জীবিত: <span class="alive-num" id="aliveText">6</span></span>
       <span>কিল: <span class="kill-num" id="killText">0</span></span>
     </div>
     <div class="stat-box">
       <span class="coin-num">🪙 <span id="hudCoins">1000</span></span>
     </div>
   </div>
+  <div id="minimapWrap"><canvas id="minimap" width="112" height="112"></canvas></div>
   <div id="zoneWarn">⚠️ সেফ জোনের বাইরে! ভেতরে যান</div>
   <div id="pickupToast">+75 HP মেডকিট!</div>
   <div id="crosshair"></div>
@@ -225,7 +249,10 @@
   <div class="touch-controls">
     <div id="joystick"><div id="stick"></div></div>
     <div class="action-btns">
-      <div class="btn-circle" id="reloadBtn">R</div>
+      <div class="btn-col">
+        <div class="btn-circle" id="jumpBtn">JUMP</div>
+        <div class="btn-circle" id="reloadBtn">R</div>
+      </div>
       <div class="btn-circle" id="fireBtn">FIRE</div>
     </div>
   </div>
@@ -240,16 +267,65 @@
 </div>
 
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
-  // === Wallet ===
+  // === MP book / Supabase Wallet Config ===
+  const SUPABASE_URL = '';
+  const SUPABASE_ANON_KEY = '';
+  const PLAYER_ID = localStorage.getItem('mp_player_id') || 'guest_player';
+
+  let sbClient = null;
+  if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
+    sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+
   let coins = parseInt(localStorage.getItem('mp_ff3d_coins') || '2000', 10);
-  const saveCoins = () => {
-    localStorage.setItem('mp_ff3d_coins', coins);
+  const statusEl = document.getElementById('walletStatus');
+
+  const renderCoins = () => {
     document.getElementById('menuCoins').textContent = coins;
     document.getElementById('hudCoins').textContent = coins;
   };
-  saveCoins();
+
+  async function syncCoins(reason = 'update') {
+    coins = Math.max(0, Math.round(coins));
+    localStorage.setItem('mp_ff3d_coins', coins);
+    renderCoins();
+
+    if (!sbClient) {
+      statusEl.textContent = 'ওয়ালেট: লোকাল মোড (MP book প্রস্তুত)';
+      return;
+    }
+
+    try {
+      const { error } = await sbClient
+        .from('wallets')
+        .upsert({ user_id: PLAYER_ID, coins, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      statusEl.textContent = error ? 'ওয়ালেট: লোকাল ফলব্যাক সক্রিয়' : `ওয়ালেট: Supabase সিঙ্কড (${reason})`;
+    } catch (_) {
+      statusEl.textContent = 'ওয়ালেট: অফলাইন ফলব্যাক সক্রিয়';
+    }
+  }
+
+  async function loadCloudCoins() {
+    renderCoins();
+    if (!sbClient) return;
+    try {
+      const { data, error } = await sbClient
+        .from('wallets')
+        .select('coins')
+        .eq('user_id', PLAYER_ID)
+        .single();
+      if (!error && data && typeof data.coins === 'number') {
+        coins = data.coins;
+        localStorage.setItem('mp_ff3d_coins', coins);
+        renderCoins();
+        statusEl.textContent = 'ওয়ালেট: Supabase থেকে লোড হয়েছে';
+      }
+    } catch (_) {}
+  }
+  loadCloudCoins();
 
   // === Weapons Config ===
   const WEAPONS = {
@@ -320,6 +396,15 @@
   zoneMesh.position.y = 0.08;
   scene.add(zoneMesh);
 
+  // 5 Specific Enemy Spots across the map
+  const ENEMY_SPOTS = [
+    { name: 'উত্তর-পশ্চিম', x: -28, z: -26 },
+    { name: 'উত্তর-পূর্ব',   x:  28, z: -26 },
+    { name: 'দক্ষিণ-পূর্ব',  x:  28, z:  26 },
+    { name: 'দক্ষিণ-পশ্চিম', x: -28, z:  26 },
+    { name: 'মধ্য-উত্তর',    x:   0, z: -38 }
+  ];
+
   // Obstacles & Medkits
   const obstacles = [];
   let medkits = [];
@@ -356,6 +441,7 @@
       const x = (Math.random() - 0.5) * 130;
       const z = (Math.random() - 0.5) * 130;
       if (Math.hypot(x, z) < 11) continue;
+      if (ENEMY_SPOTS.some(s => Math.hypot(s.x - x, s.z - z) < 5.5)) continue;
       if (obstacles.some(o => Math.hypot(o.x - x, o.z - z) < 6.5)) continue;
 
       if (i % 3 === 0) {
@@ -385,7 +471,6 @@
   function spawnMedkits() {
     medkits.forEach(m => scene.remove(m.mesh));
     medkits = [];
-    // Place medkits near trees & cover crates
     for (let i = 0; i < obstacles.length; i++) {
       if (i % 2 !== 0) continue;
       const o = obstacles[i];
@@ -585,14 +670,63 @@
     };
   }
 
+  // === Mini-map Renderer ===
+  const mmCanvas = document.getElementById('minimap');
+  const mmCtx = mmCanvas.getContext('2d');
+  function drawMinimap() {
+    const w = mmCanvas.width, h = mmCanvas.height;
+    const cx = w / 2, cy = h / 2;
+    const scale = 0.72;
+
+    mmCtx.clearRect(0, 0, w, h);
+
+    mmCtx.beginPath();
+    mmCtx.arc(cx, cy, zoneRadius * scale, 0, Math.PI * 2);
+    mmCtx.strokeStyle = '#38bdf8';
+    mmCtx.lineWidth = 1.8;
+    mmCtx.stroke();
+
+    mmCtx.fillStyle = '#4ade80';
+    for (const m of medkits) {
+      mmCtx.fillRect(cx + m.x * scale - 1.5, cy + m.z * scale - 1.5, 3, 3);
+    }
+
+    mmCtx.fillStyle = '#ef4444';
+    for (const e of enemies) {
+      mmCtx.beginPath();
+      mmCtx.arc(cx + e.model.root.position.x * scale, cy + e.model.root.position.z * scale, 2.5, 0, Math.PI * 2);
+      mmCtx.fill();
+    }
+
+    mmCtx.save();
+    mmCtx.translate(cx + playerPos.x * scale, cy + playerPos.z * scale);
+    mmCtx.rotate(-playerYaw);
+    mmCtx.fillStyle = '#ffffff';
+    mmCtx.beginPath();
+    mmCtx.moveTo(0, -5);
+    mmCtx.lineTo(3.5, 4);
+    mmCtx.lineTo(-3.5, 4);
+    mmCtx.closePath();
+    mmCtx.fill();
+    mmCtx.restore();
+  }
+
   // === Game State ===
   let isPlaying = false, playerModel = null;
   let playerPos = new THREE.Vector3(0, 0, 0);
-  let playerYaw = 0, playerPitch = 0.15;
+  let playerVelY = 0, isGrounded = true;
+  let playerYaw = 0, playerPitch = 0.15, recoilPitch = 0;
   let playerHP = 350; const maxPlayerHP = 350;
   let reloading = false, kills = 0, fireCooldown = 0;
   let enemies = [], bullets = [];
   const keys = {}; let joyX = 0, joyY = 0, isFiring = false;
+
+  function triggerJump() {
+    if (!isPlaying || !isGrounded) return;
+    playerVelY = 9.5;
+    isGrounded = false;
+    playTone(320, 0.1, 'sine', 0.08);
+  }
 
   function switchWeapon(key) {
     if (!WEAPONS[key] || currentWeaponKey === key) return;
@@ -612,6 +746,7 @@
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
     if (e.code === 'KeyR') triggerReload();
+    if (e.code === 'Space') triggerJump();
     if (e.code === 'Digit1') switchWeapon('AR');
     if (e.code === 'Digit2') switchWeapon('SHOTGUN');
     if (e.code === 'Digit3') switchWeapon('SMG');
@@ -657,12 +792,14 @@
   fireBtn.addEventListener('pointerup', () => { isFiring = false; });
   fireBtn.addEventListener('pointerleave', () => { isFiring = false; });
   document.getElementById('reloadBtn').addEventListener('click', e => { e.stopPropagation(); triggerReload(); });
+  document.getElementById('jumpBtn').addEventListener('pointerdown', e => { e.stopPropagation(); triggerJump(); });
 
   function triggerReload() {
     const w = WEAPONS[currentWeaponKey];
     if (reloading || w.ammo === w.maxAmmo) return;
     reloading = true;
     const keySnap = currentWeaponKey;
+    playTone(420, 0.12, 'sine', 0.08);
     document.getElementById('reloadMsg').textContent = `${w.name} রিলোড হচ্ছে...`;
     setTimeout(() => {
       if (currentWeaponKey === keySnap && reloading) {
@@ -680,6 +817,7 @@
     if (w.ammo <= 0) { triggerReload(); return; }
     w.ammo--;
     fireCooldown = w.fireRate;
+    recoilPitch = Math.min(0.08, recoilPitch + (currentWeaponKey === 'SHOTGUN' ? 0.045 : 0.018));
     playTone(w.freq, currentWeaponKey === 'SHOTGUN' ? 0.14 : 0.08, 'triangle', currentWeaponKey === 'SHOTGUN' ? 0.2 : 0.13);
     playerModel.muzzle.visible = true;
     setTimeout(() => { if (playerModel) playerModel.muzzle.visible = false; }, 45);
@@ -732,10 +870,10 @@
     document.getElementById('killText').textContent = kills;
   }
 
-  function startMatch() {
+  async function startMatch() {
     if (coins < 1000) coins = 2000;
     coins -= 1000;
-    saveCoins();
+    await syncCoins('entry_1000');
 
     Object.values(WEAPONS).forEach(w => { w.ammo = w.maxAmmo; });
     currentWeaponKey = 'AR';
@@ -749,6 +887,7 @@
     spawnMedkits();
 
     playerPos.set(0, 0, 0);
+    playerVelY = 0; isGrounded = true; recoilPitch = 0;
     resolveEntityCollision(playerPos, 0.48);
     playerYaw = 0; playerPitch = 0.15;
     playerHP = maxPlayerHP;
@@ -759,18 +898,26 @@
     });
     scene.add(playerModel.root);
 
+    // Spawn 5 enemies in 5 designated spots
     const shirts = [0x991b1b, 0x3f6212, 0x7c2d12, 0x4c1d95, 0x155e75];
-    for (let i = 0; i < 20; i++) {
-      const ang = (i / 20) * Math.PI * 2 + Math.random() * 0.3;
-      const dist = 18 + Math.random() * 48;
+    for (let i = 0; i < ENEMY_SPOTS.length; i++) {
+      const spot = ENEMY_SPOTS[i];
       const model = createRealisticHuman({
         shirtColor: shirts[i % shirts.length], vestColor: 0x262626, pantsColor: 0x27272a,
         skinColor: i % 2 === 0 ? 0xc68642 : 0xe0ac69, helmetColor: 0x3f3f46
       });
-      model.root.position.set(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
+      model.root.position.set(spot.x, 0, spot.z);
       resolveEntityCollision(model.root.position, 0.48);
       scene.add(model.root);
-      enemies.push({ model, hp: 140, shootTimer: 1 + Math.random() * 2, moveTimer: 0, moveDir: Math.random() * Math.PI * 2 });
+      enemies.push({
+        model,
+        spotX: spot.x,
+        spotZ: spot.z,
+        hp: 140,
+        shootTimer: 1 + Math.random() * 1.5,
+        moveTimer: 0,
+        moveDir: Math.random() * Math.PI * 2
+      });
     }
 
     document.getElementById('menu').style.display = 'none';
@@ -780,13 +927,19 @@
     updateHUD();
   }
 
-  function endMatch(won) {
+  async function endMatch(won) {
     isPlaying = false;
-    if (won) { coins += 2000; saveCoins(); }
+    if (won) {
+      coins += 2000;
+      playTone(740, 0.25, 'triangle', 0.18);
+      await syncCoins('win_2000');
+    } else {
+      await syncCoins('loss');
+    }
     document.getElementById('hud').style.display = 'none';
     document.getElementById('gameOver').style.display = 'flex';
     document.getElementById('overTitle').textContent = won ? 'BOOYAH! বিজয়!' : 'আপনি পরাজিত হয়েছেন';
-    document.getElementById('overDesc').textContent = won ? 'আপনি শেষ পর্যন্ত বেঁচে ছিলেন এবং 2000 কয়েন জিতেছেন!' : 'আবার চেষ্টা করুন!';
+    document.getElementById('overDesc').textContent = won ? '৫টি এনিমিকে হারিয়ে আপনি 2000 কয়েন জিতেছেন!' : 'আবার চেষ্টা করুন!';
     document.getElementById('overStats').innerHTML = `কিল: <strong>${kills}</strong> &nbsp;|&nbsp; বর্তমান কয়েন: <strong style="color:#4ade80;">${coins} 🪙</strong>`;
   }
 
@@ -800,6 +953,7 @@
 
     if (isPlaying && playerModel) {
       if (fireCooldown > 0) fireCooldown -= dt;
+      recoilPitch = Math.max(0, recoilPitch - dt * 0.25);
       if (isFiring) shootPlayer();
 
       let forward = 0, right = 0;
@@ -822,12 +976,21 @@
       playerPos.z += moveVec.z * moveSpeed * dt;
       resolveEntityCollision(playerPos, 0.48);
 
+      if (!isGrounded) {
+        playerPos.y += playerVelY * dt;
+        playerVelY -= 24 * dt;
+        if (playerPos.y <= 0) {
+          playerPos.y = 0;
+          playerVelY = 0;
+          isGrounded = true;
+        }
+      }
+
       const actualSpeed = Math.hypot(playerPos.x - prevPos.x, playerPos.z - prevPos.z) / Math.max(dt, 0.0001);
       playerModel.root.position.copy(playerPos);
       playerModel.root.rotation.y = playerYaw + Math.PI;
-      playerModel.animate(actualSpeed, dt);
+      playerModel.animate(isGrounded ? actualSpeed : 0.05, dt);
 
-      // Medkit pickup & animation
       for (let i = medkits.length - 1; i >= 0; i--) {
         const m = medkits[i];
         m.bob += dt * 3;
@@ -843,13 +1006,14 @@
         }
       }
 
-      const camDist = 4.6, camHeight = 2.35 + playerPitch * 2.2, shoulderOffset = 0.72;
+      const effPitch = playerPitch + recoilPitch;
+      const camDist = 4.6, camHeight = 2.35 + effPitch * 2.2, shoulderOffset = 0.72;
       camera.position.set(
         playerPos.x + sinY * camDist + cosY * shoulderOffset,
         playerPos.y + camHeight,
         playerPos.z + cosY * camDist - sinY * shoulderOffset
       );
-      camera.lookAt(playerPos.x - sinY * 12, playerPos.y + 1.55 - playerPitch * 3, playerPos.z - cosY * 12);
+      camera.lookAt(playerPos.x - sinY * 12, playerPos.y + 1.55 - effPitch * 3, playerPos.z - cosY * 12);
 
       zoneRadius = Math.max(12, zoneRadius - dt * 0.45);
       zoneMesh.scale.setScalar(zoneRadius / 75);
@@ -866,13 +1030,20 @@
         const ePos = e.model.root.position;
         const dist = Math.hypot(playerPos.x - ePos.x, playerPos.z - ePos.z);
         const angleToPlayer = Math.atan2(playerPos.x - ePos.x, playerPos.z - ePos.z);
+        const distFromSpot = Math.hypot(ePos.x - e.spotX, ePos.z - e.spotZ);
 
         e.moveTimer -= dt;
         if (e.moveTimer <= 0) {
-          e.moveTimer = 1.5 + Math.random() * 2;
-          e.moveDir = dist > 26 ? angleToPlayer : angleToPlayer + (Math.random() - 0.5) * 2.2;
+          e.moveTimer = 1.4 + Math.random() * 1.6;
+          if (distFromSpot > 12) {
+            e.moveDir = Math.atan2(e.spotX - ePos.x, e.spotZ - ePos.z);
+          } else if (dist < 28) {
+            e.moveDir = angleToPlayer + (Math.random() - 0.5) * 1.8;
+          } else {
+            e.moveDir = Math.random() * Math.PI * 2;
+          }
         }
-        const eSpeed = 3.2;
+        const eSpeed = 2.8;
         const prevEX = ePos.x, prevEZ = ePos.z;
         ePos.x += Math.sin(e.moveDir) * eSpeed * dt;
         ePos.z += Math.cos(e.moveDir) * eSpeed * dt;
@@ -912,6 +1083,7 @@
               flashHitMarker();
               remove = true;
               if (e.hp <= 0) {
+                playTone(520, 0.14, 'square', 0.08);
                 scene.remove(e.model.root);
                 enemies.splice(j, 1);
                 kills++;
@@ -923,7 +1095,7 @@
           }
         } else if (!remove && !b.fromPlayer) {
           if (Math.hypot(b.mesh.position.x - playerPos.x, b.mesh.position.z - playerPos.z) < 0.65 &&
-              b.mesh.position.y > 0.1 && b.mesh.position.y < 2.0) {
+              b.mesh.position.y > playerPos.y + 0.1 && b.mesh.position.y < playerPos.y + 2.0) {
             playerHP -= b.damage;
             updateHUD();
             remove = true;
@@ -933,6 +1105,8 @@
 
         if (remove) { scene.remove(b.mesh); bullets.splice(i, 1); }
       }
+
+      drawMinimap();
     }
 
     renderer.render(scene, camera);
