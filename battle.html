@@ -207,52 +207,194 @@ async function refreshWallet() {
 
 /* THREE JS WORLD */
 let scene, camera, renderer, clock;
-let player, gun, muzzleFlash, zoneRing;
+let player, playerRig, muzzleFlash, zoneRing;
 let move = { x: 0, y: 0 };
 let joyActive = false, fireActive = false;
 let worldReady = false;
 const keys = {};
 
 function material(color) {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.1 });
 }
 
 function box(w, h, d, color) {
-  return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(color));
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(color));
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
 }
 
 function sphere(r, color) {
-  return new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), material(color));
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), material(color));
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+/* HUMANOID CHARACTER BUILDER */
+function createHumanoid(opts) {
+  const root = new THREE.Group();
+
+  const skinColor = opts.skin || 0xe5b083;
+  const shirtColor = opts.shirt || 0x1e88e5;
+  const pantsColor = opts.pants || 0x263238;
+  const hairColor = opts.hair || 0x1f1610;
+  const shoeColor = 0x151515;
+
+  // Pelvis / Hip
+  const hip = box(1.5, 0.55, 1.0, pantsColor);
+  hip.position.y = 1.95;
+  root.add(hip);
+
+  // Torso / Chest
+  const torso = box(1.75, 1.85, 1.05, shirtColor);
+  torso.position.y = 3.1;
+  root.add(torso);
+
+  // Neck
+  const neck = box(0.55, 0.35, 0.55, skinColor);
+  neck.position.y = 4.15;
+  root.add(neck);
+
+  // Head Group (Head + Hair/Cap + Eyes)
+  const headGroup = new THREE.Group();
+  headGroup.position.y = 4.75;
+
+  const headMesh = box(1.15, 1.2, 1.15, skinColor);
+  headGroup.add(headMesh);
+
+  // Hair / Cap on top & back (-Z is forward)
+  const hairTop = box(1.22, 0.38, 1.22, hairColor);
+  hairTop.position.set(0, 0.5, 0.04);
+  headGroup.add(hairTop);
+
+  const hairBack = box(1.2, 0.95, 0.25, hairColor);
+  hairBack.position.set(0, 0.1, 0.52);
+  headGroup.add(hairBack);
+
+  // Eyes (facing -Z)
+  const eyeL = box(0.18, 0.14, 0.08, 0x111111);
+  eyeL.position.set(-0.28, 0.08, -0.58);
+  headGroup.add(eyeL);
+
+  const eyeR = box(0.18, 0.14, 0.08, 0x111111);
+  eyeR.position.set(0.28, 0.08, -0.58);
+  headGroup.add(eyeR);
+
+  root.add(headGroup);
+
+  // Left Leg (pivot at hip)
+  const leftLegPivot = new THREE.Group();
+  leftLegPivot.position.set(-0.42, 1.85, 0);
+  const lLeg = box(0.62, 1.45, 0.68, pantsColor);
+  lLeg.position.y = -0.72;
+  leftLegPivot.add(lLeg);
+  const lShoe = box(0.66, 0.35, 0.95, shoeColor);
+  lShoe.position.set(0, -1.55, -0.12);
+  leftLegPivot.add(lShoe);
+  root.add(leftLegPivot);
+
+  // Right Leg (pivot at hip)
+  const rightLegPivot = new THREE.Group();
+  rightLegPivot.position.set(0.42, 1.85, 0);
+  const rLeg = box(0.62, 1.45, 0.68, pantsColor);
+  rLeg.position.y = -0.72;
+  rightLegPivot.add(rLeg);
+  const rShoe = box(0.66, 0.35, 0.95, shoeColor);
+  rShoe.position.set(0, -1.55, -0.12);
+  rightLegPivot.add(rShoe);
+  root.add(rightLegPivot);
+
+  // Left Arm (pivot at shoulder)
+  const leftArmPivot = new THREE.Group();
+  leftArmPivot.position.set(-1.12, 3.8, 0);
+  const lArm = box(0.5, 1.35, 0.52, skinColor);
+  lArm.position.set(0.15, -0.45, -0.55);
+  lArm.rotation.x = -Math.PI / 3;
+  leftArmPivot.add(lArm);
+  root.add(leftArmPivot);
+
+  // Right Arm + Gun (pivot at shoulder)
+  const rightArmPivot = new THREE.Group();
+  rightArmPivot.position.set(1.12, 3.8, 0);
+  const rArm = box(0.5, 1.35, 0.52, skinColor);
+  rArm.position.set(-0.15, -0.45, -0.55);
+  rArm.rotation.x = -Math.PI / 3;
+  rightArmPivot.add(rArm);
+
+  // Rifle / Gun
+  const gunBody = box(0.32, 0.42, 2.4, 0x1e2226);
+  gunBody.position.set(-0.25, -0.72, -1.35);
+  rightArmPivot.add(gunBody);
+
+  const gunStock = box(0.3, 0.45, 0.75, 0x5d3a1a);
+  gunStock.position.set(-0.25, -0.78, -0.1);
+  rightArmPivot.add(gunStock);
+
+  let flashMesh = null;
+  if (opts.withFlash) {
+    flashMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.45, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffaa00 })
+    );
+    flashMesh.position.set(-0.25, -0.72, -2.75);
+    flashMesh.visible = false;
+    rightArmPivot.add(flashMesh);
+  }
+
+  root.add(rightArmPivot);
+
+  return {
+    root,
+    leftLegPivot,
+    rightLegPivot,
+    leftArmPivot,
+    rightArmPivot,
+    flashMesh,
+    walkPhase: Math.random() * Math.PI * 2
+  };
+}
+
+function animateHumanoid(rig, moving, dt, speedMul = 10) {
+  if (!rig) return;
+  if (moving) {
+    rig.walkPhase += dt * speedMul;
+    const swing = Math.sin(rig.walkPhase) * 0.65;
+    rig.leftLegPivot.rotation.x = swing;
+    rig.rightLegPivot.rotation.x = -swing;
+    rig.leftArmPivot.rotation.x = -swing * 0.35;
+    rig.rightArmPivot.rotation.x = swing * 0.2;
+  } else {
+    rig.leftLegPivot.rotation.x *= 0.8;
+    rig.rightLegPivot.rotation.x *= 0.8;
+    rig.leftArmPivot.rotation.x = THREE.MathUtils.lerp(rig.leftArmPivot.rotation.x, 0, 0.2);
+    rig.rightArmPivot.rotation.x = THREE.MathUtils.lerp(rig.rightArmPivot.rotation.x, 0, 0.2);
+  }
 }
 
 function spawnEnemies() {
   for (const e of enemies) scene.remove(e);
   enemies = [];
 
+  const enemyShirts = [0xb71c1c, 0x6a1b9a, 0x2e7d32, 0xef6c00, 0x37474f];
+  const enemySkins = [0xd89c72, 0xc48358, 0xe8b68c, 0xa96c46];
+
   for (let i = 0; i < 20; i++) {
-    const e = new THREE.Group();
+    const eRig = createHumanoid({
+      skin: enemySkins[i % enemySkins.length],
+      shirt: enemyShirts[i % enemyShirts.length],
+      pants: 0x1c2127,
+      hair: i % 2 ? 0x121212 : 0x3e2723,
+      withFlash: false
+    });
 
-    const b = box(2, 3, 1.5, i % 2 ? 0x9b2424 : 0x572c88);
-    b.position.y = 2.5;
-    e.add(b);
-
-    const h = sphere(1, 0xc88f66);
-    h.position.y = 4.7;
-    e.add(h);
-
-    const leg = box(2, 2, 1.5, 0x242424);
-    leg.position.y = 1;
-    e.add(leg);
-
-    const gunE = box(0.5, 0.5, 3, 0x171717);
-    gunE.position.set(1, 3, -2);
-    e.add(gunE);
-
+    const e = eRig.root;
     const angle = Math.random() * Math.PI * 2;
     const distance = 35 + Math.random() * 65;
     e.position.set(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
 
     e.userData = {
+      rig: eRig,
       hp: 100,
       speed: 2.1 + Math.random() * 1.1,
       cool: 1.0 + Math.random() * 1.5
@@ -347,34 +489,16 @@ function initWorld() {
   zoneRing.position.y = 0.15;
   scene.add(zoneRing);
 
-  /* PLAYER */
-  player = new THREE.Group();
-
-  const body = box(2, 3, 1.5, 0x1479b9);
-  body.position.y = 2.5;
-  player.add(body);
-
-  const head = sphere(1, 0xe9bd91);
-  head.position.y = 4.7;
-  player.add(head);
-
-  const legs = box(2, 2, 1.5, 0x263238);
-  legs.position.y = 1;
-  player.add(legs);
-
-  gun = box(0.5, 0.5, 3, 0x252525);
-  gun.position.set(1, 3.2, -2);
-  player.add(gun);
-
-  // Muzzle Flash
-  muzzleFlash = new THREE.Mesh(
-    new THREE.SphereGeometry(0.5, 8, 8),
-    new THREE.MeshBasicMaterial({ color: 0xffaa00 })
-  );
-  muzzleFlash.position.set(1, 3.2, -3.7);
-  muzzleFlash.visible = false;
-  player.add(muzzleFlash);
-
+  /* HUMANOID PLAYER */
+  playerRig = createHumanoid({
+    skin: 0xe9bd91,
+    shirt: 0x0288d1,
+    pants: 0x263238,
+    hair: 0x1a120b,
+    withFlash: true
+  });
+  player = playerRig.root;
+  muzzleFlash = playerRig.flashMesh;
   player.position.set(0, 0, 0);
   scene.add(player);
 
@@ -397,7 +521,9 @@ function movePlayer(dt) {
   }
 
   const length = Math.hypot(mx, my);
-  if (length > 0.08) {
+  const isMoving = length > 0.08;
+
+  if (isMoving) {
     const x = mx / Math.max(1, length);
     const z = my / Math.max(1, length);
 
@@ -406,18 +532,20 @@ function movePlayer(dt) {
     player.rotation.y = Math.atan2(-x, -z);
   }
 
+  animateHumanoid(playerRig, isMoving, dt, 11);
+
   player.position.x = THREE.MathUtils.clamp(player.position.x, -105, 105);
   player.position.z = THREE.MathUtils.clamp(player.position.z, -105, 105);
 
   const target = new THREE.Vector3(
     player.position.x,
-    player.position.y + 3.8,
+    player.position.y + 4.0,
     player.position.z
   );
 
   const behind = new THREE.Vector3(
     Math.sin(player.rotation.y) * 12,
-    7.5,
+    7.8,
     Math.cos(player.rotation.y) * 12
   );
 
@@ -435,9 +563,10 @@ function shoot() {
   ammo--;
   sfxShoot();
 
-  // Muzzle Flash Animation
-  muzzleFlash.visible = true;
-  setTimeout(() => { if (muzzleFlash) muzzleFlash.visible = false; }, 55);
+  if (muzzleFlash) {
+    muzzleFlash.visible = true;
+    setTimeout(() => { if (muzzleFlash) muzzleFlash.visible = false; }, 55);
+  }
 
   const direction = new THREE.Vector3(
     -Math.sin(player.rotation.y),
@@ -446,8 +575,8 @@ function shoot() {
   ).normalize();
 
   const start = player.position.clone();
-  start.y += 3.0;
-  start.addScaledVector(direction, 2.5);
+  start.y += 3.1;
+  start.addScaledVector(direction, 2.6);
 
   const bullet = new THREE.Mesh(
     new THREE.SphereGeometry(0.28, 8, 8),
@@ -471,7 +600,7 @@ function enemyShoot(e, dx, dz, dist) {
   sfxEnemyShoot();
   const dir = new THREE.Vector3(dx / dist, 0, dz / dist).normalize();
   const start = e.position.clone();
-  start.y += 3.0;
+  start.y += 3.1;
   start.addScaledVector(dir, 2.0);
 
   const bullet = new THREE.Mesh(
@@ -513,12 +642,15 @@ function enemyAI(dt) {
 
     e.userData.cool -= dt;
 
+    let moving = false;
     if (dist > 14) {
       e.position.x += (dx / dist) * e.userData.speed * dt;
       e.position.z += (dz / dist) * e.userData.speed * dt;
+      moving = true;
     }
 
-    // শত্রু ৩৮ ইউনিটের ভেতরে থাকলে গুলি ছুড়বে
+    animateHumanoid(e.userData.rig, moving, dt, 7.5);
+
     if (dist < 38 && e.userData.cool <= 0) {
       enemyShoot(e, dx, dz, dist);
       e.userData.cool = 1.4 + Math.random() * 1.4;
@@ -539,7 +671,6 @@ function enemyAI(dt) {
 
 /* BULLET COLLISION */
 function updateBullets(dt) {
-  // প্লেয়ারের গুলি
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
     b.mesh.position.addScaledVector(b.velocity, dt);
@@ -568,8 +699,7 @@ function updateBullets(dt) {
     }
   }
 
-  // শত্রুর গুলি
-  const pCenter = player.position.clone().add(new THREE.Vector3(0, 2.8, 0));
+  const pCenter = player.position.clone().add(new THREE.Vector3(0, 2.9, 0));
   for (let i = enemyBullets.length - 1; i >= 0; i--) {
     const eb = enemyBullets[i];
     eb.mesh.position.addScaledVector(eb.velocity, dt);
@@ -668,6 +798,7 @@ async function startGame() {
 
     player.position.set(0, 0, 0);
     player.rotation.set(0, 0, 0);
+    animateHumanoid(playerRig, false, 0);
 
     spawnEnemies();
 
