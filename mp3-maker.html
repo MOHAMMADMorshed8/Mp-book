@@ -101,8 +101,8 @@ placeholder="এখানে আপনার লেখা লিখুন..."></
 
 <select id="voiceSelect">
  <option value="auto">স্বয়ংক্রিয় ভয়েস</option>
- <option value="bn">বাংলা অনলাইন ভয়েস</option>
- <option value="en">English Online Voice</option>
+ <option value="bn">বাংলা ভয়েস</option>
+ <option value="en">English Voice</option>
 </select>
 
 <div class="row">
@@ -117,7 +117,7 @@ placeholder="এখানে আপনার লেখা লিখুন..."></
 </div>
 
 <small>
-বাংলা ও ইংরেজি ভয়েসের জন্য ইন্টারনেট সংযোগ প্রয়োজন হতে পারে।
+বাংলা ও ইংরেজি অনলাইন ভয়েসের জন্য ইন্টারনেট প্রয়োজন।
 </small>
 
 </div>
@@ -164,12 +164,12 @@ style="display:none"></audio>
 
 <small>
 ১. লেখা থেকে ভয়েস শুনতে লেখার বক্সে লিখুন।<br>
-২. ভয়েস নির্বাচন করুন।<br>
+২. বাংলা অথবা English ভয়েস নির্বাচন করুন।<br>
 ৩. শুনুন বাটনে চাপ দিন।<br>
 ৪. নিজের কণ্ঠ রেকর্ড করতে রেকর্ড শুরু চাপুন।<br>
 ৫. কথা বলা শেষ হলে রেকর্ড বন্ধ চাপুন।<br>
 ৬. MP3 ডাউনলোড চাপুন।<br><br>
-নোট: লেখা থেকে ভয়েস শোনা এবং মাইক্রোফোনের রেকর্ডিং আলাদা সুবিধা। মাইক্রোফোনের রেকর্ডিং MP3 হিসেবে ডাউনলোড হবে।
+নোট: লেখা থেকে ভয়েস এবং মাইক্রোফোনের রেকর্ডিং আলাদা সুবিধা।
 </small>
 </div>
 
@@ -182,9 +182,9 @@ style="display:none"></audio>
 <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 
 <script>
-// ===============================
+// ===================================
 // TEXT TO VOICE
-// ===============================
+// ===================================
 
 const textInput=document.getElementById("textInput");
 const voiceSelect=document.getElementById("voiceSelect");
@@ -194,12 +194,15 @@ let fallbackAudio=null;
 let fallbackChunks=[];
 let fallbackIndex=0;
 let fallbackStopped=false;
+let fallbackPaused=false;
+let speechToken=0;
 
 function nativeAvailable(){
  return "speechSynthesis" in window &&
  typeof window.SpeechSynthesisUtterance==="function";
 }
 
+// Browser voice list
 function loadVoices(){
  if(!nativeAvailable())return;
 
@@ -208,8 +211,8 @@ function loadVoices(){
 
  voiceSelect.innerHTML=
  '<option value="auto">স্বয়ংক্রিয় ভয়েস</option>'+
- '<option value="bn">বাংলা অনলাইন ভয়েস</option>'+
- '<option value="en">English Online Voice</option>';
+ '<option value="bn">বাংলা ভয়েস</option>'+
+ '<option value="en">English Voice</option>';
 
  voices.forEach((v,i)=>{
   const option=document.createElement("option");
@@ -249,9 +252,10 @@ function splitText(text,max=180){
  return chunks;
 }
 
-// Stop online audio
+// Stop online voice
 function stopFallback(){
  fallbackStopped=true;
+ fallbackPaused=false;
  fallbackChunks=[];
  fallbackIndex=0;
 
@@ -262,13 +266,36 @@ function stopFallback(){
  }
 }
 
+// Detect language automatically
+function detectLanguage(text){
+ const hasBangla=/[\u0980-\u09FF]/.test(text);
+ return hasBangla?"bn":"en";
+}
+
 // Online voice
 function playFallbackChunk(){
- if(fallbackStopped ||
- fallbackIndex>=fallbackChunks.length)return;
 
- const lang=voiceSelect.value==="en"?"en":"bn";
+ if(fallbackStopped || fallbackPaused)return;
+
+ if(fallbackIndex>=fallbackChunks.length){
+  voiceStatus.textContent="✅ ভয়েস শেষ হয়েছে।";
+  return;
+ }
+
+ const token=speechToken;
  const phrase=fallbackChunks[fallbackIndex++];
+
+ let lang=voiceSelect.value;
+
+ if(lang==="auto"){
+  lang=detectLanguage(phrase);
+ }
+
+ if(lang==="native:"+lang){
+  lang="bn";
+ }
+
+ if(lang!=="en")lang="bn";
 
  const url=
  "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+
@@ -278,22 +305,30 @@ function playFallbackChunk(){
   fallbackAudio=new Audio();
 
   fallbackAudio.addEventListener("ended",()=>{
-   playFallbackChunk();
+   if(token===speechToken){
+    playFallbackChunk();
+   }
   });
 
   fallbackAudio.addEventListener("error",()=>{
-   voiceStatus.textContent=
-   "ভয়েস লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+   if(token===speechToken){
+    voiceStatus.textContent=
+    "অনলাইন ভয়েস পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করুন অথবা Chrome-এ খুলুন।";
+   }
   });
  }
 
  fallbackAudio.src=url;
 
  fallbackAudio.play().then(()=>{
-  voiceStatus.textContent="🔊 ভয়েস চলছে...";
+  if(token===speechToken){
+   voiceStatus.textContent="🔊 অনলাইন ভয়েস চলছে...";
+  }
  }).catch(()=>{
-  voiceStatus.textContent=
-  "ভয়েস চালু হয়নি। Chrome-এ আবার চেষ্টা করুন।";
+  if(token===speechToken){
+   voiceStatus.textContent=
+   "ভয়েস চালু হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";
+  }
  });
 }
 
@@ -307,18 +342,27 @@ function speakText(){
   return;
  }
 
+ speechToken++;
+ const token=speechToken;
+
  stopFallback();
+
+ if(nativeAvailable()){
+  try{
+   speechSynthesis.cancel();
+  }catch(e){}
+ }
 
  const selected=voiceSelect.value;
 
+ // Native voice
  if(nativeAvailable() &&
- selected!=="bn" &&
- selected!=="en"){
+    selected!=="bn" &&
+    selected!=="en"){
 
   const voices=speechSynthesis.getVoices();
 
   if(voices.length){
-   speechSynthesis.cancel();
 
    const u=new SpeechSynthesisUtterance(text);
 
@@ -326,64 +370,107 @@ function speakText(){
     const index=Number(selected.split(":")[1]);
     if(voices[index])u.voice=voices[index];
    }else{
-    const english=/^[\x00-\x7F]*$/.test(text);
-    u.lang=english?"en-US":"bn-BD";
+    u.lang=detectLanguage(text)==="bn"?"bn-BD":"en-US";
    }
 
    u.rate=1;
    u.pitch=1;
 
    u.onstart=()=>{
-    voiceStatus.textContent="🔊 ভয়েস চলছে...";
+    if(token===speechToken){
+     voiceStatus.textContent="🔊 ভয়েস চলছে...";
+    }
    };
 
    u.onend=()=>{
-    voiceStatus.textContent="✅ ভয়েস শেষ হয়েছে।";
+    if(token===speechToken){
+     voiceStatus.textContent="✅ ভয়েস শেষ হয়েছে।";
+    }
    };
 
    u.onerror=()=>{
-    voiceStatus.textContent=
-    "ব্রাউজারের ভয়েস কাজ করেনি। অনলাইন ভয়েস নির্বাচন করুন।";
+    if(token===speechToken){
+     voiceStatus.textContent=
+     "ব্রাউজারের ভয়েস কাজ করেনি। অনলাইন ভয়েস চেষ্টা করুন।";
+    }
    };
 
-   speechSynthesis.speak(u);
-   return;
+   try{
+    speechSynthesis.speak(u);
+    return;
+   }catch(e){}
   }
  }
 
+ // Browser voice unavailable or online option selected
  fallbackChunks=splitText(text);
  fallbackIndex=0;
  fallbackStopped=false;
+ fallbackPaused=false;
 
  voiceStatus.textContent="অনলাইন ভয়েস প্রস্তুত হচ্ছে...";
  playFallbackChunk();
 }
 
 function pauseSpeech(){
- if(nativeAvailable())speechSynthesis.pause();
- if(fallbackAudio)fallbackAudio.pause();
+
+ if(nativeAvailable()){
+  try{
+   speechSynthesis.pause();
+  }catch(e){}
+ }
+
+ if(fallbackAudio && fallbackAudio.src){
+  fallbackPaused=true;
+  fallbackAudio.pause();
+ }
+
  voiceStatus.textContent="⏸ ভয়েস পজ করা হয়েছে।";
 }
 
 function resumeSpeech(){
- if(nativeAvailable() && speechSynthesis.paused){
-  speechSynthesis.resume();
+
+ if(nativeAvailable()){
+  try{
+   if(speechSynthesis.paused){
+    speechSynthesis.resume();
+   }
+  }catch(e){}
  }
- if(fallbackAudio && fallbackAudio.src){
-  fallbackAudio.play().catch(()=>{});
+
+ if(fallbackPaused){
+  fallbackPaused=false;
+
+  if(fallbackAudio && fallbackAudio.src){
+   fallbackAudio.play().catch(()=>{
+    voiceStatus.textContent="ভয়েস চালু করা যায়নি।";
+   });
+  }else{
+   playFallbackChunk();
+  }
  }
+
  voiceStatus.textContent="▶ ভয়েস চালু হয়েছে।";
 }
 
 function stopSpeech(){
- if(nativeAvailable())speechSynthesis.cancel();
+
+ speechToken++;
+
+ if(nativeAvailable()){
+  try{
+   speechSynthesis.cancel();
+  }catch(e){}
+ }
+
  stopFallback();
+
  voiceStatus.textContent="⏹ ভয়েস বন্ধ করা হয়েছে।";
 }
 
-// ===============================
+// ===================================
 // MP3 MICROPHONE RECORDING
-// ===============================
+// ===================================
 
 const statusBox=document.getElementById("status");
 const audioPlayer=document.getElementById("audioPlayer");
@@ -413,7 +500,7 @@ async function startRecording(){
  try{
 
   if(!navigator.mediaDevices ||
-  !navigator.mediaDevices.getUserMedia){
+     !navigator.mediaDevices.getUserMedia){
    alert("মাইক্রোফোনের জন্য HTTPS ওয়েবসাইট খুলুন।");
    return;
   }
@@ -427,6 +514,8 @@ async function startRecording(){
   pcmChunks=[];
 
   audioPlayer.style.display="none";
+  audioPlayer.removeAttribute("src");
+
   document.getElementById("downloadBtn").disabled=true;
 
   mediaStream=await navigator.mediaDevices.getUserMedia({
@@ -470,6 +559,10 @@ async function startRecording(){
 
   statusBox.textContent=
   "মাইক্রোফোন চালু করা যায়নি: "+error.message;
+
+  if(mediaStream){
+   mediaStream.getTracks().forEach(t=>t.stop());
+  }
 
  }
 }
