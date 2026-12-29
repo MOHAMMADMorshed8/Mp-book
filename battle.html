@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -6,41 +5,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Mini Free Fire 3D - MP book</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 body{overflow:hidden;background:#101820;color:white;font-family:Arial,sans-serif;touch-action:none}
 canvas{display:block}
-#hud{position:fixed;top:10px;left:8px;right:8px;display:flex;justify-content:space-between;gap:5px;z-index:5;pointer-events:none;flex-wrap:wrap}
-.stat{background:#071522dd;border:1px solid #e5bd45;border-radius:8px;padding:7px;font-size:12px;font-weight:bold}
+#hitflash{position:fixed;inset:0;background:radial-gradient(circle,transparent 40%,rgba(255,0,0,0.55) 100%);pointer-events:none;opacity:0;transition:opacity 0.1s;z-index:3}
+#hud{position:fixed;top:10px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;gap:5px;z-index:5;pointer-events:none;flex-wrap:wrap}
+.stat{background:#071522dd;border:1px solid #e5bd45;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:bold}
 .stat span{color:#ffd54f}
-#wallet-btn{pointer-events:auto;background:#172b40;border:1px solid gold;color:gold;padding:7px;border-radius:8px;font-weight:bold}
+#wallet-btn{pointer-events:auto;background:#172b40;border:1px solid gold;color:gold;padding:7px 12px;border-radius:8px;font-weight:bold;cursor:pointer}
+#crosshair{position:fixed;top:46%;left:50%;transform:translate(-50%,-50%);width:18px;height:18px;border:2px solid #00ff88;border-radius:50%;pointer-events:none;z-index:4;box-shadow:0 0 6px #000}
+#crosshair::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:4px;height:4px;background:#ff3d00;border-radius:50%}
 #joystick{position:fixed;bottom:25px;left:20px;width:120px;height:120px;border:2px solid #ffffff70;background:#ffffff20;border-radius:50%;z-index:8;touch-action:none}
-#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#e7bd46;border:2px solid white}
-#fire{position:fixed;right:25px;bottom:38px;width:82px;height:82px;border-radius:50%;background:#d52222;border:3px solid white;color:white;font-size:17px;font-weight:bold;z-index:8}
-#reload{position:fixed;right:30px;bottom:135px;background:#183d56;border:2px solid white;border-radius:12px;color:white;padding:10px;z-index:8}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#e7bd46;border:2px solid white;pointer-events:none}
+#fire{position:fixed;right:25px;bottom:38px;width:82px;height:82px;border-radius:50%;background:#d52222;border:3px solid white;color:white;font-size:17px;font-weight:bold;z-index:8;cursor:pointer}
+#fire:active{transform:scale(0.92);background:#b71c1c}
+#reload{position:fixed;right:25px;bottom:135px;background:#183d56;border:2px solid white;border-radius:12px;color:white;padding:10px 14px;font-weight:bold;z-index:8;cursor:pointer}
 #hpbox{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:190px;height:16px;background:#222;border:1px solid white;border-radius:10px;overflow:hidden;z-index:5}
-#hpbar{height:100%;width:100%;background:#00dc70}
-#hptext{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:5;font-size:12px}
+#hpbar{height:100%;width:100%;background:#00dc70;transition:width 0.15s}
+#hptext{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);z-index:5;font-size:12px;font-weight:bold;text-shadow:1px 1px 2px #000}
+#zonewarn{position:fixed;top:58px;left:50%;transform:translateX(-50%);background:#c62828dd;color:#fff;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:bold;display:none;z-index:6}
 #overlay{position:fixed;inset:0;background:#07111bee;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;z-index:20}
-#overlay h1{font-size:30px;color:#ffd54f;margin-bottom:15px}
+#overlay h1{font-size:28px;color:#ffd54f;margin-bottom:15px}
 #overlay p{line-height:1.8;color:#ddd;font-size:14px;margin:12px 0}
 .banner{background:#172b40;border:1px solid gold;border-radius:12px;padding:14px;margin:10px;width:100%;max-width:350px;color:#ffe082;line-height:1.8}
-.mainbtn{background:linear-gradient(45deg,#e99b12,#e83c16);border:0;color:white;border-radius:30px;padding:14px 30px;font-size:18px;font-weight:bold;margin:8px}
+.mainbtn{background:linear-gradient(45deg,#e99b12,#e83c16);border:0;color:white;border-radius:30px;padding:14px 30px;font-size:18px;font-weight:bold;margin:8px;cursor:pointer}
 #modal{display:none;position:fixed;inset:0;background:#000d;z-index:30;align-items:center;justify-content:center;padding:15px}
-.card{background:#14263a;border:1px solid gold;border-radius:15px;padding:20px;width:100%;max-width:350px}
+.card{background:#14263a;border:1px solid gold;border-radius:15px;padding:20px;width:100%;max-width:350px;text-align:center}
 .card h2{color:gold;margin-bottom:15px}
-#logs{margin-top:15px;max-height:150px;overflow:auto;font-size:12px}
-.log{padding:8px;background:#ffffff10;margin:5px;border-radius:6px}
+#logs{margin-top:15px;max-height:150px;overflow:auto;font-size:12px;text-align:left}
+.log{padding:8px;background:#ffffff10;margin:5px 0;border-radius:6px}
 </style>
 </head>
 <body>
 
+<div id="hitflash"></div>
+
 <div id="hud">
-<button id="wallet-btn">💳 <span id="coins">0</span> 🪙</button>
-<div class="stat">জীবিত: <span id="alive">21</span></div>
-<div class="stat">কিল: <span id="kills">0</span></div>
-<div class="stat">অ্যামো: <span id="ammo">30</span></div>
+  <button id="wallet-btn">💳 <span id="coins">0</span> 🪙</button>
+  <div class="stat">জীবিত: <span id="alive">21</span></div>
+  <div class="stat">কিল: <span id="kills">0</span></div>
+  <div class="stat">অ্যামো: <span id="ammo">30</span></div>
 </div>
 
+<div id="zonewarn">⚠️ সেফ জোনের বাইরে! ভেতরে যান!</div>
+<div id="crosshair"></div>
 <div id="hptext">HP: 100 / 100</div>
 <div id="hpbox"><div id="hpbar"></div></div>
 <div id="joystick"><div id="knob"></div></div>
@@ -48,29 +56,29 @@ canvas{display:block}
 <button id="reload">🔄 RELOAD</button>
 
 <div id="overlay">
-<h1>🔥 MINI FREE FIRE 3D</h1>
-<div class="banner">
-💳 MP book Wallet: <b id="startcoins">0</b> 🪙<br>
-🎟️ Entry Fee: <b>1000</b> 🪙<br>
-🏆 Winner Prize: <b>2000</b> 🪙<br>
-👹 Enemy: <b>20</b>
-</div>
-<p>
-3D Battle Royale HARD MODE<br>
-Joystick দিয়ে চলাফেরা করো। FIRE দিয়ে গুলি করো।<br>
-সব শত্রুকে পরাজিত করে BOOYAH হও!
-</p>
-<button class="mainbtn" id="start">PLAY NOW</button>
-<button class="mainbtn" id="showwallet">WALLET</button>
+  <h1>🔥 MINI FREE FIRE 3D</h1>
+  <div class="banner">
+    💳 MP book Wallet: <b id="startcoins">0</b> 🪙<br>
+    🎟️ Entry Fee: <b>1000</b> 🪙<br>
+    🏆 Winner Prize: <b>2000</b> 🪙<br>
+    👹 Enemy: <b>20</b>
+  </div>
+  <p>
+    3D Battle Royale HARD MODE<br>
+    Joystick (বা WASD) দিয়ে চলাফেরা করো। FIRE (বা Space) দিয়ে গুলি করো।<br>
+    সব শত্রুকে পরাজিত করে BOOYAH হও!
+  </p>
+  <button class="mainbtn" id="start">PLAY NOW</button>
+  <button class="mainbtn" id="showwallet">WALLET</button>
 </div>
 
 <div id="modal">
-<div class="card">
-<h2>💳 MP book Wallet</h2>
-<div>Balance: <b id="modalcoins">0</b> 🪙</div>
-<div id="logs"></div>
-<button class="mainbtn" id="close">বন্ধ করুন</button>
-</div>
+  <div class="card">
+    <h2>💳 MP book Wallet</h2>
+    <div>Balance: <b id="modalcoins">0</b> 🪙</div>
+    <div id="logs"></div>
+    <button class="mainbtn" id="close">বন্ধ করুন</button>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -78,643 +86,749 @@ Joystick দিয়ে চলাফেরা করো। FIRE দিয়ে গ�
 <script>
 "use strict";
 
+/* SOUND ENGINE (Web Audio API) */
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playTone(freq, endFreq, dur, type = "sawtooth", vol = 0.12) {
+  if (!audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), audioCtx.currentTime + dur);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function sfxShoot() { playTone(280, 65, 0.09, "sawtooth", 0.14); }
+function sfxEnemyShoot() { playTone(160, 45, 0.1, "square", 0.06); }
+function sfxHit() { playTone(120, 40, 0.12, "triangle", 0.18); }
+function sfxKill() {
+  playTone(520, 880, 0.15, "sine", 0.16);
+  setTimeout(() => playTone(880, 1200, 0.18, "sine", 0.14), 100);
+}
+function sfxReload() {
+  playTone(300, 450, 0.08, "square", 0.08);
+  setTimeout(() => playTone(450, 600, 0.08, "square", 0.08), 180);
+}
+function sfxWin() {
+  playTone(523, 523, 0.15, "sine", 0.18);
+  setTimeout(() => playTone(659, 659, 0.15, "sine", 0.18), 150);
+  setTimeout(() => playTone(784, 1046, 0.35, "sine", 0.2), 300);
+}
+
+/* HIT FLASH EFFECT */
+let flashTimer = null;
+function triggerHitFlash() {
+  const el = $("hitflash");
+  el.style.opacity = "1";
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { el.style.opacity = "0"; }, 120);
+}
+
 /* MP BOOK SUPABASE */
-const SUPABASE_URL="https://pdypshgbihrqntvlkhui.supabase.co";
-const SUPABASE_KEY="sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO";
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL = "https://pdypshgbihrqntvlkhui.supabase.co";
+const SUPABASE_KEY = "sb_publishable_suP6hw5aNNVfIGp8ezxgRQ_jYo3JMMO";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const ENTRY_FEE=1000;
-const WIN_PAYOUT=2000;
+const ENTRY_FEE = 1000;
+const WIN_PAYOUT = 2000;
+const MAP = 220;
 
-let mpUser=null,coins=0,logs=[];
-let matchId=null,busy=false,running=false;
-let kills=0,ammo=30,reloading=false;
-let hp=100;
-let enemies=[],bullets=[],trees=[];
-let lastShot=0,zoneRadius=105;
-const MAP=220;
+let mpUser = null, coins = 0, logs = [];
+let matchId = null, busy = false, running = false;
+let kills = 0, ammo = 30, reloading = false, reloadTimer = null;
+let hp = 100, elapsed = 0;
+let enemies = [], bullets = [], enemyBullets = [];
+let lastShot = 0, zoneRadius = 105;
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-function ui(){
-$("coins").textContent=coins;
-$("startcoins").textContent=coins;
-$("modalcoins").textContent=coins;
-$("alive").textContent=enemies.length+1;
-$("kills").textContent=kills;
-$("ammo").textContent=ammo;
-$("hpbar").style.width=Math.max(0,hp)+"%";
-$("hptext").textContent="HP: "+Math.max(0,Math.floor(hp))+" / 100";
-$("logs").innerHTML=logs.map(x=>
-`<div class="log">${safe(x.label)} : ${x.delta>0?"+":""}${x.delta} 🪙</div>`
-).join("")||"কোনো লেনদেন নেই";
+function safe(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
 }
 
-function safe(s){
-return String(s).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+function ui() {
+  $("coins").textContent = coins;
+  $("startcoins").textContent = coins;
+  $("modalcoins").textContent = coins;
+  $("alive").textContent = enemies.length + 1;
+  $("kills").textContent = kills;
+  $("ammo").textContent = reloading ? "..." : ammo;
+  $("hpbar").style.width = Math.max(0, hp) + "%";
+  $("hpbar").style.background = hp > 35 ? "#00dc70" : "#ff3d00";
+  $("hptext").textContent = "HP: " + Math.max(0, Math.floor(hp)) + " / 100";
+  $("logs").innerHTML = logs.map(x =>
+    `<div class="log">${safe(x.label)} : ${x.delta > 0 ? "+" : ""}${x.delta} 🪙</div>`
+  ).join("") || "কোনো লেনদেন নেই";
 }
 
-async function getUser(){
-const {data,error}=await sb.auth.getSession();
-if(error)throw error;
-if(!data.session)throw new Error("প্রথমে MP book-এ লগইন করুন।");
-mpUser=data.session.user;
-return mpUser;
+async function getUser() {
+  const { data, error } = await sb.auth.getSession();
+  if (error) throw error;
+  if (!data.session) throw new Error("প্রথমে MP book-এ লগইন করুন।");
+  mpUser = data.session.user;
+  return mpUser;
 }
 
-async function refreshWallet(){
-const user=await getUser();
-const {data,error}=await sb.from("coin_wallets")
-.select("balance").eq("user_id",user.id).maybeSingle();
-if(error)throw error;
-coins=Number(data?.balance||0);
+async function refreshWallet() {
+  const user = await getUser();
+  const { data, error } = await sb.from("coin_wallets")
+    .select("balance").eq("user_id", user.id).maybeSingle();
+  if (error) throw error;
+  coins = Number(data?.balance || 0);
 
-const tx=await sb.from("coin_transactions")
-.select("amount,reason,description,transaction_type")
-.eq("user_id",user.id)
-.order("created_at",{ascending:false}).limit(15);
+  const tx = await sb.from("coin_transactions")
+    .select("amount,reason,description,transaction_type")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false }).limit(15);
 
-if(!tx.error&&tx.data){
-logs=tx.data.map(x=>({
-label:x.description||x.reason||x.transaction_type||"লেনদেন",
-delta:Number(x.amount||0)
-}));
-}
-ui();
-return coins;
+  if (!tx.error && tx.data) {
+    logs = tx.data.map(x => ({
+      label: x.description || x.reason || x.transaction_type || "লেনদেন",
+      delta: Number(x.amount || 0)
+    }));
+  }
+  ui();
+  return coins;
 }
 
 /* THREE JS WORLD */
-let scene,camera,renderer,clock;
-let player,playerBody,gun;
-let zoneRing;
-let move={x:0,y:0};
-let joyActive=false,fireActive=false;
-let cameraAngle=0;
-let worldReady=false;
+let scene, camera, renderer, clock;
+let player, gun, muzzleFlash, zoneRing;
+let move = { x: 0, y: 0 };
+let joyActive = false, fireActive = false;
+let worldReady = false;
+const keys = {};
 
-function material(color){
-return new THREE.MeshStandardMaterial({color,roughness:.85});
+function material(color) {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
 }
 
-function box(w,h,d,color){
-return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));
+function box(w, h, d, color) {
+  return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material(color));
 }
 
-function sphere(r,color){
-return new THREE.Mesh(new THREE.SphereGeometry(r,12,10),material(color));
+function sphere(r, color) {
+  return new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), material(color));
 }
 
-function initWorld(){
-if(worldReady)return;
+function spawnEnemies() {
+  for (const e of enemies) scene.remove(e);
+  enemies = [];
 
-scene=new THREE.Scene();
-scene.background=new THREE.Color(0x91b7cf);
-scene.fog=new THREE.Fog(0x91b7cf,100,260);
+  for (let i = 0; i < 20; i++) {
+    const e = new THREE.Group();
 
-camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+    const b = box(2, 3, 1.5, i % 2 ? 0x9b2424 : 0x572c88);
+    b.position.y = 2.5;
+    e.add(b);
 
-renderer=new THREE.WebGLRenderer({
-antialias:true,
-powerPreference:"high-performance"
-});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.body.insertBefore(renderer.domElement,$("hud"));
+    const h = sphere(1, 0xc88f66);
+    h.position.y = 4.7;
+    e.add(h);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x506040,2));
+    const leg = box(2, 2, 1.5, 0x242424);
+    leg.position.y = 1;
+    e.add(leg);
 
-const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(50,100,40);
-sun.castShadow=true;
-scene.add(sun);
+    const gunE = box(0.5, 0.5, 3, 0x171717);
+    gunE.position.set(1, 3, -2);
+    e.add(gunE);
 
-/* GROUND */
-const ground=new THREE.Mesh(
-new THREE.PlaneGeometry(MAP,MAP),
-material(0x507b38)
-);
-ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
-scene.add(ground);
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 35 + Math.random() * 65;
+    e.position.set(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
 
-/* ROAD */
-const road=box(18,.08,MAP,0x55534b);
-road.position.y=.03;
-scene.add(road);
+    e.userData = {
+      hp: 100,
+      speed: 2.1 + Math.random() * 1.1,
+      cool: 1.0 + Math.random() * 1.5
+    };
 
-const road2=box(MAP,.08,15,0x55534b);
-road2.position.y=.04;
-scene.add(road2);
-
-/* TREES */
-for(let i=0;i<100;i++){
-const x=(Math.random()-.5)*MAP;
-const z=(Math.random()-.5)*MAP;
-if(Math.hypot(x,z)<15)continue;
-
-const tree=new THREE.Group();
-const trunk=box(1.5,5,1.5,0x694321);
-trunk.position.y=2.5;
-tree.add(trunk);
-
-const top=sphere(4,0x155d29);
-top.position.y=7;
-tree.add(top);
-
-tree.position.set(x,0,z);
-scene.add(tree);
-trees.push(tree);
+    scene.add(e);
+    enemies.push(e);
+  }
 }
 
-/* ROCKS */
-for(let i=0;i<45;i++){
-const rock=sphere(2+Math.random()*2,0x777777);
-rock.position.set(
-(Math.random()-.5)*MAP,
-1,
-(Math.random()-.5)*MAP
-);
-rock.scale.y=.6;
-scene.add(rock);
-}
+function initWorld() {
+  if (worldReady) return;
 
-/* SAFE ZONE */
-const ringGeo=new THREE.RingGeometry(104,105,100);
-zoneRing=new THREE.Mesh(
-ringGeo,
-new THREE.MeshBasicMaterial({
-color:0x00e5ff,
-side:THREE.DoubleSide
-})
-);
-zoneRing.rotation.x=-Math.PI/2;
-zoneRing.position.y=.15;
-scene.add(zoneRing);
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x91b7cf);
+  scene.fog = new THREE.Fog(0x91b7cf, 100, 260);
 
-/* PLAYER */
-player=new THREE.Group();
+  camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 500);
 
-const body=box(2,3,1.5,0x1479b9);
-body.position.y=2.5;
-player.add(body);
+  renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: "high-performance"
+  });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.insertBefore(renderer.domElement, $("hitflash"));
 
-const head=sphere(1,0xe9bd91);
-head.position.y=4.7;
-player.add(head);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x506040, 2));
 
-const legs=box(2,2,1.5,0x263238);
-legs.position.y=1;
-player.add(legs);
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(50, 100, 40);
+  sun.castShadow = true;
+  scene.add(sun);
 
-gun=box(.5,.5,3,0x252525);
-gun.position.set(1,3.2,-2);
-player.add(gun);
+  /* GROUND */
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(MAP, MAP),
+    material(0x507b38)
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
 
-player.position.set(0,0,0);
-scene.add(player);
+  /* ROADS */
+  const road = box(18, 0.08, MAP, 0x55534b);
+  road.position.y = 0.03;
+  scene.add(road);
 
-/* ENEMIES */
-for(let i=0;i<20;i++){
-const e=new THREE.Group();
+  const road2 = box(MAP, 0.08, 15, 0x55534b);
+  road2.position.y = 0.04;
+  scene.add(road2);
 
-const b=box(2,3,1.5,i%2?0x9b2424:0x572c88);
-b.position.y=2.5;
-e.add(b);
+  /* TREES */
+  for (let i = 0; i < 80; i++) {
+    const x = (Math.random() - 0.5) * (MAP - 15);
+    const z = (Math.random() - 0.5) * (MAP - 15);
+    if (Math.hypot(x, z) < 16) continue;
 
-const h=sphere(1,0xc88f66);
-h.position.y=4.7;
-e.add(h);
+    const tree = new THREE.Group();
+    const trunk = box(1.5, 5, 1.5, 0x694321);
+    trunk.position.y = 2.5;
+    tree.add(trunk);
 
-const leg=box(2,2,1.5,0x242424);
-leg.position.y=1;
-e.add(leg);
+    const top = sphere(4, 0x155d29);
+    top.position.y = 7;
+    tree.add(top);
 
-const gunE=box(.5,.5,3,0x171717);
-gunE.position.set(1,3,-2);
-e.add(gunE);
+    tree.position.set(x, 0, z);
+    scene.add(tree);
+  }
 
-const angle=Math.random()*Math.PI*2;
-const distance=35+Math.random()*65;
-e.position.set(Math.cos(angle)*distance,0,Math.sin(angle)*distance);
+  /* ROCKS */
+  for (let i = 0; i < 35; i++) {
+    const x = (Math.random() - 0.5) * (MAP - 15);
+    const z = (Math.random() - 0.5) * (MAP - 15);
+    if (Math.hypot(x, z) < 12) continue;
+    const rock = sphere(2 + Math.random() * 2, 0x777777);
+    rock.position.set(x, 1, z);
+    rock.scale.y = 0.6;
+    scene.add(rock);
+  }
 
-e.userData={
-hp:100,
-speed:2.1+Math.random()*1.1,
-shoot:Math.random()*2,
-cool:0
-};
+  /* SAFE ZONE */
+  const ringGeo = new THREE.RingGeometry(103.5, 105, 100);
+  zoneRing = new THREE.Mesh(
+    ringGeo,
+    new THREE.MeshBasicMaterial({ color: 0x00e5ff, side: THREE.DoubleSide })
+  );
+  zoneRing.rotation.x = -Math.PI / 2;
+  zoneRing.position.y = 0.15;
+  scene.add(zoneRing);
 
-scene.add(e);
-enemies.push(e);
-}
+  /* PLAYER */
+  player = new THREE.Group();
 
-clock=new THREE.Clock();
-worldReady=true;
+  const body = box(2, 3, 1.5, 0x1479b9);
+  body.position.y = 2.5;
+  player.add(body);
+
+  const head = sphere(1, 0xe9bd91);
+  head.position.y = 4.7;
+  player.add(head);
+
+  const legs = box(2, 2, 1.5, 0x263238);
+  legs.position.y = 1;
+  player.add(legs);
+
+  gun = box(0.5, 0.5, 3, 0x252525);
+  gun.position.set(1, 3.2, -2);
+  player.add(gun);
+
+  // Muzzle Flash
+  muzzleFlash = new THREE.Mesh(
+    new THREE.SphereGeometry(0.5, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffaa00 })
+  );
+  muzzleFlash.position.set(1, 3.2, -3.7);
+  muzzleFlash.visible = false;
+  player.add(muzzleFlash);
+
+  player.position.set(0, 0, 0);
+  scene.add(player);
+
+  spawnEnemies();
+
+  clock = new THREE.Clock();
+  worldReady = true;
 }
 
 /* MOVEMENT */
-function movePlayer(dt){
-if(!running)return;
+function movePlayer(dt) {
+  if (!running) return;
 
-const length=Math.hypot(move.x,move.y);
-if(length>.08){
-const x=move.x/Math.max(1,length);
-const z=move.y/Math.max(1,length);
+  let mx = move.x;
+  let my = move.y;
 
-player.position.x+=x*13*dt;
-player.position.z+=z*13*dt;
-player.rotation.y=Math.atan2(-x,-z);
+  if (!joyActive) {
+    mx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+    my = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+  }
+
+  const length = Math.hypot(mx, my);
+  if (length > 0.08) {
+    const x = mx / Math.max(1, length);
+    const z = my / Math.max(1, length);
+
+    player.position.x += x * 14 * dt;
+    player.position.z += z * 14 * dt;
+    player.rotation.y = Math.atan2(-x, -z);
+  }
+
+  player.position.x = THREE.MathUtils.clamp(player.position.x, -105, 105);
+  player.position.z = THREE.MathUtils.clamp(player.position.z, -105, 105);
+
+  const target = new THREE.Vector3(
+    player.position.x,
+    player.position.y + 3.8,
+    player.position.z
+  );
+
+  const behind = new THREE.Vector3(
+    Math.sin(player.rotation.y) * 12,
+    7.5,
+    Math.cos(player.rotation.y) * 12
+  );
+
+  camera.position.lerp(target.clone().add(behind), Math.min(1, dt * 6));
+  camera.lookAt(target);
 }
 
-player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);
-player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);
+/* PLAYER SHOOTING */
+function shoot() {
+  if (!running || ammo <= 0 || reloading) return;
 
-const target=new THREE.Vector3(
-player.position.x,
-player.position.y+4,
-player.position.z
-);
+  const now = performance.now();
+  if (now - lastShot < 180) return;
+  lastShot = now;
+  ammo--;
+  sfxShoot();
 
-const behind=new THREE.Vector3(
-Math.sin(player.rotation.y)*12,
-9,
-Math.cos(player.rotation.y)*12
-);
+  // Muzzle Flash Animation
+  muzzleFlash.visible = true;
+  setTimeout(() => { if (muzzleFlash) muzzleFlash.visible = false; }, 55);
 
-camera.position.lerp(
-target.clone().add(behind),Math.min(1,dt*5)
-);
-camera.lookAt(target);
+  const direction = new THREE.Vector3(
+    -Math.sin(player.rotation.y),
+    0,
+    -Math.cos(player.rotation.y)
+  ).normalize();
+
+  const start = player.position.clone();
+  start.y += 3.0;
+  start.addScaledVector(direction, 2.5);
+
+  const bullet = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffee55 })
+  );
+
+  bullet.position.copy(start);
+  scene.add(bullet);
+
+  bullets.push({
+    mesh: bullet,
+    velocity: direction.multiplyScalar(75),
+    life: 2.0
+  });
+
+  ui();
 }
 
-/* SHOOTING */
-function shoot(){
-if(!running||ammo<=0||reloading)return;
+/* ENEMY SHOOTING */
+function enemyShoot(e, dx, dz, dist) {
+  sfxEnemyShoot();
+  const dir = new THREE.Vector3(dx / dist, 0, dz / dist).normalize();
+  const start = e.position.clone();
+  start.y += 3.0;
+  start.addScaledVector(dir, 2.0);
 
-const now=performance.now();
-if(now-lastShot<180)return;
-lastShot=now;
-ammo--;
+  const bullet = new THREE.Mesh(
+    new THREE.SphereGeometry(0.32, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xff2222 })
+  );
+  bullet.position.copy(start);
+  scene.add(bullet);
 
-const direction=new THREE.Vector3();
-camera.getWorldDirection(direction);
-
-const start=player.position.clone();
-start.y+=3;
-start.add(direction.clone().multiplyScalar(3));
-
-const bullet=new THREE.Mesh(
-new THREE.SphereGeometry(.22,8,8),
-new THREE.MeshBasicMaterial({color:0xffee55})
-);
-
-bullet.position.copy(start);
-scene.add(bullet);
-
-bullets.push({
-mesh:bullet,
-velocity:direction.multiplyScalar(65),
-life:2
-});
-
-ui();
+  enemyBullets.push({
+    mesh: bullet,
+    velocity: dir.multiplyScalar(32),
+    life: 2.5
+  });
 }
 
-function reload(){
-if(!running||reloading||ammo===30)return;
-reloading=true;
-$("reload").textContent="লোড হচ্ছে...";
-setTimeout(()=>{
-if(running)ammo=30;
-reloading=false;
-$("reload").textContent="🔄 RELOAD";
-ui();
-},1500);
+function reload() {
+  if (!running || reloading || ammo === 30) return;
+  reloading = true;
+  sfxReload();
+  $("reload").textContent = "লোড হচ্ছে...";
+  ui();
+  clearTimeout(reloadTimer);
+  reloadTimer = setTimeout(() => {
+    if (running) ammo = 30;
+    reloading = false;
+    $("reload").textContent = "🔄 RELOAD";
+    ui();
+  }, 1500);
 }
 
 /* ENEMY AI */
-function enemyAI(dt){
-for(let i=enemies.length-1;i>=0;i--){
-const e=enemies[i];
-const dx=player.position.x-e.position.x;
-const dz=player.position.z-e.position.z;
-const dist=Math.hypot(dx,dz);
+function enemyAI(dt) {
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    const dx = player.position.x - e.position.x;
+    const dz = player.position.z - e.position.z;
+    const dist = Math.hypot(dx, dz) || 0.001;
 
-e.userData.cool-=dt;
+    e.userData.cool -= dt;
 
-if(dist>9){
-e.position.x+=dx/dist*e.userData.speed*dt;
-e.position.z+=dz/dist*e.userData.speed*dt;
-}else if(e.userData.cool<=0){
-hp-=8;
-e.userData.cool=1.1+Math.random();
-ui();
-}
+    if (dist > 14) {
+      e.position.x += (dx / dist) * e.userData.speed * dt;
+      e.position.z += (dz / dist) * e.userData.speed * dt;
+    }
 
-e.rotation.y=Math.atan2(-dx,-dz);
+    // শত্রু ৩৮ ইউনিটের ভেতরে থাকলে গুলি ছুড়বে
+    if (dist < 38 && e.userData.cool <= 0) {
+      enemyShoot(e, dx, dz, dist);
+      e.userData.cool = 1.4 + Math.random() * 1.4;
+    }
 
-if(Math.hypot(e.position.x,e.position.z)>zoneRadius){
-e.userData.hp-=dt*4;
-}
+    e.rotation.y = Math.atan2(-dx, -dz);
 
-if(e.userData.hp<=0){
-scene.remove(e);
-enemies.splice(i,1);
-}
-}
+    if (Math.hypot(e.position.x, e.position.z) > zoneRadius) {
+      e.userData.hp -= dt * 4;
+    }
+
+    if (e.userData.hp <= 0) {
+      scene.remove(e);
+      enemies.splice(i, 1);
+    }
+  }
 }
 
 /* BULLET COLLISION */
-function updateBullets(dt){
-for(let i=bullets.length-1;i>=0;i--){
-const b=bullets[i];
-b.mesh.position.addScaledVector(b.velocity,dt);
-b.life-=dt;
+function updateBullets(dt) {
+  // প্লেয়ারের গুলি
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.mesh.position.addScaledVector(b.velocity, dt);
+    b.life -= dt;
 
-let hit=false;
+    let hit = false;
+    for (let j = enemies.length - 1; j >= 0; j--) {
+      const e = enemies[j];
+      const eCenter = e.position.clone().add(new THREE.Vector3(0, 3.0, 0));
+      if (b.mesh.position.distanceTo(eCenter) < 2.8) {
+        e.userData.hp -= 35;
+        hit = true;
+        if (e.userData.hp <= 0) {
+          scene.remove(e);
+          enemies.splice(j, 1);
+          kills++;
+          sfxKill();
+        }
+        break;
+      }
+    }
 
-for(let j=enemies.length-1;j>=0;j--){
-const e=enemies[j];
-if(b.mesh.position.distanceTo(
-e.position.clone().add(new THREE.Vector3(0,2.5,0))
-)<2.5){
-e.userData.hp-=35;
-hit=true;
-if(e.userData.hp<=0){
-scene.remove(e);
-enemies.splice(j,1);
-kills++;
-}
-break;
-}
-}
+    if (hit || b.life <= 0) {
+      scene.remove(b.mesh);
+      bullets.splice(i, 1);
+    }
+  }
 
-if(hit||b.life<=0){
-scene.remove(b.mesh);
-bullets.splice(i,1);
-}
-}
+  // শত্রুর গুলি
+  const pCenter = player.position.clone().add(new THREE.Vector3(0, 2.8, 0));
+  for (let i = enemyBullets.length - 1; i >= 0; i--) {
+    const eb = enemyBullets[i];
+    eb.mesh.position.addScaledVector(eb.velocity, dt);
+    eb.life -= dt;
+
+    let hit = false;
+    if (eb.mesh.position.distanceTo(pCenter) < 2.2) {
+      hp -= 6;
+      hit = true;
+      sfxHit();
+      triggerHitFlash();
+    }
+
+    if (hit || eb.life <= 0) {
+      scene.remove(eb.mesh);
+      enemyBullets.splice(i, 1);
+    }
+  }
 }
 
 /* GAME LOOP */
-let elapsed=0;
+function updateGame(dt) {
+  if (!running) return;
 
-function updateGame(dt){
-if(!running)return;
+  elapsed += dt;
+  movePlayer(dt);
+  enemyAI(dt);
+  updateBullets(dt);
 
-elapsed+=dt;
-movePlayer(dt);
-enemyAI(dt);
-updateBullets(dt);
+  zoneRadius = Math.max(18, 105 - elapsed * 0.25);
+  zoneRing.scale.setScalar(zoneRadius / 105);
 
-zoneRadius=Math.max(18,105-elapsed*.12);
-zoneRing.scale.setScalar(zoneRadius/105);
+  const outsideZone = Math.hypot(player.position.x, player.position.z) > zoneRadius;
+  $("zonewarn").style.display = outsideZone ? "block" : "none";
+  if (outsideZone) {
+    hp -= dt * 7;
+  }
 
-if(Math.hypot(player.position.x,player.position.z)>zoneRadius){
-hp-=dt*7;
+  ui();
+
+  if (hp <= 0) {
+    endGame(false);
+    return;
+  }
+
+  if (enemies.length === 0) {
+    endGame(true);
+    return;
+  }
 }
 
-ui();
-
-if(hp<=0){
-endGame(false);
-return;
-}
-
-if(enemies.length===0){
-endGame(true);
-return;
-}
-}
-
-function loop(){
-requestAnimationFrame(loop);
-if(!worldReady)return;
-const dt=Math.min(clock.getDelta(),.05);
-if(running)updateGame(dt);
-renderer.render(scene,camera);
+function loop() {
+  requestAnimationFrame(loop);
+  if (!worldReady) return;
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (running) updateGame(dt);
+  renderer.render(scene, camera);
 }
 
 /* START MATCH */
-async function startGame(){
-if(busy||running)return;
-busy=true;
+async function startGame() {
+  initAudio();
+  if (busy || running) return;
+  busy = true;
 
-try{
-await refreshWallet();
+  try {
+    await refreshWallet();
 
-if(coins<ENTRY_FEE){
-throw new Error("১০০০ কয়েন প্রয়োজন। আপনার ব্যালেন্স "+coins);
-}
+    if (coins < ENTRY_FEE) {
+      throw new Error("১০০০ কয়েন প্রয়োজন। আপনার ব্যালেন্স " + coins);
+    }
 
-const {data,error}=await sb.rpc("battle_royale_start");
-if(error)throw error;
+    const { data, error } = await sb.rpc("battle_royale_start");
+    if (error) throw error;
 
-const row=Array.isArray(data)?data[0]:data;
-matchId=row?.match_id||row?.id||null;
+    const row = Array.isArray(data) ? data[0] : data;
+    matchId = row?.match_id || row?.id || null;
 
-if(!matchId){
-throw new Error("ম্যাচ আইডি পাওয়া যায়নি।");
-}
+    if (!matchId) {
+      throw new Error("ম্যাচ আইডি পাওয়া যায়নি।");
+    }
 
-await refreshWallet();
-initWorld();
+    await refreshWallet();
+    initWorld();
 
-kills=0;
-hp=100;
-ammo=30;
-elapsed=0;
-zoneRadius=105;
+    kills = 0;
+    hp = 100;
+    ammo = 30;
+    reloading = false;
+    clearTimeout(reloadTimer);
+    $("reload").textContent = "🔄 RELOAD";
+    elapsed = 0;
+    zoneRadius = 105;
+    zoneRing.scale.setScalar(1);
+    $("zonewarn").style.display = "none";
 
-scene.remove(player);
-player.position.set(0,0,0);
-player.rotation.set(0,0,0);
-scene.add(player);
+    player.position.set(0, 0, 0);
+    player.rotation.set(0, 0, 0);
 
-for(const e of enemies)scene.remove(e);
-enemies=[];
+    spawnEnemies();
 
-for(let i=0;i<20;i++){
-const e=new THREE.Group();
-const b=box(2,3,1.5,i%2?0x9b2424:0x572c88);
-b.position.y=2.5;
-e.add(b);
-const h=sphere(1,0xc88f66);
-h.position.y=4.7;
-e.add(h);
-const leg=box(2,2,1.5,0x242424);
-leg.position.y=1;
-e.add(leg);
-const g=box(.5,.5,3,0x171717);
-g.position.set(1,3,-2);
-e.add(g);
+    for (const b of bullets) scene.remove(b.mesh);
+    bullets = [];
+    for (const eb of enemyBullets) scene.remove(eb.mesh);
+    enemyBullets = [];
 
-const a=Math.random()*Math.PI*2;
-const d=35+Math.random()*65;
-e.position.set(Math.cos(a)*d,0,Math.sin(a)*d);
-e.userData={hp:100,speed:2.1+Math.random()*1.1,cool:Math.random()};
-scene.add(e);
-enemies.push(e);
-}
+    running = true;
+    $("overlay").style.display = "none";
+    ui();
 
-for(const b of bullets)scene.remove(b.mesh);
-bullets=[];
-
-running=true;
-$("overlay").style.display="none";
-ui();
-
-}catch(err){
-$("overlay").style.display="flex";
-$("overlay").innerHTML=`
-<h1>⚠️ ম্যাচ শুরু হয়নি</h1>
-<div class="banner">${safe(err.message||err)}</div>
-<button class="mainbtn" onclick="location.reload()">আবার চেষ্টা করুন</button>`;
-}finally{
-busy=false;
-}
+  } catch (err) {
+    $("overlay").style.display = "flex";
+    $("overlay").innerHTML = `
+      <h1>⚠️ ম্যাচ শুরু হয়নি</h1>
+      <div class="banner">${safe(err.message || err)}</div>
+      <button class="mainbtn" onclick="location.reload()">আবার চেষ্টা করুন</button>`;
+  } finally {
+    busy = false;
+  }
 }
 
 /* FINISH MATCH */
-async function endGame(win){
-if(!running)return;
-running=false;
-fireActive=false;
+async function endGame(win) {
+  if (!running) return;
+  running = false;
+  fireActive = false;
+  $("zonewarn").style.display = "none";
+  if (win) sfxWin();
 
-let message="ম্যাচ শেষ।";
+  let message = "ম্যাচ শেষ।";
 
-try{
-if(matchId){
-const {error}=await sb.rpc("battle_royale_finish",{
-p_match_id:matchId,
-p_won:!!win
-});
-if(error)throw error;
-matchId=null;
-await refreshWallet();
-message=win?
-"অভিনন্দন! ২০০০ কয়েন পুরস্কার যোগ হয়েছে।":
-"দুঃখিত! আপনি ম্যাচে হেরে গেছেন।";
-}
-}catch(err){
-message="ম্যাচ আপডেট সমস্যা: "+err.message;
-}
+  try {
+    if (matchId) {
+      const { error } = await sb.rpc("battle_royale_finish", {
+        p_match_id: matchId,
+        p_won: !!win
+      });
+      if (error) throw error;
+      matchId = null;
+      await refreshWallet();
+      message = win ?
+        "অভিনন্দন! ২০০০ কয়েন পুরস্কার যোগ হয়েছে।" :
+        "দুঃখিত! আপনি ম্যাচে হেরে গেছেন।";
+    }
+  } catch (err) {
+    message = "ম্যাচ আপডেট সমস্যা: " + (err.message || err);
+  }
 
-$("overlay").innerHTML=`
-<h1>${win?"🏆 BOOYAH!":"💀 GAME OVER"}</h1>
-<div class="banner">
-${safe(message)}<br>
-মোট কিল: ${kills}<br>
-ওয়ালেট: ${coins} 🪙
-</div>
-<button class="mainbtn" id="again">আবার খেলুন (1000 🪙)</button>
-<button class="mainbtn" id="walletagain">WALLET</button>
-`;
-$("overlay").style.display="flex";
-$("again").onclick=startGame;
-$("walletagain").onclick=openWallet;
+  $("overlay").innerHTML = `
+    <h1>${win ? "🏆 BOOYAH!" : "💀 GAME OVER"}</h1>
+    <div class="banner">
+      ${safe(message)}<br>
+      মোট কিল: ${kills}<br>
+      ওয়ালেট: ${coins} 🪙
+    </div>
+    <button class="mainbtn" id="again">আবার খেলুন (1000 🪙)</button>
+    <button class="mainbtn" id="walletagain">WALLET</button>
+  `;
+  $("overlay").style.display = "flex";
+  $("again").onclick = startGame;
+  $("walletagain").onclick = openWallet;
 }
 
 /* WALLET */
-async function openWallet(){
-$("modal").style.display="flex";
-try{await refreshWallet();}
-catch(e){$("logs").textContent=e.message;}
+async function openWallet() {
+  $("modal").style.display = "flex";
+  try { await refreshWallet(); }
+  catch (e) { $("logs").textContent = e.message || e; }
 }
 
-$("wallet-btn").onclick=openWallet;
-$("showwallet").onclick=openWallet;
-$("close").onclick=()=>$("modal").style.display="none";
-$("start").onclick=startGame;
-$("reload").onclick=reload;
+$("wallet-btn").onclick = openWallet;
+$("showwallet").onclick = openWallet;
+$("close").onclick = () => $("modal").style.display = "none";
+$("start").onclick = startGame;
+$("reload").onclick = reload;
 
 /* JOYSTICK */
-const joy=$("joystick");
-const knob=$("knob");
+const joy = $("joystick");
+const knob = $("knob");
 
-function joystickMove(e){
-const rect=joy.getBoundingClientRect();
-const t=e.touches?e.touches[0]:e;
-let dx=t.clientX-rect.left-60;
-let dy=t.clientY-rect.top-60;
-const dist=Math.hypot(dx,dy);
-if(dist>40){dx=dx/dist*40;dy=dy/dist*40;}
-move.x=dx/40;
-move.y=dy/40;
-knob.style.transform=`translate(${dx}px,${dy}px)`;
+function joystickMove(e) {
+  const rect = joy.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  let dx = t.clientX - rect.left - 60;
+  let dy = t.clientY - rect.top - 60;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 40) { dx = (dx / dist) * 40; dy = (dy / dist) * 40; }
+  move.x = dx / 40;
+  move.y = dy / 40;
+  knob.style.transform = `translate(${dx}px,${dy}px)`;
 }
 
-joy.addEventListener("touchstart",e=>{
-e.preventDefault();
-joyActive=true;
-joystickMove(e);
-},{passive:false});
+joy.addEventListener("touchstart", e => {
+  e.preventDefault();
+  initAudio();
+  joyActive = true;
+  joystickMove(e);
+}, { passive: false });
 
-joy.addEventListener("touchmove",e=>{
-e.preventDefault();
-joystickMove(e);
-},{passive:false});
+joy.addEventListener("touchmove", e => {
+  e.preventDefault();
+  if (joyActive) joystickMove(e);
+}, { passive: false });
 
-joy.addEventListener("touchend",e=>{
-e.preventDefault();
-joyActive=false;
-move.x=0;
-move.y=0;
-knob.style.transform="translate(0,0)";
-},{passive:false});
+function endJoy(e) {
+  e.preventDefault();
+  joyActive = false;
+  move.x = 0;
+  move.y = 0;
+  knob.style.transform = "translate(0,0)";
+}
+joy.addEventListener("touchend", endJoy, { passive: false });
+joy.addEventListener("touchcancel", endJoy, { passive: false });
 
 /* FIRE BUTTON */
-$("fire").addEventListener("touchstart",e=>{
-e.preventDefault();
-fireActive=true;
-shoot();
-},{passive:false});
+$("fire").addEventListener("touchstart", e => {
+  e.preventDefault();
+  initAudio();
+  fireActive = true;
+  shoot();
+}, { passive: false });
 
-$("fire").addEventListener("touchend",e=>{
-e.preventDefault();
-fireActive=false;
-},{passive:false});
+$("fire").addEventListener("touchend", e => {
+  e.preventDefault();
+  fireActive = false;
+}, { passive: false });
 
-$("fire").addEventListener("mousedown",()=>{
-fireActive=true;
-shoot();
+$("fire").addEventListener("mousedown", () => {
+  initAudio();
+  fireActive = true;
+  shoot();
 });
+window.addEventListener("mouseup", () => fireActive = false);
 
-$("fire").addEventListener("mouseup",()=>fireActive=false);
-
-setInterval(()=>{
-if(fireActive)shoot();
-},180);
+setInterval(() => {
+  if (fireActive && running) shoot();
+}, 180);
 
 /* DESKTOP */
-const keys={};
-window.addEventListener("keydown",e=>{
-keys[e.key.toLowerCase()]=true;
-if(e.key===" ")shoot();
+window.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (k === " ") { initAudio(); shoot(); }
+  if (k === "r") { initAudio(); reload(); }
 });
-window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-
-setInterval(()=>{
-if(!running)return;
-move.x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-move.y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
-},30);
+window.addEventListener("keyup", e => {
+  keys[e.key.toLowerCase()] = false;
+});
 
 /* RESIZE */
-window.addEventListener("resize",()=>{
-if(!renderer)return;
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
+window.addEventListener("resize", () => {
+  if (!renderer) return;
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
 });
 
 /* INITIAL */
-refreshWallet().catch(e=>console.warn(e.message));
+refreshWallet().catch(e => console.warn(e.message));
 ui();
 loop();
 </script>
