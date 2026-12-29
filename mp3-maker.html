@@ -19,20 +19,20 @@ body{
 .container{max-width:650px;margin:auto}
 header{
  background:#15243a;
- padding:18px;
+ padding:22px 15px;
  border:1px solid #bd8b28;
- border-radius:15px;
+ border-radius:18px;
  text-align:center;
- margin-bottom:16px;
+ margin-bottom:25px;
 }
-h1{color:#f5c85b;margin:0 0 8px;font-size:25px}
-.subtitle{color:#aebbd0;font-size:13px}
+h1{color:#f5c85b;margin:0 0 10px;font-size:27px}
+.subtitle{color:#aebbd0;font-size:14px}
 .card{
  background:#15243a;
  border:1px solid #29415d;
- border-radius:14px;
- padding:16px;
- margin-bottom:15px;
+ border-radius:16px;
+ padding:18px;
+ margin-bottom:18px;
 }
 h3{color:#f5c85b;margin-top:0}
 textarea,select{
@@ -40,16 +40,16 @@ textarea,select{
  background:#0b1424;
  color:white;
  border:1px solid #40536c;
- border-radius:9px;
- padding:12px;
+ border-radius:10px;
+ padding:13px;
  font-size:16px;
- margin:8px 0 12px;
+ margin:9px 0 14px;
 }
-textarea{min-height:130px;resize:vertical}
+textarea{min-height:150px;resize:vertical}
 button{
  border:0;
- border-radius:9px;
- padding:12px 15px;
+ border-radius:10px;
+ padding:13px 16px;
  font-weight:bold;
  font-size:15px;
  cursor:pointer;
@@ -59,19 +59,25 @@ button{
 .blue{background:#245b91;color:white}
 .red{background:#b73543;color:white}
 .green{background:#16865c;color:white}
-button:disabled{opacity:.45}
+button:disabled{opacity:.4}
 .row{display:flex;flex-wrap:wrap;gap:5px}
 .status{
  background:#0b1424;
- border-radius:9px;
- padding:12px;
+ border-radius:10px;
+ padding:13px;
  color:#f5c85b;
- margin-top:10px;
+ margin-top:12px;
  font-size:14px;
 }
 audio{width:100%;margin-top:12px}
-small{color:#aebbd0;line-height:1.7}
-.back{display:block;text-align:center;color:#f5c85b;margin:15px}
+small{color:#aebbd0;line-height:1.9}
+.back{
+ display:block;
+ text-align:center;
+ color:#f5c85b;
+ margin:20px;
+ text-decoration:none;
+}
 </style>
 </head>
 
@@ -83,64 +89,302 @@ small{color:#aebbd0;line-height:1.7}
  <div class="subtitle">বাংলা ও ইংরেজি অডিও তৈরি করুন</div>
 </header>
 
+<!-- TEXT TO VOICE -->
 <div class="card">
- <h3>📝 লেখা থেকে ভয়েস শুনুন</h3>
- <textarea id="textInput" placeholder="এখানে আপনার লেখা লিখুন..."></textarea>
 
- <label>ভয়েস নির্বাচন করুন</label>
- <select id="voiceSelect">
-  <option value="">ডিফল্ট ভয়েস</option>
- </select>
+<h3>📝 লেখা থেকে ভয়েস শুনুন</h3>
 
- <div class="row">
-  <button class="gold" onclick="speakText()">🔊 শুনুন</button>
-  <button class="blue" onclick="pauseSpeech()">⏸ পজ</button>
-  <button class="red" onclick="stopSpeech()">⏹ বন্ধ</button>
- </div>
- <small>লেখা থেকে ভয়েস শুনতে ফোনের ব্রাউজারের Text-to-Speech সুবিধা ব্যবহার হবে।</small>
+<textarea id="textInput"
+placeholder="এখানে আপনার লেখা লিখুন..."></textarea>
+
+<label>ভয়েস নির্বাচন করুন</label>
+
+<select id="voiceSelect">
+ <option value="auto">স্বয়ংক্রিয় ভয়েস</option>
+ <option value="bn">বাংলা অনলাইন ভয়েস</option>
+ <option value="en">English Online Voice</option>
+</select>
+
+<div class="row">
+ <button class="gold" onclick="speakText()">🔊 শুনুন</button>
+ <button class="blue" onclick="pauseSpeech()">⏸ পজ</button>
+ <button class="green" onclick="resumeSpeech()">▶ চালু</button>
+ <button class="red" onclick="stopSpeech()">⏹ বন্ধ</button>
 </div>
 
-<div class="card">
- <h3>🎤 মাইক্রোফোন দিয়ে MP3 রেকর্ড</h3>
-
- <div class="row">
-  <button class="green" id="startBtn" onclick="startRecording()">● রেকর্ড শুরু</button>
-  <button class="red" id="stopBtn" onclick="stopRecording()" disabled>⏹ রেকর্ড বন্ধ</button>
- </div>
-
- <div class="status" id="status">রেকর্ড করার জন্য প্রস্তুত।</div>
- <audio id="audioPlayer" controls style="display:none"></audio>
-
- <div class="row">
-  <button class="gold" id="downloadBtn" onclick="downloadMP3()" disabled>
-   ⬇ MP3 ডাউনলোড
-  </button>
- </div>
-
- <small>
-  মাইক্রোফোন ব্যবহারের অনুমতি দিন। রেকর্ডিং শেষে MP3 ডাউনলোড করতে পারবেন।
- </small>
+<div class="status" id="voiceStatus">
+ভয়েস তৈরি করার জন্য প্রস্তুত।
 </div>
 
-<div class="card">
- <h3>ℹ️ ব্যবহারের নিয়ম</h3>
- <small>
-  ১. লেখা থেকে ভয়েস শুনতে উপরের বক্সে লেখা লিখুন।<br>
-  ২. নিজের কণ্ঠ রেকর্ড করতে রেকর্ড শুরু চাপুন।<br>
-  ৩. কথা বলা শেষ হলে রেকর্ড বন্ধ চাপুন।<br>
-  ৪. MP3 ডাউনলোড চাপুন।<br><br>
-  নোট: লেখা থেকে শোনা ভয়েস সরাসরি MP3 হিসেবে এক্সপোর্ট হয় না। MP3 ডাউনলোড সুবিধাটি মাইক্রোফোনে রেকর্ড করা কণ্ঠের জন্য।
- </small>
+<small>
+বাংলা ও ইংরেজি ভয়েসের জন্য ইন্টারনেট সংযোগ প্রয়োজন হতে পারে।
+</small>
+
 </div>
 
-<a class="back" href="./index.html">← MP book-এ ফিরে যান</a>
+<!-- MICROPHONE RECORDING -->
+<div class="card">
+
+<h3>🎤 মাইক্রোফোন দিয়ে MP3 রেকর্ড</h3>
+
+<div class="row">
+ <button class="green" id="startBtn"
+ onclick="startRecording()">● রেকর্ড শুরু</button>
+
+ <button class="red" id="stopBtn"
+ onclick="stopRecording()" disabled>
+ ⏹ রেকর্ড বন্ধ
+ </button>
+</div>
+
+<div class="status" id="status">
+রেকর্ড করার জন্য প্রস্তুত।
+</div>
+
+<audio id="audioPlayer" controls
+style="display:none"></audio>
+
+<div class="row">
+ <button class="gold" id="downloadBtn"
+ onclick="downloadMP3()" disabled>
+ ⬇ MP3 ডাউনলোড
+ </button>
+</div>
+
+<small>
+মাইক্রোফোন ব্যবহারের অনুমতি দিন।
+রেকর্ডিং শেষে MP3 ডাউনলোড করতে পারবেন।
+</small>
+
+</div>
+
+<!-- RULES -->
+<div class="card">
+<h3>ℹ️ ব্যবহারের নিয়ম</h3>
+
+<small>
+১. লেখা থেকে ভয়েস শুনতে লেখার বক্সে লিখুন।<br>
+২. ভয়েস নির্বাচন করুন।<br>
+৩. শুনুন বাটনে চাপ দিন।<br>
+৪. নিজের কণ্ঠ রেকর্ড করতে রেকর্ড শুরু চাপুন।<br>
+৫. কথা বলা শেষ হলে রেকর্ড বন্ধ চাপুন।<br>
+৬. MP3 ডাউনলোড চাপুন।<br><br>
+নোট: লেখা থেকে ভয়েস শোনা এবং মাইক্রোফোনের রেকর্ডিং আলাদা সুবিধা। মাইক্রোফোনের রেকর্ডিং MP3 হিসেবে ডাউনলোড হবে।
+</small>
+</div>
+
+<a class="back" href="./index.html">
+← MP book-এ ফিরে যান
+</a>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 
 <script>
+// ===============================
+// TEXT TO VOICE
+// ===============================
+
 const textInput=document.getElementById("textInput");
 const voiceSelect=document.getElementById("voiceSelect");
+const voiceStatus=document.getElementById("voiceStatus");
+
+let fallbackAudio=null;
+let fallbackChunks=[];
+let fallbackIndex=0;
+let fallbackStopped=false;
+
+function nativeAvailable(){
+ return "speechSynthesis" in window &&
+ typeof window.SpeechSynthesisUtterance==="function";
+}
+
+function loadVoices(){
+ if(!nativeAvailable())return;
+
+ const voices=speechSynthesis.getVoices();
+ const oldValue=voiceSelect.value;
+
+ voiceSelect.innerHTML=
+ '<option value="auto">স্বয়ংক্রিয় ভয়েস</option>'+
+ '<option value="bn">বাংলা অনলাইন ভয়েস</option>'+
+ '<option value="en">English Online Voice</option>';
+
+ voices.forEach((v,i)=>{
+  const option=document.createElement("option");
+  option.value="native:"+i;
+  option.textContent=v.name+" ("+v.lang+")";
+  voiceSelect.appendChild(option);
+ });
+
+ if(oldValue && voiceSelect.querySelector(
+  'option[value="'+oldValue+'"]'
+  )){
+  voiceSelect.value=oldValue;
+ }
+}
+
+if(nativeAvailable()){
+ loadVoices();
+ speechSynthesis.onvoiceschanged=loadVoices;
+}
+
+// Text split
+function splitText(text,max=180){
+ const words=text.trim().split(/\s+/);
+ const chunks=[];
+ let line="";
+
+ for(const word of words){
+  if((line+" "+word).length>max && line){
+   chunks.push(line);
+   line=word;
+  }else{
+   line+=(line?" ":"")+word;
+  }
+ }
+
+ if(line)chunks.push(line);
+ return chunks;
+}
+
+// Stop online audio
+function stopFallback(){
+ fallbackStopped=true;
+ fallbackChunks=[];
+ fallbackIndex=0;
+
+ if(fallbackAudio){
+  fallbackAudio.pause();
+  fallbackAudio.removeAttribute("src");
+  fallbackAudio.load();
+ }
+}
+
+// Online voice
+function playFallbackChunk(){
+ if(fallbackStopped ||
+ fallbackIndex>=fallbackChunks.length)return;
+
+ const lang=voiceSelect.value==="en"?"en":"bn";
+ const phrase=fallbackChunks[fallbackIndex++];
+
+ const url=
+ "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+
+ lang+"&q="+encodeURIComponent(phrase);
+
+ if(!fallbackAudio){
+  fallbackAudio=new Audio();
+
+  fallbackAudio.addEventListener("ended",()=>{
+   playFallbackChunk();
+  });
+
+  fallbackAudio.addEventListener("error",()=>{
+   voiceStatus.textContent=
+   "ভয়েস লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+  });
+ }
+
+ fallbackAudio.src=url;
+
+ fallbackAudio.play().then(()=>{
+  voiceStatus.textContent="🔊 ভয়েস চলছে...";
+ }).catch(()=>{
+  voiceStatus.textContent=
+  "ভয়েস চালু হয়নি। Chrome-এ আবার চেষ্টা করুন।";
+ });
+}
+
+// Speak
+function speakText(){
+
+ const text=textInput.value.trim();
+
+ if(!text){
+  alert("আগে কিছু লিখুন");
+  return;
+ }
+
+ stopFallback();
+
+ const selected=voiceSelect.value;
+
+ if(nativeAvailable() &&
+ selected!=="bn" &&
+ selected!=="en"){
+
+  const voices=speechSynthesis.getVoices();
+
+  if(voices.length){
+   speechSynthesis.cancel();
+
+   const u=new SpeechSynthesisUtterance(text);
+
+   if(selected.startsWith("native:")){
+    const index=Number(selected.split(":")[1]);
+    if(voices[index])u.voice=voices[index];
+   }else{
+    const english=/^[\x00-\x7F]*$/.test(text);
+    u.lang=english?"en-US":"bn-BD";
+   }
+
+   u.rate=1;
+   u.pitch=1;
+
+   u.onstart=()=>{
+    voiceStatus.textContent="🔊 ভয়েস চলছে...";
+   };
+
+   u.onend=()=>{
+    voiceStatus.textContent="✅ ভয়েস শেষ হয়েছে।";
+   };
+
+   u.onerror=()=>{
+    voiceStatus.textContent=
+    "ব্রাউজারের ভয়েস কাজ করেনি। অনলাইন ভয়েস নির্বাচন করুন।";
+   };
+
+   speechSynthesis.speak(u);
+   return;
+  }
+ }
+
+ fallbackChunks=splitText(text);
+ fallbackIndex=0;
+ fallbackStopped=false;
+
+ voiceStatus.textContent="অনলাইন ভয়েস প্রস্তুত হচ্ছে...";
+ playFallbackChunk();
+}
+
+function pauseSpeech(){
+ if(nativeAvailable())speechSynthesis.pause();
+ if(fallbackAudio)fallbackAudio.pause();
+ voiceStatus.textContent="⏸ ভয়েস পজ করা হয়েছে।";
+}
+
+function resumeSpeech(){
+ if(nativeAvailable() && speechSynthesis.paused){
+  speechSynthesis.resume();
+ }
+ if(fallbackAudio && fallbackAudio.src){
+  fallbackAudio.play().catch(()=>{});
+ }
+ voiceStatus.textContent="▶ ভয়েস চালু হয়েছে।";
+}
+
+function stopSpeech(){
+ if(nativeAvailable())speechSynthesis.cancel();
+ stopFallback();
+ voiceStatus.textContent="⏹ ভয়েস বন্ধ করা হয়েছে।";
+}
+
+// ===============================
+// MP3 MICROPHONE RECORDING
+// ===============================
+
 const statusBox=document.getElementById("status");
 const audioPlayer=document.getElementById("audioPlayer");
 
@@ -153,60 +397,35 @@ let recording=false;
 let mp3Blob=null;
 let sampleRate=44100;
 
-function loadVoices(){
- const voices=speechSynthesis.getVoices();
- voiceSelect.innerHTML='<option value="">ডিফল্ট ভয়েস</option>';
- voices.forEach((v,i)=>{
-  const option=document.createElement("option");
-  option.value=i;
-  option.textContent=v.name+" ("+v.lang+")";
-  voiceSelect.appendChild(option);
- });
-}
-if("speechSynthesis" in window){
- loadVoices();
- speechSynthesis.onvoiceschanged=loadVoices;
-}
-
-function speakText(){
- const text=textInput.value.trim();
- if(!text){alert("আগে কিছু লিখুন");return}
- if(!("speechSynthesis" in window)){
-  alert("এই ব্রাউজারে ভয়েস সুবিধা নেই");return;
- }
- speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(text);
- const voices=speechSynthesis.getVoices();
- const selected=voiceSelect.value;
- if(selected!=="" && voices[selected]){
-  utterance.voice=voices[selected];
- }
- utterance.lang="bn-BD";
- utterance.rate=1;
- utterance.pitch=1;
- speechSynthesis.speak(utterance);
-}
-function pauseSpeech(){speechSynthesis.pause()}
-function stopSpeech(){speechSynthesis.cancel()}
-
 function floatTo16Bit(input){
  const output=new Int16Array(input.length);
+
  for(let i=0;i<input.length;i++){
   let s=Math.max(-1,Math.min(1,input[i]));
   output[i]=s<0?s*32768:s*32767;
  }
+
  return output;
 }
 
 async function startRecording(){
+
  try{
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-   alert("মাইক্রোফোন ব্যবহারের জন্য HTTPS ওয়েবসাইট খুলুন");
+
+  if(!navigator.mediaDevices ||
+  !navigator.mediaDevices.getUserMedia){
+   alert("মাইক্রোফোনের জন্য HTTPS ওয়েবসাইট খুলুন।");
+   return;
+  }
+
+  if(!window.lamejs){
+   alert("MP3 Encoder লোড হয়নি। ইন্টারনেট পরীক্ষা করুন।");
    return;
   }
 
   mp3Blob=null;
   pcmChunks=[];
+
   audioPlayer.style.display="none";
   document.getElementById("downloadBtn").disabled=true;
 
@@ -218,14 +437,21 @@ async function startRecording(){
    }
   });
 
-  audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  audioContext=new (
+   window.AudioContext||window.webkitAudioContext
+  )();
+
+  await audioContext.resume();
+
   sampleRate=audioContext.sampleRate;
 
   source=audioContext.createMediaStreamSource(mediaStream);
+
   processor=audioContext.createScriptProcessor(4096,1,1);
 
   processor.onaudioprocess=function(e){
    if(!recording)return;
+
    const data=e.inputBuffer.getChannelData(0);
    pcmChunks.push(new Float32Array(data));
   };
@@ -234,27 +460,38 @@ async function startRecording(){
   processor.connect(audioContext.destination);
 
   recording=true;
+
   document.getElementById("startBtn").disabled=true;
   document.getElementById("stopBtn").disabled=false;
+
   statusBox.textContent="🔴 রেকর্ডিং চলছে... কথা বলুন।";
 
  }catch(error){
-  statusBox.textContent="মাইক্রোফোন চালু করা যায়নি: "+error.message;
+
+  statusBox.textContent=
+  "মাইক্রোফোন চালু করা যায়নি: "+error.message;
+
  }
 }
 
+// Stop and encode
 async function stopRecording(){
+
  if(!recording)return;
+
  recording=false;
 
  if(processor){
   processor.disconnect();
   processor.onaudioprocess=null;
  }
+
  if(source)source.disconnect();
+
  if(mediaStream){
   mediaStream.getTracks().forEach(track=>track.stop());
  }
+
  if(audioContext){
   await audioContext.close();
  }
@@ -265,54 +502,93 @@ async function stopRecording(){
  statusBox.textContent="MP3 তৈরি হচ্ছে...";
 
  try{
-  if(!pcmChunks.length)throw new Error("কোনো অডিও রেকর্ড হয়নি");
 
-  const totalLength=pcmChunks.reduce((sum,a)=>sum+a.length,0);
+  if(!pcmChunks.length){
+   throw new Error("কোনো অডিও রেকর্ড হয়নি");
+  }
+
+  const totalLength=pcmChunks.reduce(
+   (sum,a)=>sum+a.length,0
+  );
+
   const merged=new Float32Array(totalLength);
+
   let offset=0;
+
   for(const chunk of pcmChunks){
    merged.set(chunk,offset);
    offset+=chunk.length;
   }
 
   const samples=floatTo16Bit(merged);
-  const encoder=new lamejs.Mp3Encoder(1,sampleRate,128);
+
+  const encoder=new lamejs.Mp3Encoder(
+   1,sampleRate,128
+  );
+
   const mp3Parts=[];
   const blockSize=1152;
 
   for(let i=0;i<samples.length;i+=blockSize){
+
    const chunk=samples.subarray(i,i+blockSize);
    const encoded=encoder.encodeBuffer(chunk);
-   if(encoded.length)mp3Parts.push(new Uint8Array(encoded));
+
+   if(encoded.length){
+    mp3Parts.push(new Uint8Array(encoded));
+   }
   }
 
   const end=encoder.flush();
-  if(end.length)mp3Parts.push(new Uint8Array(end));
 
-  mp3Blob=new Blob(mp3Parts,{type:"audio/mpeg"});
+  if(end.length){
+   mp3Parts.push(new Uint8Array(end));
+  }
+
+  mp3Blob=new Blob(mp3Parts,{
+   type:"audio/mpeg"
+  });
+
   const url=URL.createObjectURL(mp3Blob);
+
   audioPlayer.src=url;
   audioPlayer.style.display="block";
 
   document.getElementById("downloadBtn").disabled=false;
-  statusBox.textContent="✅ MP3 তৈরি হয়েছে! এখন ডাউনলোড করুন।";
+
+  statusBox.textContent=
+  "✅ MP3 তৈরি হয়েছে! এখন ডাউনলোড করুন।";
 
  }catch(error){
-  statusBox.textContent="সমস্যা হয়েছে: "+error.message;
+
+  statusBox.textContent=
+  "সমস্যা হয়েছে: "+error.message;
+
  }
 }
 
+// Download MP3
 function downloadMP3(){
+
  if(!mp3Blob)return;
+
  const url=URL.createObjectURL(mp3Blob);
+
  const a=document.createElement("a");
+
  a.href=url;
  a.download="Morshed-MP3-"+Date.now()+".mp3";
+
  document.body.appendChild(a);
  a.click();
  a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+ setTimeout(()=>{
+  URL.revokeObjectURL(url);
+ },3000);
 }
+
 </script>
+
 </body>
 </html>
