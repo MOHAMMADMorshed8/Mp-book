@@ -23,6 +23,7 @@ canvas{display:block;width:100%;height:100%}
 #overlay.hidden{display:none}
 .dialog{background:#172943;border:1px solid #f5c85b;border-radius:16px;padding:22px;max-width:330px}
 button{border:1px solid #80652c;background:#263c58;color:#ffda7b;padding:12px 18px;border-radius:10px;font-weight:bold;font-size:16px}
+button:disabled{opacity:.55}
 .primary{background:linear-gradient(135deg,#f5c85b,#bd8b28);color:#101827;border:0}
 .controls{display:flex;justify-content:center;gap:8px;margin-top:12px}
 .controls button{flex:1;min-width:0;height:65px;padding:6px 2px;font-size:15px;touch-action:none;user-select:none}
@@ -43,6 +44,7 @@ button{border:1px solid #80652c;background:#263c58;color:#ffda7b;padding:12px 18
 </style>
 </head>
 <body>
+
 <header>
  <b style="color:#f5c85b">👑 MP book | Racing</b>
  <a href="./index.html">← MP book</a>
@@ -52,6 +54,7 @@ button{border:1px solid #80652c;background:#263c58;color:#ffda7b;padding:12px 18
 <section class="panel">
  <h1>🏍️ MP Racing 3D</h1>
  <p class="muted">বাস্তবধর্মী বাইক চালান, গাড়ি এড়িয়ে চলুন এবং কয়েন জিতুন!</p>
+ <p style="color:#f5c85b">🎮 প্রতি রেসের Entry Fee: ১০০০ Coin</p>
 </section>
 
 <section class="panel">
@@ -70,12 +73,13 @@ button{border:1px solid #80652c;background:#263c58;color:#ffda7b;padding:12px 18
    <span>🏆 Best: <b id="best">0</b></span>
    <span>📍 KM: <b id="gameKm">0</b></span>
   </div>
+
   <div id="overlay">
    <div class="dialog">
     <div style="font-size:48px">🏍️</div>
     <h2 style="color:#f5c85b">MP Racing 3D</h2>
-    <p class="muted">রেসিং শুরু করুন!</p>
-    <button class="primary" id="start">▶ রেসিং শুরু</button>
+    <p class="muted">প্রতি রেসে ১০০০ Coin লাগবে।</p>
+    <button class="primary" id="start">▶ ১০০০ Coin দিয়ে রেস শুরু</button>
    </div>
   </div>
  </div>
@@ -125,6 +129,8 @@ const $=id=>document.getElementById(id);
 
 let user=null,walletBalance=0,winCount=0;
 let nextMilestone=1000,claiming=false;
+let entryPaymentBusy=false;
+
 let totalKm=Number(localStorage.getItem("mp-racing-total-km")||0);
 if(!Number.isFinite(totalKm)||totalKm<0)totalKm=0;
 
@@ -247,6 +253,58 @@ async function loadAccount(){
  }catch(e){
   $("coins").textContent="সমস্যা";
   status("Wallet error: "+e.message);
+ }
+}
+
+/* PAY ENTRY FEE - 1000 COINS */
+async function payRacingEntry(){
+ if(entryPaymentBusy||running)return;
+
+ entryPaymentBusy=true;
+ $("start").disabled=true;
+ $("start").textContent="পেমেন্ট হচ্ছে...";
+
+ try{
+  const {data:authData,error:authError}=await sb.auth.getUser();
+
+  if(authError)throw authError;
+
+  if(!authData.user){
+   alert("প্রথমে MP book-এ Login করুন।");
+   return;
+  }
+
+  const {data,error}=await sb.rpc("pay_racing_entry");
+
+  if(error)throw error;
+
+  if(!data||data.success!==true){
+   if(data?.balance!==undefined){
+    walletBalance=Number(data.balance);
+    $("coins").textContent=walletBalance;
+   }
+
+   alert(
+    data?.message==="Not Enough Coins"
+    ?"আপনার পর্যাপ্ত কয়েন নেই! রেস খেলতে ১০০০ কয়েন লাগবে।"
+    :(data?.message||"পেমেন্ট সফল হয়নি।")
+   );
+   return;
+  }
+
+  walletBalance=Number(data.balance);
+  $("coins").textContent=walletBalance;
+
+  status("১০০০ Coin Entry Fee পরিশোধ হয়েছে। শুভ রেসিং!");
+  start();
+
+ }catch(e){
+  console.error(e);
+  alert("পেমেন্ট সমস্যা: "+e.message);
+ }finally{
+  entryPaymentBusy=false;
+  $("start").disabled=false;
+  $("start").textContent="▶ ১০০০ Coin দিয়ে রেস শুরু";
  }
 }
 
@@ -587,11 +645,12 @@ function finish(){
   <h2 style="color:#f5c85b">🏁 রেস শেষ!</h2>
   <p>আপনার স্কোর: ${score}</p>
   <p>মোট দূরত্ব: ${totalKm.toFixed(1)} KM</p>
-  <button class="primary" id="restart">↻ আবার খেলুন</button>
+  <p style="color:#f5c85b">আবার খেলতে ১০০০ Coin লাগবে।</p>
+  <button class="primary" id="restart">↻ ১০০০ Coin দিয়ে আবার খেলুন</button>
  </div>`;
 
  $("overlay").classList.remove("hidden");
- $("restart").onclick=start;
+ $("restart").onclick=payRacingEntry;
 }
 
 function start(){
@@ -605,7 +664,7 @@ function start(){
  requestAnimationFrame(loop);
 }
 
-$("start").onclick=start;
+$("start").onclick=payRacingEntry;
 
 /* GAME LOOP */
 function loop(now){
