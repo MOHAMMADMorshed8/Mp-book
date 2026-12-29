@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Mini Free Fire 3D - MP book</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none}
 body{overflow:hidden;background:#101820;color:white;font-family:Arial,sans-serif;touch-action:none}
@@ -33,7 +32,6 @@ canvas{display:block}
 .log{padding:8px;background:#ffffff10;margin:5px;border-radius:6px}
 </style>
 </head>
-
 <body>
 
 <div id="hud">
@@ -45,7 +43,6 @@ canvas{display:block}
 
 <div id="hptext">HP: 100 / 100</div>
 <div id="hpbox"><div id="hpbar"></div></div>
-
 <div id="joystick"><div id="knob"></div></div>
 <button id="fire">FIRE</button>
 <button id="reload">🔄 RELOAD</button>
@@ -78,7 +75,6 @@ Joystick দিয়ে চলাফেরা করো। FIRE দিয়ে গ�
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-
 <script>
 "use strict";
 
@@ -164,15 +160,11 @@ return new THREE.MeshStandardMaterial({color,roughness:.85});
 }
 
 function box(w,h,d,color){
-return new THREE.Mesh(
-new THREE.BoxGeometry(w,h,d),material(color)
-);
+return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));
 }
 
 function sphere(r,color){
-return new THREE.Mesh(
-new THREE.SphereGeometry(r,12,10),material(color)
-);
+return new THREE.Mesh(new THREE.SphereGeometry(r,12,10),material(color));
 }
 
 function initWorld(){
@@ -182,9 +174,7 @@ scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91b7cf);
 scene.fog=new THREE.Fog(0x91b7cf,100,260);
 
-camera=new THREE.PerspectiveCamera(
-65,innerWidth/innerHeight,.1,500
-);
+camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 
 renderer=new THREE.WebGLRenderer({
 antialias:true,
@@ -310,12 +300,7 @@ e.add(gunE);
 
 const angle=Math.random()*Math.PI*2;
 const distance=35+Math.random()*65;
-
-e.position.set(
-Math.cos(angle)*distance,
-0,
-Math.sin(angle)*distance
-);
+e.position.set(Math.cos(angle)*distance,0,Math.sin(angle)*distance);
 
 e.userData={
 hp:100,
@@ -343,14 +328,12 @@ const z=move.y/Math.max(1,length);
 
 player.position.x+=x*13*dt;
 player.position.z+=z*13*dt;
-
 player.rotation.y=Math.atan2(-x,-z);
 }
 
 player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);
 player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);
 
-/* FOLLOW CAMERA */
 const target=new THREE.Vector3(
 player.position.x,
 player.position.y+4,
@@ -435,7 +418,6 @@ ui();
 
 e.rotation.y=Math.atan2(-dx,-dz);
 
-/* ZONE DAMAGE */
 if(Math.hypot(e.position.x,e.position.z)>zoneRadius){
 e.userData.hp-=dt*4;
 }
@@ -486,16 +468,13 @@ function updateGame(dt){
 if(!running)return;
 
 elapsed+=dt;
-
 movePlayer(dt);
 enemyAI(dt);
 updateBullets(dt);
 
-/* ZONE SHRINK */
 zoneRadius=Math.max(18,105-elapsed*.12);
 zoneRing.scale.setScalar(zoneRadius/105);
 
-/* PLAYER ZONE DAMAGE */
 if(Math.hypot(player.position.x,player.position.z)>zoneRadius){
 hp-=dt*7;
 }
@@ -533,7 +512,6 @@ if(coins<ENTRY_FEE){
 throw new Error("১০০০ কয়েন প্রয়োজন। আপনার ব্যালেন্স "+coins);
 }
 
-/* Existing MP book RPC */
 const {data,error}=await sb.rpc("battle_royale_start");
 if(error)throw error;
 
@@ -545,10 +523,8 @@ throw new Error("ম্যাচ আইডি পাওয়া যায়নি।
 }
 
 await refreshWallet();
-
 initWorld();
 
-/* Reset */
 kills=0;
 hp=100;
 ammo=30;
@@ -711,7 +687,6 @@ shoot();
 
 $("fire").addEventListener("mouseup",()=>fireActive=false);
 
-/* KEEP FIRING */
 setInterval(()=>{
 if(fireActive)shoot();
 },180);
@@ -742,7 +717,6 @@ renderer.setSize(innerWidth,innerHeight);
 refreshWallet().catch(e=>console.warn(e.message));
 ui();
 loop();
-
 </script>
 </body>
 </html>
