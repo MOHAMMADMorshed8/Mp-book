@@ -228,7 +228,7 @@
 <div id="menu">
   <h1>Mini Free Fire 3D</h1>
   <div class="brand-tag">MP book • House, Rifle & Friends Join</div>
-  <div class="subtitle">ঘরে ঢুকে রাইফেল নিন, বন্ধুদের সাথে Join করুন, ৫ এনিমি ও মেডকিট</div>
+  <div class="subtitle">ঘরে ঢুকে রাইফেল নিন, বন্ধুদের সাথে Join করুন, ১৫ এনিমি, HP বার ও মেডকিট</div>
 
   <div class="join-box">
     <input id="roomCodeInput" class="join-input" type="text" maxlength="10" placeholder="ROOM CODE" value="MP101" />
@@ -252,7 +252,7 @@
 <div id="hud">
   <div class="top-bar">
     <div class="stat-box">
-      <span>জীবিত: <span class="alive-num" id="aliveText">6</span></span>
+      <span>জীবিত: <span class="alive-num" id="aliveText">16</span></span>
       <span>কিল: <span class="kill-num" id="killText">0</span></span>
       <span class="room-badge" id="hudRoomText">রুম: MP101</span>
     </div>
@@ -450,12 +450,23 @@
   zoneMesh.position.y = 0.08;
   scene.add(zoneMesh);
 
+  // ১৫টি আলাদা জায়গার এনিমি স্পন পয়েন্ট
   const ENEMY_SPOTS = [
-    { name: 'উত্তর-পশ্চিম', x: -28, z: -26 },
-    { name: 'উত্তর-পূর্ব',   x:  28, z: -26 },
-    { name: 'দক্ষিণ-পূর্ব',  x:  28, z:  26 },
-    { name: 'দক্ষিণ-পশ্চিম', x: -28, z:  26 },
-    { name: 'মধ্য-উত্তর',    x:   0, z: -38 }
+    { name: 'Spot 1',  x: -42, z: -42 },
+    { name: 'Spot 2',  x: -18, z: -46 },
+    { name: 'Spot 3',  x:  18, z: -46 },
+    { name: 'Spot 4',  x:  42, z: -42 },
+    { name: 'Spot 5',  x: -50, z: -14 },
+    { name: 'Spot 6',  x: -24, z: -18 },
+    { name: 'Spot 7',  x:  24, z: -18 },
+    { name: 'Spot 8',  x:  50, z: -14 },
+    { name: 'Spot 9',  x: -48, z:  16 },
+    { name: 'Spot 10', x: -20, z:  22 },
+    { name: 'Spot 11', x:  20, z:  22 },
+    { name: 'Spot 12', x:  48, z:  16 },
+    { name: 'Spot 13', x: -34, z:  46 },
+    { name: 'Spot 14', x:   0, z:  50 },
+    { name: 'Spot 15', x:  34, z:  46 }
   ];
 
   // House center & dimensions (doorway opening on south side)
@@ -479,7 +490,6 @@
     const trimMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.8 });
     const floorMat = new THREE.MeshStandardMaterial({ color: 0x8c7a6b, roughness: 0.9 });
 
-    // Interior floor
     const floor = new THREE.Mesh(new THREE.BoxGeometry(HOUSE.w - HOUSE.wallT, 0.12, HOUSE.d - HOUSE.wallT), floorMat);
     floor.position.set(HOUSE.x, 0.06, HOUSE.z);
     floor.receiveShadow = true;
@@ -488,25 +498,19 @@
     const halfW = HOUSE.w / 2;
     const halfD = HOUSE.d / 2;
 
-    // Back wall (North)
     addBoxObstacle(HOUSE.x, HOUSE.z - halfD, HOUSE.w, HOUSE.wallT, HOUSE.h, wallMat);
-    // Left wall (West)
     addBoxObstacle(HOUSE.x - halfW, HOUSE.z, HOUSE.wallT, HOUSE.d, HOUSE.h, wallMat);
-    // Right wall (East)
     addBoxObstacle(HOUSE.x + halfW, HOUSE.z, HOUSE.wallT, HOUSE.d, HOUSE.h, wallMat);
 
-    // Front wall (South) with doorway gap in the middle
     const sideWallW = (HOUSE.w - HOUSE.doorW) / 2;
     addBoxObstacle(HOUSE.x - HOUSE.doorW / 2 - sideWallW / 2, HOUSE.z + halfD, sideWallW, HOUSE.wallT, HOUSE.h, wallMat);
     addBoxObstacle(HOUSE.x + HOUSE.doorW / 2 + sideWallW / 2, HOUSE.z + halfD, sideWallW, HOUSE.wallT, HOUSE.h, wallMat);
 
-    // Lintel above door
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(HOUSE.doorW, 0.85, HOUSE.wallT), trimMat);
     lintel.position.set(HOUSE.x, HOUSE.h - 0.425, HOUSE.z + halfD);
     lintel.castShadow = true;
     scene.add(lintel);
 
-    // Rifle pickup inside the house
     if (houseRiflePickup && houseRiflePickup.mesh) {
       scene.remove(houseRiflePickup.mesh);
     }
@@ -701,6 +705,64 @@
       }
     }
     return false;
+  }
+
+  // === Floating HP Bar & Damage Popup Builders ===
+  function createEnemyHPBar(maxHp = 140) {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 24;
+    const ctx = c.getContext('2d');
+    const tex = new THREE.CanvasTexture(c);
+    const sprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })
+    );
+    sprite.scale.set(1.2, 0.23, 1);
+    sprite.position.set(0, 2.38, 0);
+
+    function draw(hp) {
+      const ratio = Math.max(0, Math.min(1, hp / maxHp));
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+      ctx.fillRect(4, 4, 120, 16);
+      ctx.fillStyle = ratio > 0.5 ? '#22c55e' : (ratio > 0.25 ? '#facc15' : '#ef4444');
+      ctx.fillRect(6, 6, Math.round(116 * ratio), 12);
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 4, 120, 16);
+      tex.needsUpdate = true;
+    }
+
+    draw(maxHp);
+    return { sprite, update: draw };
+  }
+
+  let damagePopups = [];
+  function spawnDamagePopup(pos, amount) {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.font = 'bold 40px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.strokeText(`-${amount}`, 64, 32);
+    ctx.fillStyle = amount >= 40 ? '#facc15' : '#ff4d4d';
+    ctx.fillText(`-${amount}`, 64, 32);
+
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(1.15, 0.58, 1);
+    sprite.position.set(
+      pos.x + (Math.random() - 0.5) * 0.4,
+      2.65,
+      pos.z + (Math.random() - 0.5) * 0.4
+    );
+    scene.add(sprite);
+    damagePopups.push({ sprite, mat, tex, life: 0.72, maxLife: 0.72 });
   }
 
   // === Realistic Articulated 3D Human Character Builder ===
@@ -902,7 +964,6 @@
     mmCtx.lineWidth = 1.8;
     mmCtx.stroke();
 
-    // House marker
     mmCtx.strokeStyle = '#facc15';
     mmCtx.lineWidth = 1.5;
     mmCtx.strokeRect(
@@ -1197,7 +1258,8 @@
     if (playerModel) scene.remove(playerModel.root);
     enemies.forEach(e => scene.remove(e.model.root));
     bullets.forEach(b => scene.remove(b.mesh));
-    enemies = []; bullets = [];
+    damagePopups.forEach(p => { scene.remove(p.sprite); p.mat.dispose(); p.tex.dispose(); });
+    enemies = []; bullets = []; damagePopups = [];
 
     createHouseWithRifle();
     spawnMedkits();
@@ -1214,21 +1276,27 @@
     });
     scene.add(playerModel.root);
 
-    const shirts = [0x991b1b, 0x3f6212, 0x7c2d12, 0x4c1d95, 0x155e75];
+    const shirts = [0x991b1b, 0x3f6212, 0x7c2d12, 0x4c1d95, 0x155e75, 0x9a3412, 0x1e3a8a, 0x7f1d1d];
     for (let i = 0; i < ENEMY_SPOTS.length; i++) {
       const spot = ENEMY_SPOTS[i];
+      const spawnPos = new THREE.Vector3(spot.x, 0, spot.z);
+      resolveEntityCollision(spawnPos, 0.48);
+
       const model = createRealisticHuman({
         shirtColor: shirts[i % shirts.length], vestColor: 0x262626, pantsColor: 0x27272a,
         skinColor: i % 2 === 0 ? 0xc68642 : 0xe0ac69, helmetColor: 0x3f3f46
       });
-      model.root.position.set(spot.x, 0, spot.z);
-      resolveEntityCollision(model.root.position, 0.48);
+      const hpBar = createEnemyHPBar(140);
+      model.root.add(hpBar.sprite);
+      model.root.position.copy(spawnPos);
       scene.add(model.root);
       enemies.push({
         model,
-        spotX: spot.x,
-        spotZ: spot.z,
+        hpBar,
+        spotX: spawnPos.x,
+        spotZ: spawnPos.z,
         hp: 140,
+        maxHp: 140,
         shootTimer: 1 + Math.random() * 1.5,
         moveTimer: 0,
         moveDir: Math.random() * Math.PI * 2
@@ -1259,7 +1327,7 @@
     document.getElementById('hud').style.display = 'none';
     document.getElementById('gameOver').style.display = 'flex';
     document.getElementById('overTitle').textContent = won ? 'BOOYAH! বিজয়!' : 'আপনি পরাজিত হয়েছেন';
-    document.getElementById('overDesc').textContent = won ? `রুম ${activeRoomCode}: ৫টি এনিমিকে হারিয়ে আপনি 2000 কয়েন জিতেছেন!` : 'আবার চেষ্টা করুন!';
+    document.getElementById('overDesc').textContent = won ? `রুম ${activeRoomCode}: ১৫টি এনিমিকে হারিয়ে আপনি 2000 কয়েন জিতেছেন!` : 'আবার চেষ্টা করুন!';
     document.getElementById('overStats').innerHTML = `কিল: <strong>${kills}</strong> &nbsp;|&nbsp; বর্তমান কয়েন: <strong style="color:#4ade80;">${coins} 🪙</strong>`;
   }
 
@@ -1423,6 +1491,8 @@
             if (Math.hypot(b.mesh.position.x - ep.x, b.mesh.position.z - ep.z) < 0.72 &&
                 b.mesh.position.y > 0.1 && b.mesh.position.y < 2.15) {
               e.hp -= b.damage;
+              e.hpBar.update(e.hp);
+              spawnDamagePopup(ep, b.damage);
               flashHitMarker();
               remove = true;
               if (e.hp <= 0) {
@@ -1447,6 +1517,20 @@
         }
 
         if (remove) { scene.remove(b.mesh); bullets.splice(i, 1); }
+      }
+
+      // Floating damage popups animation
+      for (let i = damagePopups.length - 1; i >= 0; i--) {
+        const p = damagePopups[i];
+        p.life -= dt;
+        p.sprite.position.y += dt * 1.45;
+        p.mat.opacity = Math.max(0, p.life / p.maxLife);
+        if (p.life <= 0) {
+          scene.remove(p.sprite);
+          p.mat.dispose();
+          p.tex.dispose();
+          damagePopups.splice(i, 1);
+        }
       }
 
       drawMinimap();
